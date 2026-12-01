@@ -93,6 +93,10 @@
     let currentY = 0;
     let rafId = null;
 
+    const cardStates = new WeakMap();
+    const activeCards = new Set();
+    let cardRafId = null;
+
     const tick = () => {
       currentX += (targetX - currentX) * 0.08;
       currentY += (targetY - currentY) * 0.08;
@@ -105,6 +109,36 @@
       }
     };
 
+    const tickCards = () => {
+      activeCards.forEach((card) => {
+        if (!card.isConnected) {
+          activeCards.delete(card);
+          return;
+        }
+        const s = cardStates.get(card);
+        if (!s) {
+          activeCards.delete(card);
+          return;
+        }
+        const dx = s.tx - s.cx;
+        const dy = s.ty - s.cy;
+        s.cx += dx * 0.14;
+        s.cy += dy * 0.14;
+        const wx = Math.max(-52, Math.min(52, dx * 0.55));
+        const wy = Math.max(-34, Math.min(34, dy * 0.55));
+        card.style.setProperty("--spot-px", `${s.cx.toFixed(1)}px`);
+        card.style.setProperty("--spot-py", `${s.cy.toFixed(1)}px`);
+        card.style.setProperty("--spot-x", `${((s.cx / Math.max(1, s.w)) * 100).toFixed(2)}%`);
+        card.style.setProperty("--spot-y", `${((s.cy / Math.max(1, s.h)) * 100).toFixed(2)}%`);
+        card.style.setProperty("--warp-x", `${wx.toFixed(1)}px`);
+        card.style.setProperty("--warp-y", `${wy.toFixed(1)}px`);
+        if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+          activeCards.delete(card);
+        }
+      });
+      cardRafId = activeCards.size > 0 ? requestAnimationFrame(tickCards) : null;
+    };
+
     document.addEventListener(
       "pointermove",
       (e) => {
@@ -112,11 +146,23 @@
         targetY = (e.clientY / window.innerHeight) * 2 - 1;
         if (!rafId) rafId = requestAnimationFrame(tick);
 
-        const card = e.target.closest?.(".chapter-card, .hero-glass-stage, .setup-card, .mode-option");
+        const card = e.target.closest?.(".hero-glass-stage, .setup-card, .mode-option");
         if (card) {
           const rect = card.getBoundingClientRect();
-          card.style.setProperty("--spot-x", `${((e.clientX - rect.left) / rect.width) * 100}%`);
-          card.style.setProperty("--spot-y", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+          const tx = e.clientX - rect.left;
+          const ty = e.clientY - rect.top;
+          let s = cardStates.get(card);
+          if (!s) {
+            s = { cx: tx, cy: ty, tx, ty, w: rect.width, h: rect.height };
+            cardStates.set(card, s);
+          } else {
+            s.tx = tx;
+            s.ty = ty;
+            s.w = rect.width;
+            s.h = rect.height;
+          }
+          activeCards.add(card);
+          if (!cardRafId) cardRafId = requestAnimationFrame(tickCards);
         }
       },
       { passive: true }
@@ -124,16 +170,13 @@
   }
 
   function initStickyHeaderFallback() {
-    if (window.CSS?.supports?.("container-type", "scroll-state")) return;
     const sticky = document.querySelector(".top-bar-container");
     if (!sticky) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        sticky.classList.toggle("is-stuck", entry.intersectionRatio < 1);
-      },
-      { threshold: [1], rootMargin: "-1px 0px 0px 0px" }
-    );
-    observer.observe(sticky);
+    const syncScrolled = () => {
+      sticky.classList.toggle("is-scrolled", window.scrollY > 14);
+    };
+    syncScrolled();
+    window.addEventListener("scroll", syncScrolled, { passive: true });
   }
 
   function initKeyboardShortcuts() {
@@ -1316,16 +1359,13 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
         <div class="home-header">
           <div class="hero-glass-stage">
             <div class="hero-artwork" aria-hidden="true">
-              <img class="hero-art-img hero-art-light" src="assets/prism-hero-light.jpg" alt="" decoding="async" />
-              <img class="hero-art-img hero-art-dark" src="assets/prism-hero-dark.jpg" alt="" decoding="async" />
+              <img class="hero-art-img hero-art-light" src="assets/prism-hero-light.jpg" width="1408" height="768" alt="" decoding="async" fetchpriority="high" />
+              <img class="hero-art-img hero-art-dark" src="assets/prism-hero-dark.jpg" width="1408" height="768" alt="" decoding="async" fetchpriority="high" />
               <div class="hero-scrim"></div>
             </div>
 
             <div class="hero-copy">
-              <p class="home-eyebrow">
-                <span class="eyebrow-dot" aria-hidden="true"></span>
-                Clean Architecture · Robert C. Martin
-              </p>
+              <p class="home-eyebrow">Clean Architecture · Robert C. Martin</p>
               <h1 class="home-title">Daily Mastery</h1>
               <div class="inline-with-tip">
                 <p class="home-subtitle">30 interactive questions per chapter · JS &amp; AI graded</p>
@@ -1496,9 +1536,6 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
           </div>
 
           <div class="setup-footer">
-            <span style="font-size:13px;color:var(--md-on-surface-variant);">
-              30 Questions · JavaScript
-            </span>
             <button id="launch-quiz-btn" class="btn btn-filled glimmer-btn" type="button">
               ${mode === "study" ? "Start Study" : `Start Test (${mins}m)`}
             </button>
@@ -1649,17 +1686,9 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     const isRevealed = isStudy && Boolean(ev);
     const isFlagged = Boolean(sess.flagged[idx]);
 
-    const infoText = buildQuestionInfoPopupText(q);
-    const infoTipHtml = renderInfoTip(
-      `tip-q-${idx}`,
-      "Question instructions and details",
-      infoText
-    );
-
-    // For coding labs, keep a short inline nudge so the user knows exact spec lives in ⓘ
     const compactCodeHint =
       q.type === "js_code" && q.instruction
-        ? `<p class="q-hint" style="margin-block-end:16px;">Hover or click <strong>i</strong> above for full function specification &amp; return shape.</p>`
+        ? `<p class="q-hint" style="margin-block-end:16px;">${escapeHtml(q.instruction)}</p>`
         : "";
 
     container.innerHTML = `
@@ -1679,10 +1708,9 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
         <article class="q-card">
           <div class="prompt-header-row">
             <h1 id="active-question-heading" class="q-prompt" tabindex="-1">${escapeHtml(q.prompt)}</h1>
-            ${infoTipHtml}
           </div>
           ${compactCodeHint}
-          ${q.code_snippet ? `<pre class="code-block"><code>${escapeHtml(q.code_snippet)}</code></pre>` : ""}
+          ${q.code_snippet ? `<pre class="code-block" tabindex="0" role="region" aria-label="JavaScript code snippet"><code>${escapeHtml(q.code_snippet)}</code></pre>` : ""}
 
           <div id="q-interactive-mount">
             ${renderQuestionBody(q, idx, ans, ev, isRevealed)}
@@ -1846,6 +1874,7 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
             let statusTag = "";
 
             if (isRevealed) {
+              cls += " is-revealed";
               if (isRight) {
                 cls += isSelected ? " correct" : " revealed-correct";
                 statusTag = `<span class="mcq-status-tag is-correct">✓ ${isSelected ? "Correct Choice" : "Correct Answer"}</span>`;
@@ -1865,7 +1894,7 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
               : "";
 
             return `
-              <button type="button" class="${cls}" data-mcq-idx="${i}" role="radio" aria-checked="${isSelected}">
+              <button type="button" class="${cls}" data-mcq-idx="${i}" role="radio" aria-checked="${isSelected}" ${isRevealed ? "disabled" : ""}>
                 <div class="mcq-option-row">
                   <span class="mcq-key">${letters[i] || i + 1}</span>
                   <span class="mcq-label">${escapeHtml(opt.text)}</span>
@@ -1895,6 +1924,7 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
             let statusTag = "";
 
             if (isRevealed) {
+              cls += " is-revealed";
               if (isRight && isSelected) {
                 cls += " correct";
                 statusTag = `<span class="mcq-status-tag is-correct">✓ Selected · Correct</span>`;
@@ -2860,7 +2890,7 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
                     </span>
                   </div>
                   <h2 style="font-size:16.5px;font-weight:600;margin:0 0 12px;">${escapeHtml(q.prompt)}</h2>
-                  ${q.code_snippet ? `<pre class="code-block"><code>${escapeHtml(q.code_snippet)}</code></pre>` : ""}
+                  ${q.code_snippet ? `<pre class="code-block" tabindex="0" role="region" aria-label="JavaScript code snippet"><code>${escapeHtml(q.code_snippet)}</code></pre>` : ""}
                   ${renderQuestionBody(q, i, state.session.answers[i], ev, true)}
                   ${renderFeedbackPanel(q, ev)}
                 </article>

@@ -1,0 +1,989 @@
+{
+  "chapter": 4,
+  "part": "PART II · Starting with the Bricks: Programming Paradigms",
+  "title": "Structured Programming",
+  "subtitle": "Dijkstra's quest for mathematical proof, Böhm & Jacopini's three control structures, functional decomposition, and why software engineering is driven by scientific falsifiability.",
+  "description": "30 deep-drilling interactive questions covering Edsger Wybe Dijkstra's early career, recursive decomposition and the 1968 CACM goto letter, proof by enumeration and induction, why formal proofs gave way to the scientific method, Dijkstra's testing maxim, and architecting falsifiable units in JavaScript.",
+  "released_on": "2026-11-27",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch4-q01",
+      "type": "mcq_single",
+      "bloom": "Historical Motivation",
+      "prompt": "Why did Edsger Wybe Dijkstra decide in 1955 to make programming his long-term career, and what core problem did he identify early in the vacuum-tube era?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "He concluded programming was a greater intellectual challenge than theoretical physics, and recognized that programs contain too many details for a human brain to manage without mathematical discipline.",
+          "explanation": "Correct! After three years at the Mathematical Center of Amsterdam, Dijkstra judged programming intellectually harder than theoretical physics and saw that overlooking even one tiny detail leads to programs that appear to work yet fail in surprising ways."
+        },
+        {
+          "text": "He wanted to invent high-speed compilers so programmers could iterate in milliseconds instead of waiting for paper tape.",
+          "explanation": "Incorrect. While Dijkstra worked with slow paper tape and hours- or days-long edit/compile/test loops, his foundational focus in Chapter 4 was applying mathematical proof discipline to manage human cognitive limits, not compiler speed."
+        },
+        {
+          "text": "Dutch marriage laws required him to become a software engineer because theoretical physics was no longer recognized as a profession.",
+          "explanation": "Incorrect. The exact opposite happened in 1957: Dutch authorities had never heard of 'programmer' as a profession, so Dijkstra had to list 'theoretical physicist' on his marriage certificate."
+        },
+        {
+          "text": "He believed human programmers were already naturally accurate and only needed faster vacuum-tube hardware to scale.",
+          "explanation": "Incorrect. Dijkstra recognized early on that 'programming is hard, and that programmers don't do it very well' because complex programs overwhelm unassisted human minds."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Dijkstra realized programming surpassed theoretical physics in intellectual challenge and that human minds cannot reliably track every detail of complex software without formal structural discipline."
+    },
+    {
+      "id": "ch4-q02",
+      "type": "order_steps",
+      "bloom": "Historical Chronology",
+      "prompt": "Place these six milestones from Chapter 4 in exact chronological order from earliest (1) to latest (6):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from 1948 (1) to 1968 (6).",
+      "items": [
+        "Dijkstra graduates high school (1948) with the highest possible marks in math, physics, chemistry, and biology.",
+        "Dijkstra joins the Mathematical Center of Amsterdam (March 1952) at age 21 as the Netherlands' very first programmer.",
+        "Dijkstra concludes (1955) that programming poses a greater intellectual challenge than theoretical physics and chooses it as his career.",
+        "Dijkstra marries Maria Debets (1957) and must list 'theoretical physicist' as his profession because Dutch authorities do not recognize 'programmer'.",
+        "Böhm and Jacopini prove (1966) that all programs can be constructed using just sequence, selection, and iteration.",
+        "Dijkstra publishes 'Go To Statement Considered Harmful' in the March 1968 issue of Communications of the ACM (CACM)."
+      ],
+      "initial_order": [
+        4,
+        1,
+        5,
+        0,
+        3,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "overall_explanation": "Dijkstra's journey spanned 1948 (high school graduation), 1952 (first programmer in the Netherlands), 1955 (choosing programming), 1957 (marriage), 1966 (Böhm & Jacopini's proof, two years before 1968), and March 1968 (his landmark CACM letter)."
+    },
+    {
+      "id": "ch4-q03",
+      "type": "cloze_bank",
+      "bloom": "Dijkstra's Proof Vision",
+      "prompt": "Complete Robert C. Martin's description of Dijkstra's original strategy for overcoming human error in programming:",
+      "instruction": "Click each blank slot and choose the matching term from the word bank.",
+      "template": "Dijkstra's solution was to apply the mathematical discipline of {{1}}. His vision was to build a {{2}} hierarchy of postulates, {{3}}, corollaries, and lemmas so modules could be decomposed recursively using a {{4}} approach.",
+      "blanks": [
+        {
+          "answer": "proof"
+        },
+        {
+          "answer": "Euclidean"
+        },
+        {
+          "answer": "theorems"
+        },
+        {
+          "answer": "divide-and-conquer"
+        }
+      ],
+      "word_bank": [
+        "proof",
+        "Euclidean",
+        "theorems",
+        "divide-and-conquer",
+        "heuristics",
+        "polymorphic",
+        "unit testing",
+        "monolithic"
+      ],
+      "overall_explanation": "Dijkstra originally envisioned a Euclidean hierarchy of postulates, theorems, corollaries, and lemmas where programmers prove code correct by recursively subdividing modules via divide-and-conquer."
+    },
+    {
+      "id": "ch4-q04",
+      "type": "mcq_single",
+      "bloom": "Structural Analysis",
+      "prompt": "During his proof investigation, what exact distinction did Dijkstra discover between 'bad' and 'good' uses of the `goto` statement?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Bad uses of `goto` prevented modules from being decomposed recursively into smaller provable units, while good uses corresponded to simple selection (`if/then/else`) and iteration (`do/while`).",
+          "explanation": "Correct! Certain jumps tangled control flow so modules could not be subdivided for divide-and-conquer proofs, whereas disciplined jumps mapped cleanly onto selection and iteration."
+        },
+        {
+          "text": "Bad uses of `goto` jumped backward in memory, while good uses only jumped forward by fewer than 64 bytes.",
+          "explanation": "Incorrect. Direction or byte distance wasn't the criterion—iteration itself jumps backward! What mattered was whether the control structure preserved recursive decomposability."
+        },
+        {
+          "text": "Bad uses of `goto` consumed extra heap memory, whereas good uses stayed purely inside CPU registers.",
+          "explanation": "Incorrect. `goto` is a direct transfer of control (updating the instruction pointer), not a heap-allocation mechanism."
+        },
+        {
+          "text": "All uses of `goto` in machine code were mathematically identical, so Dijkstra banned conditional branches as well.",
+          "explanation": "Incorrect. Dijkstra specifically distinguished unrestricted jumps from the structured uses of `goto` corresponding to `if/then/else` and `do/while`."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Unrestrained `goto` statements destroyed recursive decomposition; the safe, provable uses of `goto` turned out to be selection and iteration."
+    },
+    {
+      "id": "ch4-q05",
+      "type": "match_pairs",
+      "bloom": "Proof Method Mapping",
+      "prompt": "Match each control structure or flow pattern from Chapter 4 to how Dijkstra mathematically analyzed it:",
+      "instruction": "Click a structure on the left, then click its proof analysis on the right.",
+      "pairs": [
+        {
+          "left": "Sequential statements",
+          "right": "Proved correct through simple enumeration tracing inputs directly to outputs"
+        },
+        {
+          "left": "Selection (`if/then/else`)",
+          "right": "Proved through reapplication of enumeration across every path through the branch"
+        },
+        {
+          "left": "Iteration (`do/while`)",
+          "right": "Proved using mathematical induction (case 1, N → N + 1, and start/end criteria by enumeration)"
+        },
+        {
+          "left": "Unrestrained `goto` jumps",
+          "right": "Prevents recursive decomposition into smaller units, breaking divide-and-conquer proofs"
+        }
+      ],
+      "right_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "overall_explanation": "Dijkstra proved sequence via simple enumeration, selection via reapplied enumeration across paths, and iteration via mathematical induction plus enumerating start/end criteria—while unrestrained `goto` defeated recursive subdivision."
+    },
+    {
+      "id": "ch4-q06",
+      "type": "mcq_multi",
+      "bloom": "Foundational Theorem Verification",
+      "prompt": "Which of the following statements accurately describe Böhm and Jacopini's result and its significance to structured programming? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Böhm and Jacopini proved their result two years before Dijkstra's 1968 CACM letter (i.e., in 1966).",
+          "explanation": "Correct! Chapter 4 notes that these three structures had been identified two years prior to 1968 by Böhm and Jacopini."
+        },
+        {
+          "text": "They proved that all programs can be constructed from just three control structures: sequence, selection, and iteration.",
+          "explanation": "Correct! No unrestricted `goto` statement is ever mathematically necessary to express any computable program."
+        },
+        {
+          "text": "Remarkably, the exact minimum control structures needed to build all programs were the very same structures that made modules recursively provable.",
+          "explanation": "Correct! That convergence between computational completeness and recursive provability gave birth to structured programming."
+        },
+        {
+          "text": "They proved that recursion and polymorphic classes must be added to sequence and selection in order to replace `goto`.",
+          "explanation": "Incorrect. Their theorem required only three structures—sequence, selection, and iteration—without needing OOP polymorphism."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Böhm and Jacopini (1966) proved that sequence, selection, and iteration suffice to express every program—and Dijkstra showed those exact three structures preserve recursive provability."
+    },
+    {
+      "id": "ch4-q07",
+      "type": "spot_flaw",
+      "bloom": "Control-Flow Discipline in JavaScript",
+      "prose_mode": false,
+      "prompt": "JavaScript omits a literal `goto` keyword, yet developers sometimes recreate unrestrained `goto` spaghetti using a mutable jump-label program counter (`pc`). Click the TWO lines in this JavaScript billing dispatcher that perform unrestrained arbitrary jumps across unrelated states, preventing recursive decomposition into clean structured blocks:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "function runBillingStateMachine(order, overrides) {",
+          "explanation": "Function header."
+        },
+        {
+          "text": "  let pc = 'VALIDATE';",
+          "explanation": "Initializing a state variable is harmless on its own if transitions stay structured."
+        },
+        {
+          "text": "  let total = order.subtotal;",
+          "explanation": "Local variable initialization."
+        },
+        {
+          "text": "  while (pc !== 'DONE') {",
+          "explanation": "A structured loop header."
+        },
+        {
+          "text": "    if (overrides.jumpTarget) { pc = overrides.jumpTarget; continue; }",
+          "explanation": "FLAW 1: Allowing an arbitrary external `jumpTarget` to redirect `pc` to any label mid-loop recreates unrestrained `goto`, destroying recursive provability."
+        },
+        {
+          "text": "    if (pc === 'VALIDATE') { pc = total > 0 ? 'TAX' : 'DONE'; }",
+          "explanation": "Deterministic state progression from validation to tax or exit."
+        },
+        {
+          "text": "    else if (pc === 'TAX') { total *= 1.08; pc = order.skipAudit ? 'DONE' : 'AUDIT'; }",
+          "explanation": "Normal tax computation step."
+        },
+        {
+          "text": "    else if (pc === 'AUDIT') { if (total > 500) { total -= 20; pc = 'VALIDATE'; } else { pc = 'DONE'; } }",
+          "explanation": "FLAW 2: Jumping backward arbitrarily from `AUDIT` back into `VALIDATE` re-enters an earlier phase (triggering repeated tax compounding and unbounded re-entry), mimicking spaghetti `goto` that resists divide-and-conquer reasoning."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing loop brace."
+        },
+        {
+          "text": "  return total;",
+          "explanation": "Return statement."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        4,
+        7
+      ],
+      "overall_explanation": "Even without a `goto` keyword, external arbitrary label redirection and unstructured backward re-entry into earlier stages break single-entry/single-exit decomposition and make a function unprovable and error-prone."
+    },
+    {
+      "id": "ch4-q08",
+      "type": "mcq_single",
+      "bloom": "Historical Debate & Outcome",
+      "prompt": "What happened after Dijkstra's March 1968 CACM letter 'Go To Statement Considered Harmful,' and why does Robert C. Martin say 'Nowadays we are all structured programmers, though not necessarily by choice'?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "A decade-long debate via letters to journal editors ended in Dijkstra's victory, and modern languages evolved to drop undisciplined `goto` so programmers simply no longer have the option.",
+          "explanation": "Correct! Although some early letters were intensely negative, after about ten years Dijkstra won, `goto` faded from modern languages (and LISP never had it), making structured control flow the default enforced by our languages."
+        },
+        {
+          "text": "The ACM immediately passed an international treaty outlawing compilers that parsed the `goto` keyword in 1969.",
+          "explanation": "Incorrect. There was no treaty; it took roughly a decade of fierce debate in published journal letters before language designers phased `goto` out."
+        },
+        {
+          "text": "Every programmer universally agreed with Dijkstra within weeks because formal proofs were easy to write in Fortran.",
+          "explanation": "Incorrect. The programming world 'caught fire' with intensely negative as well as supportive letters over roughly 10 years, and formal proofs proved far too laborious."
+        },
+        {
+          "text": "CPUs removed machine-level jump instructions (`JMP`) from hardware instruction sets in the 1970s.",
+          "explanation": "Incorrect. Hardware still executes jump instructions under the hood; it is high-level programming languages that restrict undisciplined direct transfer of control."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "After a decade-long journal debate, Dijkstra won completely: modern languages stripped away undisciplined `goto`, making all of us structured programmers by language design."
+    },
+    {
+      "id": "ch4-q09",
+      "type": "js_code",
+      "bloom": "Structured Refactoring Lab in JavaScript",
+      "prompt": "Replace an unstructured jump-table loop with clean Böhm–Jacopini structured programming (sequence, selection, iteration) in JavaScript. Implement `evaluateOrderPipeline(orders)` without mutating `orders`.",
+      "instruction": "Given an array `orders` where each order is `{ id, amount, verified, vip }`, iterate cleanly using structured `for` and `if / else` (no label jumps or input mutation) to return `{ approvedCount, rejectedCount, totalApprovedAmount }`:\n- An order is approved if `amount > 0` AND (`verified === true` OR (`vip === true` AND `amount <= 1000`)).\n- Otherwise it is rejected.\n- If an approved order has `vip === true`, apply a 10% discount (`amount * 0.9`) to its contribution toward `totalApprovedAmount`; otherwise add `amount`.\n- Round `totalApprovedAmount` to 2 decimal places (`Number(total.toFixed(2))`).",
+      "starter_code": "function evaluateOrderPipeline(orders) {\n  // Use clean structured sequence, selection (if/else), and iteration (for)\n  \n}",
+      "test_cases": [
+        {
+          "label": "Mixed verified, VIP, unverified over-limit, and zero-amount orders",
+          "call": "evaluateOrderPipeline([{ id: 1, amount: 200, verified: true, vip: false }, { id: 2, amount: 500, verified: false, vip: true }, { id: 3, amount: 1500, verified: false, vip: true }, { id: 4, amount: 0, verified: true, vip: false }])",
+          "expected": {
+            "approvedCount": 2,
+            "rejectedCount": 2,
+            "totalApprovedAmount": 650
+          }
+        },
+        {
+          "label": "Verified VIP order over 1000 is approved and gets 10% VIP discount",
+          "call": "evaluateOrderPipeline([{ id: 10, amount: 2000, verified: true, vip: true }, { id: 11, amount: -50, verified: true, vip: true }])",
+          "expected": {
+            "approvedCount": 1,
+            "rejectedCount": 1,
+            "totalApprovedAmount": 1800
+          }
+        },
+        {
+          "label": "Empty order list returns zeroed summary",
+          "call": "evaluateOrderPipeline([])",
+          "expected": {
+            "approvedCount": 0,
+            "rejectedCount": 0,
+            "totalApprovedAmount": 0
+          }
+        }
+      ],
+      "model_answer": "function evaluateOrderPipeline(orders) {\n  let approvedCount = 0;\n  let rejectedCount = 0;\n  let totalApprovedAmount = 0;\n\n  for (const order of orders) {\n    const isApproved = order.amount > 0 && (order.verified || (order.vip && order.amount <= 1000));\n    if (isApproved) {\n      approvedCount += 1;\n      const netAmount = order.vip ? order.amount * 0.9 : order.amount;\n      totalApprovedAmount += netAmount;\n    } else {\n      rejectedCount += 1;\n    }\n  }\n\n  return {\n    approvedCount,\n    rejectedCount,\n    totalApprovedAmount: Number(totalApprovedAmount.toFixed(2))\n  };\n}",
+      "overall_explanation": "Built strictly from sequence, selection (`if/else`), and iteration (`for`), every path through `evaluateOrderPipeline` can be enumerated and tested cleanly—the exact structural clarity Dijkstra advocated."
+    },
+    {
+      "id": "ch4-q10",
+      "type": "cloze_typed",
+      "bloom": "Language Evolution Recall",
+      "prompt": "Fill in the exact language facts Robert C. Martin cites when discussing whether modern languages still contain `goto` analogs:",
+      "instruction": "Type the missing terms into each blank.",
+      "template": "Most modern languages omit `goto`—and {{1}} never had it. While some compare named breaks or {{2}} to `goto`, they are not the utterly unrestricted jumps of old {{3}} or COBOL; languages that keep `goto` typically restrict its target to within the scope of the current {{4}}.",
+      "blanks": [
+        {
+          "answer": "LISP",
+          "accepted": [
+            "lisp",
+            "LISP",
+            "Lisp"
+          ],
+          "placeholder": "1958 language"
+        },
+        {
+          "answer": "exceptions",
+          "accepted": [
+            "exceptions",
+            "exception"
+          ],
+          "placeholder": "error unwind construct"
+        },
+        {
+          "answer": "Fortran",
+          "accepted": [
+            "fortran",
+            "Fortran",
+            "FORTRAN"
+          ],
+          "placeholder": "early scientific language"
+        },
+        {
+          "answer": "function",
+          "accepted": [
+            "function",
+            "current function"
+          ],
+          "placeholder": "lexical boundary"
+        }
+      ],
+      "overall_explanation": "LISP never had `goto`. Modern named breaks, exceptions, and function-scoped `goto` statements do not permit the utterly unrestricted cross-program transfers of old Fortran or COBOL."
+    },
+    {
+      "id": "ch4-q11",
+      "type": "classify_buckets",
+      "bloom": "Epistemological Classification",
+      "prompt": "Classify each statement or engineering activity into Chapter 4's three epistemological categories ('Mathematics: Proving True', 'Science: Proving False', or 'Not Provable'):",
+      "instruction": "Click an item card, then click the category bucket it belongs to.",
+      "buckets": [
+        "Mathematics: Proving True",
+        "Science: Proving False",
+        "Not Provable"
+      ],
+      "items": [
+        {
+          "text": "Newton's second law of motion, F = ma, corroborated by measurements to many decimal places.",
+          "bucket": "Science: Proving False"
+        },
+        {
+          "text": "The paradoxical sentence: 'This is a lie.'",
+          "bucket": "Not Provable"
+        },
+        {
+          "text": "Demonstrating by induction that a loop computes the sum 1..N for base case 1 and N → N + 1.",
+          "bucket": "Mathematics: Proving True"
+        },
+        {
+          "text": "Newton's law of universal gravitation, F = G m₁m₂ / r², which could always be overturned by a future experiment.",
+          "bucket": "Science: Proving False"
+        },
+        {
+          "text": "Tracing inputs to outputs via formal enumeration to prove a sequential algorithm's theorem.",
+          "bucket": "Mathematics: Proving True"
+        },
+        {
+          "text": "Running adversarial test suites against a cleanly decomposed JS tax module and failing to prove it incorrect.",
+          "bucket": "Science: Proving False"
+        }
+      ],
+      "overall_explanation": "Mathematics proves provable statements true (enumeration/induction); science proves provable statements false (empirical laws and software tests); paradoxes like 'This is a lie' are neither true nor false (not provable)."
+    },
+    {
+      "id": "ch4-q12",
+      "type": "free_response",
+      "bloom": "Conceptual Explanation",
+      "prompt": "Explain how structured programming made functional decomposition possible, and describe how structured analysis and structured design (championed in the late 1970s and 1980s) applied it to large systems.",
+      "instruction": "Write 3–5 sentences in your own words, naming the core mechanism and at least two pioneers from Chapter 4.",
+      "placeholder": "Connect recursive decomposition of provable units to breaking large problem statements into high-level and lower-level functions...",
+      "key_concepts": [
+        "Structured programming allows modules to be recursively decomposed into smaller provable units",
+        "Large-scale problem statements can be broken down into high-level functions and lower-level functions ad infinitum, each using sequence/selection/iteration",
+        "Popularized in the late 1970s and 1980s as structured analysis and structured design by Ed Yourdon, Larry Constantine, Tom DeMarco, and Meilir Page-Jones"
+      ],
+      "model_answer": "Because structured programming restricts control flow to sequence, selection, and iteration, any module can be recursively decomposed into smaller provable units. This enabled functional decomposition: taking a large-scale problem statement and breaking it into high-level functions, then decomposing those into lower-level functions ad infinitum, with every function expressed using structured control constructs. In the late 1970s and 1980s, pioneers such as Ed Yourdon, Larry Constantine, Tom DeMarco, and Meilir Page-Jones popularized structured analysis and structured design to break massive proposed systems into modules, components, and tiny provable functions.",
+      "overall_explanation": "Recursive decomposability is the bridge from structured control flow to system-wide functional decomposition—a practice architects still rely on today."
+    },
+    {
+      "id": "ch4-q13",
+      "type": "mcq_single",
+      "bloom": "Historical Realism",
+      "prompt": "Why did Dijkstra's dream of a Euclidean hierarchy of formally proven software theorems ultimately fade and die?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Writing formal mathematical proofs for every little function was too laborious and complex, and working programmers never saw enough benefit to adopt it at scale.",
+          "explanation": "Correct! Chapter 4 explains that 'the proofs never came' because formal proofs were laborious and programmers at large didn't see the payoff in formally proving each tiny function—leading software to rely on the scientific method instead."
+        },
+        {
+          "text": "Mathematicians later disproved Böhm and Jacopini's theorem, showing that `if` and `while` cannot be formally proven.",
+          "explanation": "Incorrect. Böhm and Jacopini's theorem and Dijkstra's proof techniques remain mathematically valid; the obstacle was practical labor and cost, not mathematical invalidity."
+        },
+        {
+          "text": "The rise of JavaScript and Python made formal mathematics impossible because dynamically typed languages lack loops.",
+          "explanation": "Incorrect. The dream faded decades before JavaScript existed, simply because hand-proving everyday software functions was far too tedious for industry practice."
+        },
+        {
+          "text": "Dijkstra abandoned structured programming in 1975 and endorsed unrestricted `goto` instead.",
+          "explanation": "Incorrect. Structured programming succeeded completely—even though its companion dream of universal formal Euclidean proofs was replaced in practice by empirical testing."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Formal proofs worked in principle, yet were too laborious to scale across real-world codebases; the industry instead rescued quality with the scientific method (falsification via tests)."
+    },
+    {
+      "id": "ch4-q14",
+      "type": "claim_audit",
+      "bloom": "Critical Evaluation",
+      "prompt": "Audit this QA sign-off claim against Chapter 4's core principle on tests and correctness:",
+      "instruction": "Select the appropriate verdict and justify your evaluation using Dijkstra's and Martin's reasoning.",
+      "claim": "Our Node.js billing engine just hit 100% statement and branch coverage with 420 passing unit and integration tests. We have therefore mathematically proven that the billing engine is completely bug-free and correct.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Dijkstra: 'Testing shows the presence, not the absence, of bugs'",
+        "A test can prove a program incorrect (falsify it), never mathematically prove it correct",
+        "Software works like science: failing to prove incorrectness after sufficient testing only lets us deem the program 'correct enough for our purposes'"
+      ],
+      "model_answer": "This is a dangerous fallacy. As Dijkstra famously stated, 'Testing shows the presence, not the absence, of bugs.' A test suite can only prove a program incorrect; it can never mathematically prove a program correct or bug-free, even at 100% coverage. Like science, software testing establishes confidence by failing to falsify a well-structured system despite vigorous effort, allowing us to deem it 'correct enough for our purposes'—never mathematically proven true.",
+      "overall_explanation": "Even exhaustive test suites cannot prove correctness; they operate scientifically by attempting to falsify well-decomposed modules until we deem them reliable enough for our purposes."
+    },
+    {
+      "id": "ch4-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Science vs. Math",
+      "prose_mode": true,
+      "prompt": "A developer wrote these study notes summarizing the 'Science to the Rescue' and 'Tests' sections of Chapter 4. Click the TWO sentences that contradict Robert C. Martin's actual argument:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "Scientific laws such as F = ma and F = Gm₁m₂/r² cannot be mathematically proven true, even when corroborated to many decimal places.",
+          "explanation": "Accurate! Scientific laws are falsifiable, not mathematically provable."
+        },
+        {
+          "text": "Mathematics is the discipline of proving provable statements true, whereas science is the discipline of proving provable statements false.",
+          "explanation": "Accurate! This matches Martin's exact contrast in Chapter 4."
+        },
+        {
+          "text": "Once a scientific theory survives enough empirical experiments, it graduates into a mathematically proven theorem that no future experiment can contradict.",
+          "explanation": "FLAW 1: Martin explicitly states that no matter how many experiments or how much empirical evidence you gather, there is ALWAYS a chance a future experiment will show a scientific law incorrect."
+        },
+        {
+          "text": "Not all statements are provable; for example, the paradox 'This is a lie' is neither true nor false.",
+          "explanation": "Accurate! Martin uses 'This is a lie' as the simplest example of an unprovable statement."
+        },
+        {
+          "text": "Software development is like a science: we gain confidence in correctness by trying—and failing—to prove our program incorrect through tests.",
+          "explanation": "Accurate! Failing to falsify after sufficient testing effort lets us deem code correct enough for our purposes."
+        },
+        {
+          "text": "Even an unstructured program riddled with unrestrained goto statements can be deemed reliably correct as long as you write a sufficiently large automated test suite for it.",
+          "explanation": "FLAW 2: Chapter 4 explicitly warns that proofs of incorrectness apply ONLY to provable programs; an unprovable program (e.g., due to unrestrained goto) cannot be deemed correct no matter how many tests are applied."
+        }
+      ],
+      "flawed_indices": [
+        2,
+        5
+      ],
+      "overall_explanation": "Scientific laws remain forever falsifiable (never mathematically proven), and empirical testing only grants confidence when applied to provable, cleanly structured programs."
+    },
+    {
+      "id": "ch4-q16",
+      "type": "match_pairs",
+      "bloom": "Historical Figures & Roles",
+      "prompt": "Match each historical person or group named in Chapter 4 to their exact role in the story of structured programming:",
+      "instruction": "Click a name on the left, then click their corresponding role on the right.",
+      "pairs": [
+        {
+          "left": "Adriaan van Wijngaarden",
+          "right": "Dijkstra's boss who encouraged him that he might discover the disciplines evolving software into a science"
+        },
+        {
+          "left": "Böhm and Jacopini",
+          "right": "Proved in 1966 that all programs can be built from just sequence, selection, and iteration"
+        },
+        {
+          "left": "Ed Yourdon, Larry Constantine, Tom DeMarco, and Meilir Page-Jones",
+          "right": "Promoted structured analysis and structured design (functional decomposition) in the late 1970s and 1980s"
+        },
+        {
+          "left": "Edsger Wybe Dijkstra",
+          "right": "Authored 'Go To Statement Considered Harmful' (1968) and observed that testing shows the presence, not absence, of bugs"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Van Wijngaarden encouraged Dijkstra's quest for discipline; Böhm and Jacopini proved the minimal 3-structure basis; Dijkstra launched structured programming; and Yourdon, Constantine, DeMarco, and Page-Jones scaled functional decomposition."
+    },
+    {
+      "id": "ch4-q17",
+      "type": "mcq_single",
+      "bloom": "Precondition of Falsifiability",
+      "prompt": "Why does Robert C. Martin argue that testing alone CANNOT redeem an unstructured program full of unrestrained `goto` jumps?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Proofs of incorrectness can only be applied to provable programs; an unprovable, non-decomposable program cannot be deemed correct no matter how many tests you run against it.",
+          "explanation": "Correct! Structured programming forces recursive decomposition into small provable functions; only those provable units can meaningfully be falsified (tested) and deemed correct enough when tests fail to break them."
+        },
+        {
+          "text": "Automated test runners refuse to execute binaries compiled from languages that contain a `goto` statement.",
+          "explanation": "Incorrect. Test runners can certainly execute unstructured code—the issue is epistemological: without provable, decomposable units, passing tests cannot establish meaningful reliability."
+        },
+        {
+          "text": "Because `goto` statements automatically disable code coverage instrumentation in JavaScript runtimes.",
+          "explanation": "Incorrect. JavaScript doesn't even have `goto`, and Martin's point is a universal scientific/structural principle about provability and falsifiability, not a coverage tool quirk."
+        },
+        {
+          "text": "Because unstructured programs always enter infinite loops on their very first input.",
+          "explanation": "Incorrect. Unstructured programs often appear to work on many test inputs yet hide untraceable control-flow paths that defeat systematic falsification."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Falsification via testing depends on provability: structured programming decomposes software into small provable units so that failing to disprove them carries real engineering weight."
+    },
+    {
+      "id": "ch4-q18",
+      "type": "order_steps",
+      "bloom": "Inductive Proof Mechanics",
+      "prompt": "Order the four logical obligations Dijkstra had to satisfy when formally proving an iteration (`while` loop) correct in Chapter 4:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to arrange the inductive proof steps from loop entry (1) to loop termination (4).",
+      "items": [
+        "Prove the starting criteria (entry precondition) of the iteration by enumeration.",
+        "Prove the base case for 1 (first iteration) by enumeration.",
+        "Assume case N is correct, and prove that case N + 1 is therefore correct by enumeration.",
+        "Prove the ending criteria (termination condition) of the iteration by enumeration."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Unlike sequence and selection (pure enumeration), Dijkstra proved iteration by combining mathematical induction (base case 1 and inductive step N → N + 1) with enumerating the loop's starting and ending criteria."
+    },
+    {
+      "id": "ch4-q19",
+      "type": "cloze_bank",
+      "bloom": "Falsifiability Principle",
+      "prompt": "Complete Robert C. Martin's exact contrast between mathematics and science in Chapter 4:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Scientific theories and laws are {{1}} but not {{2}}. Ultimately, mathematics is the discipline of proving provable statements {{3}}. Science, in contrast, is the discipline of proving provable statements {{4}}.",
+      "blanks": [
+        {
+          "answer": "falsifiable"
+        },
+        {
+          "answer": "provable"
+        },
+        {
+          "answer": "true"
+        },
+        {
+          "answer": "false"
+        }
+      ],
+      "word_bank": [
+        "falsifiable",
+        "provable",
+        "true",
+        "false",
+        "immutable",
+        "deterministic",
+        "exhaustive",
+        "abstract"
+      ],
+      "overall_explanation": "This contrast is the heart of Chapter 4: mathematics proves provable statements true, while science—and software testing—works by attempting to prove provable statements false."
+    },
+    {
+      "id": "ch4-q20",
+      "type": "mcq_multi",
+      "bloom": "Historical Context & Modern Analogs",
+      "prompt": "Which of the following statements accurately reflect Chapter 4's account of Dijkstra's early computing environment and modern structured languages? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Dijkstra began in the era of vacuum tubes, writing binary or crude assembly on paper tape or punched cards with edit/compile/test loops lasting hours or days.",
+          "explanation": "Correct! Chapter 4 emphasizes that Dijkstra made his foundational discoveries in this primitive, fragile, slow computing environment."
+        },
+        {
+          "text": "Named breaks in Java and exceptions are NOT the utterly unrestricted transfers of control that old Fortran and COBOL once permitted.",
+          "explanation": "Correct! Martin explicitly refutes the claim that named breaks or exceptions are equivalent to unrestricted historical `goto` statements."
+        },
+        {
+          "text": "Even modern languages that still include a `goto` keyword typically restrict jump targets to within the scope of the current function.",
+          "explanation": "Correct! Scoping `goto` to the current function prevents wild cross-module control jumps."
+        },
+        {
+          "text": "LISP was the language that popularized unrestricted cross-module `goto` statements in 1958.",
+          "explanation": "Incorrect. Chapter 4 explicitly remarks that 'LISP never did' have a `goto` statement."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Dijkstra worked in an unforgiving vacuum-tube, paper-tape era, yet his victory shaped every modern language—where even exceptions and named breaks remain far more constrained than early Fortran/COBOL `goto`."
+    },
+    {
+      "id": "ch4-q21",
+      "type": "js_code",
+      "bloom": "Functional Decomposition Lab in JavaScript",
+      "prompt": "Apply Chapter 4's functional decomposition principle in JavaScript: break a payroll batch problem into three small, independently falsifiable (testable) functions (`validateRecord`, `computeGrossPay`, `computeNetPay`) composed by `processPayrollBatch(records)`.",
+      "instruction": "Define ALL FOUR top-level JavaScript functions using clean structured control flow:\n1. `validateRecord(rec)`: returns `true` iff `rec && typeof rec.id === 'string' && rec.hours >= 0 && rec.rate > 0 && rec.taxRate >= 0 && rec.taxRate < 1`, else `false`.\n2. `computeGrossPay(hours, rate)`: regular hours up to 40 pay `rate`; overtime hours above 40 pay `1.5 * rate`.\n3. `computeNetPay(gross, taxRate)`: returns `Number((gross * (1 - taxRate)).toFixed(2))`.\n4. `processPayrollBatch(records)`: iterates through `records`, using the three helpers above to return `{ validCount, invalidIds, totalNetPay }` where `totalNetPay` is rounded to 2 decimal places.",
+      "starter_code": "function validateRecord(rec) {\n  \n}\n\nfunction computeGrossPay(hours, rate) {\n  \n}\n\nfunction computeNetPay(gross, taxRate) {\n  \n}\n\nfunction processPayrollBatch(records) {\n  \n}",
+      "test_cases": [
+        {
+          "label": "Small unit falsification: validateRecord rejects negative hours and invalid taxRate",
+          "call": "[validateRecord({ id: 'E1', hours: 40, rate: 50, taxRate: 0.2 }), validateRecord({ id: 'E2', hours: -5, rate: 50, taxRate: 0.2 }), validateRecord({ id: 'E3', hours: 10, rate: 50, taxRate: 1 })]",
+          "expected": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "label": "Small unit falsification: computeGrossPay calculates regular and 1.5x overtime",
+          "call": "[computeGrossPay(30, 20), computeGrossPay(45, 20)]",
+          "expected": [
+            600,
+            950
+          ]
+        },
+        {
+          "label": "Small unit falsification: computeNetPay deducts tax and rounds cleanly",
+          "call": "computeNetPay(950, 0.2)",
+          "expected": 760
+        },
+        {
+          "label": "Composed batch pipeline aggregates valid pay and flags invalid IDs",
+          "call": "processPayrollBatch([{ id: 'A1', hours: 40, rate: 25, taxRate: 0.2 }, { id: 'A2', hours: 50, rate: 20, taxRate: 0.1 }, { id: 'BAD1', hours: -2, rate: 20, taxRate: 0.1 }, { id: 'BAD2', hours: 10, rate: 0, taxRate: 0.1 }])",
+          "expected": {
+            "validCount": 2,
+            "invalidIds": [
+              "BAD1",
+              "BAD2"
+            ],
+            "totalNetPay": 1790
+          }
+        }
+      ],
+      "model_answer": "function validateRecord(rec) {\n  return Boolean(\n    rec &&\n    typeof rec.id === 'string' &&\n    rec.hours >= 0 &&\n    rec.rate > 0 &&\n    rec.taxRate >= 0 &&\n    rec.taxRate < 1\n  );\n}\n\nfunction computeGrossPay(hours, rate) {\n  if (hours <= 40) {\n    return hours * rate;\n  }\n  const regular = 40 * rate;\n  const overtime = (hours - 40) * rate * 1.5;\n  return regular + overtime;\n}\n\nfunction computeNetPay(gross, taxRate) {\n  return Number((gross * (1 - taxRate)).toFixed(2));\n}\n\nfunction processPayrollBatch(records) {\n  let validCount = 0;\n  const invalidIds = [];\n  let totalNetPay = 0;\n\n  for (const rec of records) {\n    if (!validateRecord(rec)) {\n      invalidIds.push(rec && rec.id ? rec.id : 'UNKNOWN');\n      continue;\n    }\n    const gross = computeGrossPay(rec.hours, rec.rate);\n    const net = computeNetPay(gross, rec.taxRate);\n    validCount += 1;\n    totalNetPay += net;\n  }\n\n  return {\n    validCount,\n    invalidIds,\n    totalNetPay: Number(totalNetPay.toFixed(2))\n  };\n}",
+      "overall_explanation": "Each decomposed helper is small, provable, and independently falsifiable—just as Chapter 4 describes: decompose large problems into tiny functions whose behavior can be rigorously tested in isolation and composed cleanly."
+    },
+    {
+      "id": "ch4-q22",
+      "type": "mcq_single",
+      "bloom": "Architectural Takeaway",
+      "prompt": "In the Conclusion of Chapter 4, what does Robert C. Martin identify as the enduring reason structured programming remains valuable to software architects today?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Its ability to create falsifiable (testable) units at every scale—leading architects to use functional decomposition and higher-level restrictive disciplines across modules, components, and services.",
+          "explanation": "Correct! Martin concludes that from the smallest function to the largest component, software is driven by falsifiability, so architects apply restrictive disciplines at higher levels to keep modules, components, and services easily testable."
+        },
+        {
+          "text": "Its ability to guarantee zero runtime bugs without writing any automated tests.",
+          "explanation": "Incorrect. Formal proofs were abandoned in practice; structured programming's modern value is enabling falsification through tests, not eliminating testing."
+        },
+        {
+          "text": "Its ability to compile every program into a single monolithic function with no call stack overhead.",
+          "explanation": "Incorrect. Structured programming does the exact opposite—it encourages recursive functional decomposition into small, testable units."
+        },
+        {
+          "text": "Its historical role in teaching developers how to manually patch paper tape and punched cards.",
+          "explanation": "Incorrect. The vacuum-tube era was only the historical backdrop; the enduring value is falsifiability and architectural discipline."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Software at every scale is driven by falsifiability: architects mirror structured programming's restrictive discipline at module, component, and service boundaries so the whole system remains testable."
+    },
+    {
+      "id": "ch4-q23",
+      "type": "cloze_typed",
+      "bloom": "Exact Maxim Recall",
+      "prompt": "Complete Edsger Wybe Dijkstra's famous aphorism quoted in the 'Tests' section of Chapter 4:",
+      "instruction": "Type the three exact missing words.",
+      "template": "\"Testing shows the {{1}}, not the {{2}}, of {{3}}.\"",
+      "blanks": [
+        {
+          "answer": "presence",
+          "accepted": [
+            "presence"
+          ],
+          "placeholder": "existence"
+        },
+        {
+          "answer": "absence",
+          "accepted": [
+            "absence"
+          ],
+          "placeholder": "lack"
+        },
+        {
+          "answer": "bugs",
+          "accepted": [
+            "bugs",
+            "errors",
+            "defects"
+          ],
+          "placeholder": "defects"
+        }
+      ],
+      "overall_explanation": "'Testing shows the presence, not the absence, of bugs' encapsulates why software testing operates by scientific falsification rather than mathematical proof of correctness."
+    },
+    {
+      "id": "ch4-q24",
+      "type": "classify_buckets",
+      "bloom": "Architectural Falsifiability Triage",
+      "prompt": "Classify each modern JavaScript design into 'Easily Falsifiable (Decomposed & Structured)' or 'Hard to Falsify (Unrestrained / Monolithic)':",
+      "instruction": "Click an item card, then click the appropriate architectural bucket.",
+      "buckets": [
+        "Easily Falsifiable (Decomposed & Structured)",
+        "Hard to Falsify (Unrestrained / Monolithic)"
+      ],
+      "items": [
+        {
+          "text": "A 15-line `calculateShippingFee(weightKg, zone)` function using clear `if/else` guards and returning a deterministic number.",
+          "bucket": "Easily Falsifiable (Decomposed & Structured)"
+        },
+        {
+          "text": "A 900-line Express route handler interleaving request parsing, mutable global flags, ad-hoc retries, and direct SQL queries in one block.",
+          "bucket": "Hard to Falsify (Unrestrained / Monolithic)"
+        },
+        {
+          "text": "A checkout workflow decomposed into independent `validateCart`, `computeDiscounts`, and `authorizePayment` components.",
+          "bucket": "Easily Falsifiable (Decomposed & Structured)"
+        },
+        {
+          "text": "Using custom `throw new JumpSignal('RETRY_STEP_2')` exceptions as hidden cross-function `goto` jumps caught three layers up.",
+          "bucket": "Hard to Falsify (Unrestrained / Monolithic)"
+        },
+        {
+          "text": "An invoice loop with explicit entry validation, bounded iteration, and a single structured exit that boundary tests can try to break.",
+          "bucket": "Easily Falsifiable (Decomposed & Structured)"
+        },
+        {
+          "text": "A module whose execution path depends on mutating shared singleton state across undocumented callback sequences.",
+          "bucket": "Hard to Falsify (Unrestrained / Monolithic)"
+        }
+      ],
+      "overall_explanation": "Small, functionally decomposed, single-entry/single-exit modules are easy to falsify with targeted tests; monolithic handlers, hidden global state, and exception-based control jumps undermine testability."
+    },
+    {
+      "id": "ch4-q25",
+      "type": "spot_flaw",
+      "bloom": "Falsifiability Audit in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript discount calculator undermines structured falsifiability by sneaking in a `goto`-like exception jump for ordinary branching and coupling its control flow to hidden global mutable state. Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "let activePromoPass = 0;",
+          "explanation": "Module-level mutable flag."
+        },
+        {
+          "text": "function computeDiscount(cartTotal, isMember) {",
+          "explanation": "Clean function signature."
+        },
+        {
+          "text": "  let discount = 0;",
+          "explanation": "Local variable initialization."
+        },
+        {
+          "text": "  try {",
+          "explanation": "Start of try block."
+        },
+        {
+          "text": "    if (isMember) discount += cartTotal * 0.1;",
+          "explanation": "Normal structured selection."
+        },
+        {
+          "text": "    if (++activePromoPass % 2 === 0) discount += 5;",
+          "explanation": "FLAW 1: Mutating hidden external state (`activePromoPass`) makes the function's output depend on global call history, defeating isolated unit falsification."
+        },
+        {
+          "text": "    if (cartTotal < 25) throw { gotoSkipCap: true, value: discount };",
+          "explanation": "FLAW 2: Throwing an object purely as a disguised `goto` jump to bypass the cap logic abuses exception handling for ordinary selection."
+        },
+        {
+          "text": "    if (discount > 50) discount = 50;",
+          "explanation": "Normal structured cap guard."
+        },
+        {
+          "text": "  } catch (jump) {",
+          "explanation": "Catch block only exists because of the disguised jump."
+        },
+        {
+          "text": "    if (jump && jump.gotoSkipCap) return jump.value;",
+          "explanation": "Handler catching the synthetic goto signal."
+        },
+        {
+          "text": "  }",
+          "explanation": "End of try/catch."
+        },
+        {
+          "text": "  return discount;",
+          "explanation": "Structured return."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        5,
+        6
+      ],
+      "overall_explanation": "Hidden global counter mutations and throwing synthetic objects as disguised `goto` jumps both wreck recursive decomposition and falsifiability; an ordinary `if (cartTotal >= 25 && discount > 50)` and explicit inputs keep the unit cleanly testable."
+    },
+    {
+      "id": "ch4-q26",
+      "type": "free_response",
+      "bloom": "Feynman Analogy Synthesis",
+      "prompt": "Using Robert C. Martin's analogy to Newton's laws (F = ma and F = Gm₁m₂/r²) and Dijkstra's testing maxim, explain why software development behaves like a science rather than pure mathematics.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Contrast mathematical proof with scientific falsifiability and explain what 'correct enough for our purposes' means...",
+      "key_concepts": [
+        "Scientific laws like F = ma and F = Gm₁m₂/r² cannot be mathematically proven true—only demonstrated empirically and left open to falsification",
+        "Dijkstra: 'Testing shows the presence, not the absence, of bugs'—tests can prove a program incorrect, never mathematically correct",
+        "Software engineering relies on failing to prove incorrectness despite rigorous testing, allowing us to deem a program 'correct enough for our purposes'"
+      ],
+      "model_answer": "Although software manipulates mathematical constructs, we do not verify real systems through formal Euclidean proofs; instead, software development works like science. Just as Newton's laws (F = ma and F = Gm₁m₂/r²) can never be mathematically proven true—only tested to many decimal places while remaining falsifiable—Dijkstra observed that 'testing shows the presence, not the absence, of bugs.' A test can only prove a program incorrect, never correct. When vigorous tests fail to falsify cleanly decomposed software units, we deem the system 'correct enough for our purposes,' much as we bet our lives on physics every time we drive a car or take a step.",
+      "overall_explanation": "Software reliability rests on scientific falsification rather than mathematical proof: we engineer decomposable units so our tests can genuinely attempt to disprove them."
+    },
+    {
+      "id": "ch4-q27",
+      "type": "mcq_single",
+      "bloom": "Analogy Reasoning",
+      "prompt": "Why does Robert C. Martin mention that every time you get into a car or take a step, you bet your life on F = ma and F = Gm₁m₂/r²?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "To illustrate that even though scientific laws cannot be mathematically proven true, failing to falsify them after immense empirical scrutiny makes them reliable enough for life-critical decisions—just like well-tested structured software.",
+          "explanation": "Correct! Martin uses this vivid everyday example to show that 'not mathematically proven' does not mean 'untrustworthy': statements that resist sustained attempts at falsification are deemed true enough for our purposes."
+        },
+        {
+          "text": "To argue that software engineers should never deploy automotive or medical systems until they have written Euclidean proofs in assembly.",
+          "explanation": "Incorrect. Martin's exact point is the opposite—humanity safely bets lives every day on empirically corroborated, falsifiable laws without mathematical proofs."
+        },
+        {
+          "text": "To prove that physics formulas are actually tautological mathematical theorems.",
+          "explanation": "Incorrect. He explicitly says he cannot prove F = ma or F = Gm₁m₂/r² in the sense of a mathematical proof."
+        },
+        {
+          "text": "To argue that unit tests are unnecessary because physical reality will eventually find bugs in production.",
+          "explanation": "Incorrect. We rely on those laws precisely because immense experimental effort failed to falsify them—mirroring the need for rigorous testing effort on provable software units."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Everyday reliance on Newton's laws shows why scientific falsification—failing to disprove a claim after relentless testing—is a practical, life-worthy standard for software engineering."
+    },
+    {
+      "id": "ch4-q28",
+      "type": "claim_audit",
+      "bloom": "Architectural Relevance Audit",
+      "prompt": "Audit this architectural opinion against the conclusion of Chapter 4:",
+      "instruction": "Choose the appropriate verdict and defend it clearly.",
+      "claim": "Structured programming is purely a 1960s historical relic. Since modern JavaScript doesn't even have a `goto` statement, Chapter 4 has nothing left to teach modern software architects.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Structured programming's lasting value is creating falsifiable (testable) units via recursive functional decomposition",
+        "Functional decomposition remains an architectural best practice from the smallest function to the largest component",
+        "Software architects apply analogous restrictive disciplines at higher levels so modules, components, and services are easily falsifiable (testable)"
+      ],
+      "model_answer": "This is a dangerous fallacy. Even though modern JavaScript has no `goto` keyword, Chapter 4 concludes that structured programming's enduring value is creating falsifiable, testable units through recursive functional decomposition. At every level—from tiny functions up to modules, components, and services—software is driven by falsifiability, and software architects actively impose higher-level restrictive disciplines specifically so their architecture remains easily testable.",
+      "overall_explanation": "Banishing `goto` was only the entry point; structured programming's enduring architectural mandate is designing modules, components, and services that are easily falsifiable."
+    },
+    {
+      "id": "ch4-q29",
+      "type": "js_code",
+      "bloom": "Scientific Falsification Harness Lab in JavaScript",
+      "prompt": "Embody Chapter 4's scientific testing philosophy in JavaScript by implementing `falsifyCandidate(fn, testSuite)`. A suite can NEVER return `'proven_correct'`—it can only declare `'falsified'` (when at least one test proves `fn` incorrect or throws) or `'not_falsified'` (when every test fails to disprove `fn`).",
+      "instruction": "Given a candidate function `fn` and an array `testSuite` of `{ name, args, expected }` objects:\n- Execute `fn(...tc.args)` for every test case using structured iteration and `try / catch`.\n- Compare results via `JSON.stringify(actual) === JSON.stringify(tc.expected)`.\n- If a test throws an error OR its stringified output does not match `JSON.stringify(tc.expected)`, record `tc.name` in `failedCases`.\n- Return `{ status, passedCount, totalCount, failedCases }` where `status` is `'falsified'` if `failedCases.length > 0`, and `'not_falsified'` otherwise.",
+      "starter_code": "function falsifyCandidate(fn, testSuite) {\n  // Run every test case and return { status, passedCount, totalCount, failedCases }\n  \n}",
+      "test_cases": [
+        {
+          "label": "Candidate survives all tests -> 'not_falsified' (never 'proven_correct')",
+          "call": "falsifyCandidate((a, b) => a + b, [{ name: 'positives', args: [2, 3], expected: 5 }, { name: 'negatives', args: [-4, 1], expected: -3 }])",
+          "expected": {
+            "status": "not_falsified",
+            "passedCount": 2,
+            "totalCount": 2,
+            "failedCases": []
+          }
+        },
+        {
+          "label": "Candidate fails a boundary case -> 'falsified' with failed case names",
+          "call": "falsifyCandidate((n) => n * 2, [{ name: 'zero', args: [0], expected: 0 }, { name: 'square-check', args: [3], expected: 9 }, { name: 'two', args: [2], expected: 4 }])",
+          "expected": {
+            "status": "falsified",
+            "passedCount": 2,
+            "totalCount": 3,
+            "failedCases": [
+              "square-check"
+            ]
+          }
+        },
+        {
+          "label": "Candidate throws runtime error -> caught and counted as 'falsified'",
+          "call": "falsifyCandidate((obj) => obj.id.toUpperCase(), [{ name: 'valid', args: [{ id: 'ok' }], expected: 'OK' }, { name: 'null-guard', args: [null], expected: null }])",
+          "expected": {
+            "status": "falsified",
+            "passedCount": 1,
+            "totalCount": 2,
+            "failedCases": [
+              "null-guard"
+            ]
+          }
+        }
+      ],
+      "model_answer": "function falsifyCandidate(fn, testSuite) {\n  let passedCount = 0;\n  const failedCases = [];\n\n  for (const tc of testSuite) {\n    try {\n      const actual = fn(...tc.args);\n      if (JSON.stringify(actual) === JSON.stringify(tc.expected)) {\n        passedCount += 1;\n      } else {\n        failedCases.push(tc.name);\n      }\n    } catch (_err) {\n      failedCases.push(tc.name);\n    }\n  }\n\n  return {\n    status: failedCases.length > 0 ? 'falsified' : 'not_falsified',\n    passedCount,\n    totalCount: testSuite.length,\n    failedCases\n  };\n}",
+      "overall_explanation": "Notice the semantics: a passing suite never yields `'proven_correct'`, only `'not_falsified'`—mirroring Dijkstra's maxim that tests can prove a program incorrect, never mathematically correct."
+    },
+    {
+      "id": "ch4-q30",
+      "type": "free_response",
+      "bloom": "Architectural Synthesis",
+      "prompt": "How does a software architect translate structured programming's core principle—falsifiability via restrictive discipline—up to the level of modules, components, and services in a large JavaScript/Node.js system?",
+      "instruction": "Write 3–5 sentences connecting small-scale structured functions to large-scale architectural boundaries and testability.",
+      "placeholder": "Explain how restrictive disciplines at module/component/service boundaries keep a large JS system falsifiable...",
+      "key_concepts": [
+        "Structured programming decomposes programs into small provable units so tests can meaningfully attempt to falsify them",
+        "At higher levels, architects apply functional decomposition and restrictive disciplines (clean boundaries, decoupled dependencies, clear contracts) across modules, components, and services",
+        "Without provable, well-bounded structures, even massive test suites cannot establish confidence that the system is correct enough for its purpose"
+      ],
+      "model_answer": "Just as structured programming restricts control flow inside functions so they can be recursively decomposed into small provable, falsifiable units, software architects impose higher-level restrictive disciplines across modules, components, and services. In a large Node.js system, this means decomposing business workflows into well-bounded modules with explicit interfaces and decoupled I/O dependencies so each component can be independently subjected to rigorous falsification tests. Without those structural restrictions, sprawling, tightly coupled components behave like unprovable goto-ridden code that cannot be deemed reliable no matter how many end-to-end tests are thrown at it.",
+      "overall_explanation": "Chapter 4 bridges coding craft and system architecture: from a 10-line function to an enterprise service mesh, restrictive structural discipline exists to make software falsifiable."
+    }
+  ]
+}

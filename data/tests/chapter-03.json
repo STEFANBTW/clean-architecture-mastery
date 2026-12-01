@@ -1,0 +1,896 @@
+{
+  "chapter": 3,
+  "part": "PART II · Starting with the Bricks: Programming Paradigms",
+  "title": "Paradigm Overview",
+  "subtitle": "How structured, object-oriented, and functional programming strip away goto, function pointers, and assignment—and map directly to the three pillars of architecture.",
+  "description": "30 deep-drilling interactive questions covering the historical discovery vs. adoption timeline of the three paradigms (1936–1968), ALGOL stack frames moved to the heap, negative capability restriction, and how the three paradigms align with function, component separation, and data management.",
+  "released_on": "2026-11-27",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch3-q01",
+      "type": "match_pairs",
+      "bloom": "Core Definition Mapping",
+      "prompt": "Match each of the three programming paradigms in Chapter 3 to Robert C. Martin's exact one-sentence summary of the discipline it imposes:",
+      "instruction": "Click a paradigm on the left, then click its defining discipline on the right.",
+      "pairs": [
+        {
+          "left": "Structured Programming",
+          "right": "Imposes discipline on direct transfer of control"
+        },
+        {
+          "left": "Object-Oriented Programming",
+          "right": "Imposes discipline on indirect transfer of control"
+        },
+        {
+          "left": "Functional Programming",
+          "right": "Imposes discipline upon assignment"
+        }
+      ],
+      "right_order": [
+        1,
+        2,
+        0
+      ],
+      "overall_explanation": "Structured programming disciplines direct transfer of control (goto), OOP disciplines indirect transfer of control (function pointers/polymorphism), and functional programming disciplines assignment (mutability)."
+    },
+    {
+      "id": "ch3-q02",
+      "type": "mcq_single",
+      "bloom": "Paradigm Philosophy",
+      "prompt": "What fundamental pattern unites all three programming paradigms (structured, object-oriented, and functional) according to Chapter 3?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Each paradigm removes capabilities from the programmer and adds no new capabilities, imposing a negative discipline that tells us what NOT to do.",
+          "explanation": "Correct! Martin emphasizes that none of the three paradigms adds new capabilities; each takes something away (goto, function pointers, assignment) and constrains what programmers are allowed to do."
+        },
+        {
+          "text": "Each paradigm introduces new machine-level instructions that allow CPUs to execute algorithms that were previously impossible to express.",
+          "explanation": "Incorrect. Every paradigm runs on the exact same Turing-complete hardware; the paradigms restrict existing capabilities rather than adding new computational power."
+        },
+        {
+          "text": "Each paradigm was designed primarily to reduce the amount of RAM required by enterprise applications.",
+          "explanation": "Incorrect. In fact, moving stack frames to the heap (OOP) and immutable data structures (FP) often trade raw memory convenience for structural discipline."
+        },
+        {
+          "text": "Each paradigm replaces the previous one, rendering earlier paradigms obsolete in modern software architecture.",
+          "explanation": "Incorrect. Martin concludes that modern architecture uses all three together: structured programming inside modules, polymorphism across boundaries, and functional discipline on data."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "All three paradigms are 'negative' in intent: they restrict the programmer by taking away unrestricted goto statements, raw function pointers, and unrestrained variable mutation."
+    },
+    {
+      "id": "ch3-q03",
+      "type": "order_steps",
+      "bloom": "Historical Chronology",
+      "prompt": "Order these four foundational paradigm milestones in exact chronological order from earliest year (1) to latest year (4):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from 1936 (1) to 1968 (4).",
+      "items": [
+        "Alonzo Church invents lambda-calculus (1936) while pursuing the same mathematical problem motivating Alan Turing.",
+        "John McCarthy invents the LISP language (1958), grounded directly in the immutability principles of lambda-calculus.",
+        "Ole Johan Dahl and Kristen Nygaard discover object-oriented programming (1966) by moving ALGOL function call stack frames to the heap.",
+        "Edsger Wybe Dijkstra discovers structured programming (1968), demonstrating that unrestrained goto jumps harm program structure."
+      ],
+      "initial_order": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Invention order is the exact reverse of mainstream adoption order: Functional foundations came first (1936 / 1958 LISP), then OOP (1966), and then Structured Programming (1968)."
+    },
+    {
+      "id": "ch3-q04",
+      "type": "mcq_single",
+      "bloom": "Historical Paradox Analysis",
+      "prompt": "Which paradigm was the FIRST to be adopted by the software industry, and how does its adoption order compare to its discovery date?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Structured programming was the first to be adopted, even though it was discovered in 1968—after both functional programming (1936/1958) and OOP (1966).",
+          "explanation": "Correct! Structured programming was discovered last among the three (1968 by Dijkstra), yet it was the first paradigm to be widely adopted by working programmers."
+        },
+        {
+          "text": "Functional programming was the first to be adopted by industry in 1936 because Alonzo Church built the first commercial compiler.",
+          "explanation": "Incorrect. Functional programming was the first to be invented (1936 lambda-calculus, predating computer programming itself), but the last to be widely adopted."
+        },
+        {
+          "text": "Object-oriented programming was both the first invented and the first adopted when ALGOL shipped in 1950.",
+          "explanation": "Incorrect. Dahl and Nygaard discovered OOP in 1966 (two years before Dijkstra's 1968 structured programming), and it was the second paradigm to be adopted."
+        },
+        {
+          "text": "All three paradigms were invented and adopted simultaneously in 1968 at the NATO Software Engineering Conference.",
+          "explanation": "Incorrect. Their discoveries span from 1936 (Church) and 1958 (McCarthy) through 1966 (Dahl & Nygaard) and 1968 (Dijkstra)."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Adoption order (Structured → OOP → Functional) is the exact inverse of invention order (Functional 1936/1958 → OOP 1966 → Structured 1968)."
+    },
+    {
+      "id": "ch3-q05",
+      "type": "cloze_bank",
+      "bloom": "Mechanism of OOP Discovery",
+      "prompt": "Complete Chapter 3's account of how Ole Johan Dahl and Kristen Nygaard discovered object-oriented programming in 1966:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Dahl and Nygaard noticed that the function call {{1}} in the ALGOL language could be moved to a {{2}}, allowing local variables to exist after the function returned. The function became a {{3}} for a class, the local variables became {{4}}, and the nested functions became {{5}}.",
+      "blanks": [
+        {
+          "answer": "stack frame"
+        },
+        {
+          "answer": "heap"
+        },
+        {
+          "answer": "constructor"
+        },
+        {
+          "answer": "instance variables"
+        },
+        {
+          "answer": "methods"
+        }
+      ],
+      "word_bank": [
+        "stack frame",
+        "heap",
+        "constructor",
+        "instance variables",
+        "methods",
+        "register file",
+        "static globals",
+        "macros"
+      ],
+      "overall_explanation": "Relocating an ALGOL activation stack frame to the heap turned the outer function into a constructor, its local variables into persistent instance state, and its inner functions into methods—leading to polymorphism via disciplined function pointers."
+    },
+    {
+      "id": "ch3-q06",
+      "type": "spot_flaw",
+      "bloom": "JavaScript Conceptual Translation",
+      "prose_mode": false,
+      "prompt": "In JavaScript, a factory closure that moves its call frame to the heap mirrors Dahl and Nygaard's 1966 ALGOL discovery. However, the code below violates the discipline OOP and Functional paradigms impose. Click the TWO lines that break encapsulation and disciplined indirect control transfer by mutating a raw external function pointer and leaking mutable state:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "let globalDispatchPtr = null;",
+          "explanation": "Declaring an unguarded global pointer sets up undisciplined indirect control transfer."
+        },
+        {
+          "text": "function createAccountFrame(initialBalance) {",
+          "explanation": "Outer function acts as the ALGOL constructor whose activation frame lives on the heap."
+        },
+        {
+          "text": "  let balance = initialBalance;",
+          "explanation": "Local variable persisted on the heap as private instance state."
+        },
+        {
+          "text": "  globalDispatchPtr = (amt) => { balance += amt; };",
+          "explanation": "FLAW 1: Exposing an unrestrained raw global function pointer that mutates internal state from anywhere violates disciplined indirect transfer of control."
+        },
+        {
+          "text": "  window.__rawBalanceRef = { balance };",
+          "explanation": "FLAW 2: Leaking raw mutable state onto the global window object breaks the encapsulation boundary of the heap-allocated frame."
+        },
+        {
+          "text": "  return Object.freeze({ getBalance: () => balance });",
+          "explanation": "Returning a clean, frozen method interface is idiomatic."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        3,
+        4
+      ],
+      "overall_explanation": "Dahl and Nygaard's insight worked because the heap-allocated frame encapsulated local state and exposed methods through disciplined polymorphism rather than ad-hoc global function pointer reassignment."
+    },
+    {
+      "id": "ch3-q07",
+      "type": "match_pairs",
+      "bloom": "Architectural Alignment",
+      "prompt": "In the Conclusion of Chapter 3, Martin connects the three paradigms directly to the three big concerns of software architecture. Match each paradigm to its architectural role and concern:",
+      "instruction": "Click a paradigm on the left, then click its architectural alignment on the right.",
+      "pairs": [
+        {
+          "left": "Structured Programming",
+          "right": "Serves as the algorithmic foundation of our individual modules (aligns with Function)"
+        },
+        {
+          "left": "Object-Oriented Programming (Polymorphism)",
+          "right": "Provides the mechanism to cross architectural boundaries safely (aligns with Separation of Components)"
+        },
+        {
+          "left": "Functional Programming",
+          "right": "Imposes discipline on the location of and access to data (aligns with Data Management)"
+        }
+      ],
+      "right_order": [
+        1,
+        2,
+        0
+      ],
+      "overall_explanation": "The three paradigms map 1-to-1 onto the three big concerns of architecture: Function (Structured), Separation of Components (OOP/Polymorphism), and Data Management (Functional)."
+    },
+    {
+      "id": "ch3-q08",
+      "type": "cloze_typed",
+      "bloom": "Precision Recall",
+      "prompt": "Fill in the three exact programming mechanisms that the three paradigms together take away from the programmer:",
+      "instruction": "Type the missing terms into each blank.",
+      "template": "Together, the three programming paradigms remove {{1}} statements, function {{2}}, and {{3}}.",
+      "blanks": [
+        {
+          "answer": "goto",
+          "accepted": [
+            "goto",
+            "go to",
+            "jump"
+          ],
+          "placeholder": "unrestrained jump"
+        },
+        {
+          "answer": "pointers",
+          "accepted": [
+            "pointers",
+            "pointer"
+          ],
+          "placeholder": "indirect call target"
+        },
+        {
+          "answer": "assignment",
+          "accepted": [
+            "assignment",
+            "assignments",
+            "mutation"
+          ],
+          "placeholder": "variable mutation"
+        }
+      ],
+      "overall_explanation": "Structured programming removes goto statements; OOP removes raw function pointers (replacing them with polymorphism); functional programming removes unrestrained assignment."
+    },
+    {
+      "id": "ch3-q09",
+      "type": "claim_audit",
+      "bloom": "Critical Evaluation",
+      "prompt": "Audit this claim about future programming paradigms against Robert C. Martin's argument in Chapter 3:",
+      "instruction": "Choose the appropriate verdict and defend it in your own words.",
+      "claim": "Every decade brings a brand-new foundational programming paradigm that adds powerful new control-transfer and state capabilities beyond structured, object-oriented, and functional programming.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "All three paradigms were discovered within a single 10-year window between 1958 and 1968",
+        "No new paradigms have been added in the many decades since 1968",
+        "Paradigms are negative—they remove goto, function pointers, and assignment—and there is nothing left to take away"
+      ],
+      "model_answer": "This is a fallacy. Chapter 3 points out that all three paradigms were discovered within the ten years between 1958 and 1968, and no new paradigms have been added in the decades since. Because paradigms work negatively by removing capabilities—taking away goto statements, function pointers, and assignment—there is almost certainly nothing left to take away, making these three the only negative paradigms we will ever see.",
+      "overall_explanation": "Between 1958 and 1968, software engineering discovered all three negative disciplines (removing goto, function pointers, and assignment). Nothing fundamental remains to strip away."
+    },
+    {
+      "id": "ch3-q10",
+      "type": "mcq_multi",
+      "bloom": "Historical & Technical Verification",
+      "prompt": "Which of the following statements about Functional Programming in Chapter 3 are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Its invention predates computer programming itself, originating in Alonzo Church's 1936 lambda-calculus.",
+          "explanation": "Correct! Church invented lambda-calculus in 1936 while pursuing the same mathematical problem that motivated Alan Turing."
+        },
+        {
+          "text": "Lambda-calculus is the direct foundation of the LISP language, invented in 1958 by John McCarthy.",
+          "explanation": "Correct! McCarthy built LISP in 1958 directly on the principles of Church's lambda-calculus."
+        },
+        {
+          "text": "A foundational notion of lambda-calculus is immutability—that the values of symbols do not change, meaning a pure functional language has no assignment statement.",
+          "explanation": "Correct! Most practical functional languages only allow altering a variable's value under very strict discipline."
+        },
+        {
+          "text": "Functional programming was the first paradigm to achieve mainstream adoption in the late 1960s, decades before structured programming.",
+          "explanation": "Incorrect. Although functional programming was invented first (1936/1958), Martin notes it has only recently begun to be adopted—making it the third paradigm in adoption order."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Functional programming was invented first (Church 1936, McCarthy's LISP 1958) and centers on immutability (disciplined assignment), but was the third paradigm to be widely adopted."
+    },
+    {
+      "id": "ch3-q11",
+      "type": "classify_buckets",
+      "bloom": "JavaScript Paradigm Triage",
+      "prompt": "Classify each JavaScript coding practice into the paradigm whose discipline it exemplifies ('Structured Discipline', 'Object-Oriented Discipline', or 'Functional Discipline'):",
+      "instruction": "Click an item card, then click the paradigm bucket it belongs to.",
+      "buckets": [
+        "Structured Discipline",
+        "Object-Oriented Discipline",
+        "Functional Discipline"
+      ],
+      "items": [
+        {
+          "text": "Replacing arbitrary jump labels with clean `if / else` branches and `while` loops inside an algorithm.",
+          "bucket": "Structured Discipline"
+        },
+        {
+          "text": "Crossing an architectural boundary by calling `notifier.send(alert)` on an injected polymorphic object instead of switching on raw function pointers.",
+          "bucket": "Object-Oriented Discipline"
+        },
+        {
+          "text": "Deriving state via `events.reduce((acc, e) => ({ ...acc, total: acc.total + e.amount }), { total: 0 })` without mutating variables in place.",
+          "bucket": "Functional Discipline"
+        },
+        {
+          "text": "Encapsulating state inside a heap-allocated closure or class instance whose methods satisfy a shared interface contract.",
+          "bucket": "Object-Oriented Discipline"
+        },
+        {
+          "text": "Enforcing deep immutability with `Object.freeze()` so symbol values cannot be reassigned after creation.",
+          "bucket": "Functional Discipline"
+        },
+        {
+          "text": "Building a module's internal validation flow exclusively from sequential statements, selection, and iteration.",
+          "bucket": "Structured Discipline"
+        }
+      ],
+      "overall_explanation": "In JavaScript, structured programming governs control flow inside functions, OOP/polymorphism governs crossing component boundaries, and functional immutability governs data management."
+    },
+    {
+      "id": "ch3-q12",
+      "type": "js_code",
+      "bloom": "Paradigm Synthesis Lab in JavaScript",
+      "prompt": "Combine all three paradigms from Chapter 3 in JavaScript: use Structured control flow (`for`/`if`), Object-Oriented polymorphism (an injected `taxStrategy.compute(item)` boundary), and Functional immutability (`Object.freeze`, zero mutation of inputs) to implement `compileInvoiceSummary(items, taxStrategy)`.",
+      "instruction": "Given an array `items` (each `{ name, price, qty, taxable }`) and a polymorphic `taxStrategy` object with method `compute(lineSubtotal)`, return a deeply frozen summary `{ lineCount, subtotal, tax, total }` where:\n- Only items with `qty > 0` are counted in `lineCount`\n- `subtotal` is the sum of `price * qty` for items with `qty > 0`\n- `tax` is the sum of `taxStrategy.compute(price * qty)` for items with `qty > 0` and `taxable === true`\n- `total` is `Number((subtotal + tax).toFixed(2))`\n- Must NOT mutate `items` and the returned object must be frozen (`Object.isFrozen(result) === true`).",
+      "starter_code": "function compileInvoiceSummary(items, taxStrategy) {\n  // Use structured control flow, polymorphic taxStrategy.compute(), and return a frozen result\n  \n}",
+      "test_cases": [
+        {
+          "label": "Polymorphic 10% tax strategy with mixed taxable/non-taxable items",
+          "call": "(() => { const res = compileInvoiceSummary([{ name: 'Book', price: 30, qty: 2, taxable: false }, { name: 'Laptop Stand', price: 50, qty: 1, taxable: true }, { name: 'Removed', price: 99, qty: 0, taxable: true }], { compute: (sub) => sub * 0.1 }); return { ...res, frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "lineCount": 2,
+            "subtotal": 110,
+            "tax": 5,
+            "total": 115,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Polymorphic tiered luxury tax strategy",
+          "call": "(() => { const res = compileInvoiceSummary([{ name: 'Server', price: 200, qty: 2, taxable: true }], { compute: (sub) => sub > 300 ? 45 : 15 }); return { ...res, frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "lineCount": 1,
+            "subtotal": 400,
+            "tax": 45,
+            "total": 445,
+            "frozen": true
+          }
+        }
+      ],
+      "model_answer": "function compileInvoiceSummary(items, taxStrategy) {\n  let lineCount = 0;\n  let subtotal = 0;\n  let tax = 0;\n  for (const item of items) {\n    if (item.qty > 0) {\n      const lineSub = item.price * item.qty;\n      lineCount += 1;\n      subtotal += lineSub;\n      if (item.taxable) {\n        tax += taxStrategy.compute(lineSub);\n      }\n    }\n  }\n  return Object.freeze({\n    lineCount,\n    subtotal,\n    tax,\n    total: Number((subtotal + tax).toFixed(2))\n  });\n}",
+      "overall_explanation": "Notice how all three paradigms cooperate: structured `for`/`if` drives the algorithm, polymorphic `taxStrategy.compute()` crosses the policy boundary, and `Object.freeze()` enforces immutable data output."
+    },
+    {
+      "id": "ch3-q13",
+      "type": "mcq_single",
+      "bloom": "Detailed Mechanism Analysis",
+      "prompt": "According to Chapter 3, what led inevitably to the discovery of polymorphism in 1966?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Moving the ALGOL function call stack frame to a heap—turning local variables into instance variables and nested functions into methods—through the disciplined use of function pointers.",
+          "explanation": "Correct! Once a function's activation frame persisted on the heap with nested methods bound via function pointers, swapping different heap-allocated frames with the same method signature yielded polymorphism."
+        },
+        {
+          "text": "Edsger Dijkstra's proof that `do/while` loops can simulate virtual method tables without using heap memory.",
+          "explanation": "Incorrect. Dijkstra discovered structured programming (direct transfer of control), whereas Dahl and Nygaard discovered OOP and polymorphism via heap-allocated ALGOL stack frames."
+        },
+        {
+          "text": "Alonzo Church's proof in 1936 that untyped symbols cannot be reassigned after initialization.",
+          "explanation": "Incorrect. Church's 1936 lambda-calculus established immutability (functional programming), not heap-allocated class constructors and polymorphic method dispatch."
+        },
+        {
+          "text": "The hardware invention of vector graphics processors in the late 1980s.",
+          "explanation": "Incorrect. Dahl and Nygaard discovered OOP and polymorphism in 1966 while working on Simula/ALGOL."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Polymorphism emerged directly from Dahl and Nygaard's 1966 insight: heap-allocated call frames whose nested methods were invoked through disciplined function pointers."
+    },
+    {
+      "id": "ch3-q14",
+      "type": "free_response",
+      "bloom": "Feynman Synthesis",
+      "prompt": "Explain in your own words why Robert C. Martin says the three programming paradigms are 'negative in their intent' and why he believes no fourth programming paradigm will ever be discovered.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Explain what each paradigm takes away from the programmer and why the 1958–1968 window closed the list...",
+      "key_concepts": [
+        "Each paradigm removes capabilities from the programmer rather than adding new ones (tells us what NOT to do)",
+        "Together they take away goto statements (structured), function pointers (OOP), and assignment (functional)",
+        "All three were discovered within the 10-year window between 1958 and 1968, and there is nothing left to take away"
+      ],
+      "model_answer": "The three paradigms are negative in intent because none of them adds new capabilities to the programmer; instead, each imposes discipline by taking a dangerous capability away and telling us what not to do. Specifically, structured programming removes goto statements, object-oriented programming removes raw function pointers, and functional programming removes unrestrained assignment. Because all three were discovered in a single ten-year span (1958–1968) and there are no remaining fundamental control or assignment primitives left to strip away, these three are almost certainly the only negative paradigms we will ever see.",
+      "overall_explanation": "Paradigms constrain rather than expand what code can do: once direct jumps, indirect jumps, and variable mutation are disciplined, nothing fundamental remains to restrict."
+    },
+    {
+      "id": "ch3-q15",
+      "type": "mcq_single",
+      "bloom": "Timeline Verification",
+      "prompt": "Within what specific ten-year historical window were all three programming paradigms (LISP/Functional, Simula/OOP, and Structured Programming) brought into computer programming?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Between 1958 and 1968",
+          "explanation": "Correct! John McCarthy invented LISP in 1958 (applying Church's 1936 lambda-calculus), Dahl and Nygaard discovered OOP in 1966, and Dijkstra discovered structured programming in 1968."
+        },
+        {
+          "text": "Between 1936 and 1946",
+          "explanation": "Incorrect. While Church invented lambda-calculus in 1936 before electronic computers existed, LISP (1958), OOP (1966), and structured programming (1968) emerged between 1958 and 1968."
+        },
+        {
+          "text": "Between 1970 and 1980",
+          "explanation": "Incorrect. All three paradigms had already been discovered by 1968."
+        },
+        {
+          "text": "Between 1990 and 2000",
+          "explanation": "Incorrect. As Martin notes, in the many decades after 1968, zero new foundational paradigms have been added."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "The golden decade of programming paradigms was 1958–1968: LISP (1958), OOP in ALGOL/Simula (1966), and Structured Programming (1968)."
+    },
+    {
+      "id": "ch3-q16",
+      "type": "spot_flaw",
+      "bloom": "Architectural Statement Audit",
+      "prose_mode": true,
+      "prompt": "A software engineering textbook summarizes Chapter 3 in four bullet points. Click the ONE bullet point that misstates how the paradigms map to software architecture:",
+      "instruction": "Click the flawed statement below, then click Check.",
+      "lines": [
+        {
+          "text": "1. We use polymorphism (from object-oriented programming) as the mechanism to cross architectural boundaries.",
+          "explanation": "Accurate—polymorphism is how we invert dependencies across component boundaries."
+        },
+        {
+          "text": "2. We use functional programming to impose discipline on the location of and access to data.",
+          "explanation": "Accurate—functional discipline governs data management and mutation."
+        },
+        {
+          "text": "3. We use structured programming as the algorithmic foundation of our individual modules.",
+          "explanation": "Accurate—structured sequence, selection, and iteration form the algorithmic bricks inside modules."
+        },
+        {
+          "text": "4. Because functional programming is the newest paradigm to be invented, it completely replaces structured programming inside algorithms and eliminates the need for polymorphic boundaries.",
+          "explanation": "FLAW: Functional programming was the FIRST paradigm to be invented (1936/1958), not the newest, and it does NOT replace structured algorithms or polymorphic boundaries—all three work together."
+        }
+      ],
+      "flawed_indices": [
+        3
+      ],
+      "overall_explanation": "Functional programming was the earliest invented (1936/1958) and complements—rather than replaces—structured algorithms and polymorphic component boundaries."
+    },
+    {
+      "id": "ch3-q17",
+      "type": "cloze_bank",
+      "bloom": "Architectural Synthesis",
+      "prompt": "Complete the concluding paragraph of Chapter 3 connecting the three paradigms to architectural concerns:",
+      "instruction": "Click each blank and choose the matching phrase from the word bank.",
+      "template": "We use {{1}} as the mechanism to cross architectural boundaries; we use {{2}} to impose discipline on the location of and access to data; and we use {{3}} as the algorithmic foundation of our modules. Those three align with the three big concerns of architecture: {{4}}, separation of components, and {{5}}.",
+      "blanks": [
+        {
+          "answer": "polymorphism"
+        },
+        {
+          "answer": "functional programming"
+        },
+        {
+          "answer": "structured programming"
+        },
+        {
+          "answer": "function"
+        },
+        {
+          "answer": "data management"
+        }
+      ],
+      "word_bank": [
+        "polymorphism",
+        "functional programming",
+        "structured programming",
+        "function",
+        "data management",
+        "goto statements",
+        "network latency",
+        "compiler optimization"
+      ],
+      "overall_explanation": "Polymorphism → crossing boundaries (separation of components); Functional programming → data location/access (data management); Structured programming → algorithmic foundation (function)."
+    },
+    {
+      "id": "ch3-q18",
+      "type": "mcq_single",
+      "bloom": "Language Nuance",
+      "prompt": "How does Chapter 3 characterize variable mutation in practical functional programming languages?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "A foundational notion of lambda-calculus is immutability (no assignment statement), and while most functional languages do have some means to alter a variable's value, they allow it only under very strict discipline.",
+          "explanation": "Correct! Pure lambda-calculus has no assignment statement at all, and practical functional languages permit state alteration only under strict ceremonial discipline."
+        },
+        {
+          "text": "Functional languages completely forbid storing data in memory and can only operate on compile-time constants.",
+          "explanation": "Incorrect. Functional languages process dynamic runtime data continuously—they simply bind symbols immutably and discipline state transitions."
+        },
+        {
+          "text": "Functional languages encourage unrestricted global variable reassignment as long as `goto` is not used.",
+          "explanation": "Incorrect. Avoiding `goto` is structured programming; functional programming specifically disciplines assignment."
+        },
+        {
+          "text": "Functional languages require all variables to be allocated on the call stack rather than the heap.",
+          "explanation": "Incorrect. Functional languages heavily rely on heap-allocated closures and persistent immutable data structures."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Functional programming is defined by imposing strict discipline upon assignment (immutability by default, tightly controlled state mutation only at explicit boundaries)."
+    },
+    {
+      "id": "ch3-q19",
+      "type": "js_code",
+      "bloom": "ALGOL Heap Frame Simulation in JavaScript",
+      "prompt": "Demonstrate Dahl and Nygaard's 1966 ALGOL discovery in JavaScript: implement `createCounterFrame(start, step)` whose local activation variables (`count`, `operations`) persist on the heap after `createCounterFrame` returns, exposing polymorphic methods `{ increment, decrement, snapshot }` without leaking raw mutable variables.",
+      "instruction": "Implement `createCounterFrame(start = 0, step = 1)` returning a frozen object with methods:\n- `increment()`: adds `step` to internal `count`, increments internal `operations` by 1, and returns the new `count`\n- `decrement()`: subtracts `step` from internal `count`, increments internal `operations` by 1, and returns the new `count`\n- `snapshot()`: returns a frozen object `{ count, operations }` reflecting current state.",
+      "starter_code": "function createCounterFrame(start = 0, step = 1) {\n  // Local variables in this call frame will persist on the heap\n  \n}",
+      "test_cases": [
+        {
+          "label": "Heap-persisted local variables survive across multiple method invocations",
+          "call": "(() => { const c = createCounterFrame(10, 5); c.increment(); c.increment(); c.decrement(); return c.snapshot(); })()",
+          "expected": {
+            "count": 15,
+            "operations": 3
+          }
+        },
+        {
+          "label": "Two separate constructor invocations maintain independent heap frames",
+          "call": "(() => { const a = createCounterFrame(0, 2); const b = createCounterFrame(100, 10); a.increment(); b.decrement(); return { a: a.snapshot().count, b: b.snapshot().count, frozen: Object.isFrozen(a) && Object.isFrozen(a.snapshot()) }; })()",
+          "expected": {
+            "a": 2,
+            "b": 90,
+            "frozen": true
+          }
+        }
+      ],
+      "model_answer": "function createCounterFrame(start = 0, step = 1) {\n  let count = start;\n  let operations = 0;\n  return Object.freeze({\n    increment() {\n      count += step;\n      operations += 1;\n      return count;\n    },\n    decrement() {\n      count -= step;\n      operations += 1;\n      return count;\n    },\n    snapshot() {\n      return Object.freeze({ count, operations });\n    }\n  });\n}",
+      "overall_explanation": "When `createCounterFrame` returns, its call frame isn't destroyed—it lives on the heap. `start`, `count`, and `operations` become instance variables, and `increment`, `decrement`, and `snapshot` become methods."
+    },
+    {
+      "id": "ch3-q20",
+      "type": "mcq_single",
+      "bloom": "Control Transfer Distinction",
+      "prompt": "What is the exact difference between the control transfer disciplined by Structured Programming versus the control transfer disciplined by Object-Oriented Programming?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Structured programming disciplines DIRECT transfer of control (replacing unrestrained `goto` jumps with `if/then/else` and `do/while/until`), whereas OOP disciplines INDIRECT transfer of control (replacing raw function pointers with polymorphism).",
+          "explanation": "Correct! Direct transfer of control is an explicit jump to a fixed code location; indirect transfer of control invokes a behavior through a reference/pointer whose target varies dynamically via polymorphism."
+        },
+        {
+          "text": "Structured programming disciplines asynchronous network calls, whereas OOP disciplines synchronous CPU interrupts.",
+          "explanation": "Incorrect. Direct vs. indirect transfer of control refers to explicit control flow jumps (`goto` vs. `if/while`) versus dynamic dispatch through function pointers/polymorphic interfaces."
+        },
+        {
+          "text": "Structured programming disciplines heap memory allocation, whereas OOP disciplines stack memory allocation.",
+          "explanation": "Incorrect. Actually, Dahl and Nygaard created OOP by moving ALGOL stack frames onto the heap."
+        },
+        {
+          "text": "There is no difference; both paradigms exclusively discipline variable assignment.",
+          "explanation": "Incorrect. Functional programming is the paradigm that disciplines variable assignment."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Direct transfer = jumping directly to a statement (`goto` → `if/while`). Indirect transfer = calling through a pointer/reference (`function pointer` → `polymorphic method`)."
+    },
+    {
+      "id": "ch3-q21",
+      "type": "match_pairs",
+      "bloom": "Pioneer Attribution",
+      "prompt": "Match each historical pioneer mentioned in Chapter 3 to their foundational contribution:",
+      "instruction": "Click a pioneer on the left, then click their contribution on the right.",
+      "pairs": [
+        {
+          "left": "Alonzo Church (1936)",
+          "right": "Invented lambda-calculus, establishing immutability as a mathematical foundation prior to electronic computers"
+        },
+        {
+          "left": "John McCarthy (1958)",
+          "right": "Invented the LISP programming language based directly on lambda-calculus"
+        },
+        {
+          "left": "Ole Johan Dahl & Kristen Nygaard (1966)",
+          "right": "Discovered object-oriented programming by moving ALGOL function call stack frames to the heap"
+        },
+        {
+          "left": "Edsger Wybe Dijkstra (1968)",
+          "right": "Showed unrestrained goto jumps harm program structure and replaced them with if/then/else and do/while/until"
+        }
+      ],
+      "right_order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "overall_explanation": "Church (1936) and McCarthy (1958) established functional programming; Dahl & Nygaard (1966) established OOP; Dijkstra (1968) established structured programming."
+    },
+    {
+      "id": "ch3-q22",
+      "type": "claim_audit",
+      "bloom": "Architectural Boundary Audit",
+      "prompt": "Audit this architectural statement from a senior JavaScript lead:",
+      "instruction": "Select the verdict and justify your answer in your own words.",
+      "claim": "In Clean Architecture, we use functional programming's immutability to cross component boundaries, and we use object-oriented polymorphism as the algorithmic foundation inside our individual functions.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "The roles are swapped: polymorphism (OOP) is the mechanism used to cross architectural boundaries",
+        "Functional programming is used to impose discipline on the location of and access to data",
+        "Structured programming (not OOP) is the algorithmic foundation of our individual modules"
+      ],
+      "model_answer": "This statement swaps the architectural roles of the paradigms. In Chapter 3's conclusion, Martin states that we use polymorphism (OOP) as the mechanism to cross architectural boundaries (separation of components), functional programming to impose discipline on the location of and access to data (data management), and structured programming as the algorithmic foundation inside our modules (function).",
+      "overall_explanation": "Keep the three mappings straight: Polymorphism crosses boundaries; Functional programming disciplines data access/location; Structured programming is the algorithmic foundation of modules."
+    },
+    {
+      "id": "ch3-q23",
+      "type": "order_steps",
+      "bloom": "Adoption vs. Invention Ordering",
+      "prompt": "Arrange the three paradigms in the exact order they were ADOPTED by the software industry (from 1st adopted to 3rd adopted):",
+      "instruction": "Drag or use ↑ / ↓ arrows to order from first adopted (1) to most recently adopted (3).",
+      "items": [
+        "Structured Programming (1st adopted — discovered by Dijkstra in 1968)",
+        "Object-Oriented Programming (2nd adopted — discovered by Dahl & Nygaard in 1966)",
+        "Functional Programming (3rd adopted — invented by Church in 1936 / McCarthy's LISP in 1958)"
+      ],
+      "initial_order": [
+        2,
+        0,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Industry adopted the three paradigms in the exact reverse order of their invention: Structured first, OOP second, and Functional third."
+    },
+    {
+      "id": "ch3-q24",
+      "type": "cloze_typed",
+      "bloom": "Historical Detail Recall",
+      "prompt": "Fill in the exact language and year from Chapter 3's account of the discovery of Object-Oriented Programming:",
+      "instruction": "Type the missing language name and four-digit year.",
+      "template": "In the year {{1}}, Ole Johan Dahl and Kristen Nygaard noticed that the function call stack frame in the {{2}} language could be moved to a heap.",
+      "blanks": [
+        {
+          "answer": "1966",
+          "accepted": [
+            "1966"
+          ],
+          "placeholder": "YYYY"
+        },
+        {
+          "answer": "ALGOL",
+          "accepted": [
+            "algol",
+            "algol 60"
+          ],
+          "placeholder": "language"
+        }
+      ],
+      "overall_explanation": "In 1966, working with ALGOL (leading to Simula), Dahl and Nygaard moved the function call stack frame to a heap."
+    },
+    {
+      "id": "ch3-q25",
+      "type": "mcq_multi",
+      "bloom": "Triple Alignment Verification",
+      "prompt": "What are the 'three big concerns of architecture' listed in the final sentence of Chapter 3 that align with the three programming paradigms? (Select ALL THREE)",
+      "instruction": "Select the 3 correct architectural concerns, then click Check.",
+      "options": [
+        {
+          "text": "Function (aligned with structured programming as the algorithmic foundation of modules)",
+          "explanation": "Correct! 'Function' is the first of the three big architectural concerns named at the end of Chapter 3."
+        },
+        {
+          "text": "Separation of components (aligned with polymorphism as the mechanism to cross architectural boundaries)",
+          "explanation": "Correct! 'Separation of components' is the second big architectural concern named at the end of Chapter 3."
+        },
+        {
+          "text": "Data management (aligned with functional programming imposing discipline on the location of and access to data)",
+          "explanation": "Correct! 'Data management' is the third big architectural concern named at the end of Chapter 3."
+        },
+        {
+          "text": "Cloud vendor lock-in (aligned with container orchestration)",
+          "explanation": "Incorrect. Cloud vendors are low-level deployment details, not one of the three foundational paradigm-aligned concerns in Chapter 3."
+        },
+        {
+          "text": "Syntax highlighting and IDE code generation",
+          "explanation": "Incorrect. Tooling convenience is unrelated to the three paradigm-aligned concerns of architecture."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Chapter 3 closes by aligning the three paradigms with: (1) function, (2) separation of components, and (3) data management."
+    },
+    {
+      "id": "ch3-q26",
+      "type": "classify_buckets",
+      "bloom": "Capability Restriction Classification",
+      "prompt": "Each paradigm takes away a specific unrestricted capability and replaces it with a disciplined alternative. Classify each item into 'What the Paradigm Takes Away' or 'The Disciplined Replacement':",
+      "instruction": "Click each card and assign it to the correct bucket.",
+      "buckets": [
+        "What the Paradigm Takes Away",
+        "The Disciplined Replacement"
+      ],
+      "items": [
+        {
+          "text": "Unrestrained direct jumps (`goto` statements) to arbitrary program locations",
+          "bucket": "What the Paradigm Takes Away"
+        },
+        {
+          "text": "`if / then / else` selection and `do / while / until` iteration constructs",
+          "bucket": "The Disciplined Replacement"
+        },
+        {
+          "text": "Ad-hoc indirect calls via raw, undisciplined function pointers",
+          "bucket": "What the Paradigm Takes Away"
+        },
+        {
+          "text": "Polymorphism via methods bound to heap-allocated class/object instances",
+          "bucket": "The Disciplined Replacement"
+        },
+        {
+          "text": "Unrestricted variable assignment and in-place symbol mutation",
+          "bucket": "What the Paradigm Takes Away"
+        },
+        {
+          "text": "Immutability of symbols (or mutation only under very strict functional discipline)",
+          "bucket": "The Disciplined Replacement"
+        }
+      ],
+      "overall_explanation": "Every paradigm subtracts a raw danger (goto, raw function pointers, unrestricted assignment) and leaves behind a safe, composable discipline."
+    },
+    {
+      "id": "ch3-q27",
+      "type": "spot_flaw",
+      "bloom": "Boundary Crossing in JavaScript",
+      "prose_mode": false,
+      "prompt": "Chapter 3 states that we use polymorphism to cross architectural boundaries and functional discipline to manage data. Click the ONE line in this JavaScript use-case module where instead of crossing the persistence boundary polymorphically, the use-case hardcodes a direct global jump/mutation into a concrete SQL driver:",
+      "instruction": "Click the flawed line of JavaScript code, then click Check.",
+      "lines": [
+        {
+          "text": "export async function registerUserUseCase(input, userRepoPort) {",
+          "explanation": "Clean signature receiving an immutable input DTO and a polymorphic repository port."
+        },
+        {
+          "text": "  const normalizedEmail = input.email.trim().toLowerCase();",
+          "explanation": "Pure string normalization without mutating input."
+        },
+        {
+          "text": "  if (!normalizedEmail.includes('@')) throw new Error('Invalid email');",
+          "explanation": "Structured selection (`if`) validating domain rules."
+        },
+        {
+          "text": "  const userRecord = Object.freeze({ id: input.id, email: normalizedEmail });",
+          "explanation": "Functional discipline: creating an immutable value object."
+        },
+        {
+          "text": "  globalThis.__MYSQL_DRIVER_PTR__.rawExec(`INSERT INTO users VALUES ('${userRecord.id}')`);",
+          "explanation": "FLAW: Bypassing the injected polymorphic `userRepoPort` boundary to invoke a raw global MySQL function pointer directly couples core business logic to a low-level database detail."
+        },
+        {
+          "text": "  await userRepoPort.save(userRecord);",
+          "explanation": "Disciplined polymorphic boundary crossing."
+        },
+        {
+          "text": "  return userRecord;",
+          "explanation": "Returns the immutable record."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        4
+      ],
+      "overall_explanation": "Crossing an architectural boundary requires polymorphic dispatch through an inverted interface (`userRepoPort.save`), never reaching out to a raw global driver pointer."
+    },
+    {
+      "id": "ch3-q28",
+      "type": "js_code",
+      "bloom": "Polymorphic Boundary & Immutable Data Lab",
+      "prompt": "Implement a JavaScript pipeline `executeUseCaseWithAudit(command, handlerPort, auditLog)` that enforces Chapter 3's architectural synthesis: polymorphic dispatch across `handlerPort.handle(frozenCmd)` and functional immutability on the audit trail.",
+      "instruction": "Given `command` (an object), `handlerPort` (an object with method `handle(cmd)`), and `auditLog` (an existing array of audit entries):\n1. Create a shallow-frozen copy of `command` (`Object.freeze({ ...command })`).\n2. Call `const output = handlerPort.handle(frozenCmd)`.\n3. Return `{ output, nextAuditLog }` where `nextAuditLog` is a NEW frozen array containing all previous `auditLog` items plus a new frozen entry `{ type: frozenCmd.type, ok: true }`—without mutating the incoming `auditLog` array or `command` object.",
+      "starter_code": "function executeUseCaseWithAudit(command, handlerPort, auditLog) {\n  // 1. Freeze a copy of command\n  // 2. Cross boundary polymorphically via handlerPort.handle()\n  // 3. Return { output, nextAuditLog } with zero mutation of inputs\n  \n}",
+      "test_cases": [
+        {
+          "label": "Preserves original auditLog immutability while appending frozen entry",
+          "call": "(() => { const origLog = Object.freeze([{ type: 'INIT', ok: true }]); const cmd = { type: 'PAY', amount: 50 }; const res = executeUseCaseWithAudit(cmd, { handle: (c) => ({ charged: c.amount, cmdFrozen: Object.isFrozen(c) }) }, origLog); return { output: res.output, prevLen: origLog.length, nextLen: res.nextAuditLog.length, lastEntry: res.nextAuditLog[1], logFrozen: Object.isFrozen(res.nextAuditLog) && Object.isFrozen(res.nextAuditLog[1]) }; })()",
+          "expected": {
+            "output": {
+              "charged": 50,
+              "cmdFrozen": true
+            },
+            "prevLen": 1,
+            "nextLen": 2,
+            "lastEntry": {
+              "type": "PAY",
+              "ok": true
+            },
+            "logFrozen": true
+          }
+        }
+      ],
+      "model_answer": "function executeUseCaseWithAudit(command, handlerPort, auditLog) {\n  const frozenCmd = Object.freeze({ ...command });\n  const output = handlerPort.handle(frozenCmd);\n  const entry = Object.freeze({ type: frozenCmd.type, ok: true });\n  const nextAuditLog = Object.freeze([...auditLog, entry]);\n  return { output, nextAuditLog };\n}",
+      "overall_explanation": "Passing an immutable command across a polymorphic port and returning a new frozen audit array without mutating the prior log illustrates how functional and OO disciplines reinforce each other."
+    },
+    {
+      "id": "ch3-q29",
+      "type": "mcq_single",
+      "bloom": "Mathematical Lineage",
+      "prompt": "What mathematical problem was Alonzo Church pursuing in 1936 when he invented lambda-calculus?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "The same foundational mathematical problem (decidability / the Entscheidungsproblem) that was motivating Alan Turing at the exact same time.",
+          "explanation": "Correct! Chapter 3 notes that Church invented lambda-calculus in 1936 while pursuing the same mathematical problem that was motivating Alan Turing at the same time."
+        },
+        {
+          "text": "Optimizing 3D matrix multiplication for vacuum-tube graphics displays.",
+          "explanation": "Incorrect. In 1936, electronic graphics displays did not exist; Church and Turing were proving foundational results in mathematical logic and computability."
+        },
+        {
+          "text": "Designing a garbage collector for the ALGOL 60 heap.",
+          "explanation": "Incorrect. ALGOL 60 came 24 years later; Dahl and Nygaard moved ALGOL stack frames to the heap in 1966."
+        },
+        {
+          "text": "Replacing COBOL's `ALTER` and `GO TO` statements in commercial banking software.",
+          "explanation": "Incorrect. Commercial programming languages did not exist in 1936; Dijkstra tackled `goto` in 1968."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "In 1936, Alonzo Church (via lambda-calculus) and Alan Turing (via Turing machines) independently tackled the same foundational mathematical problem of computability."
+    },
+    {
+      "id": "ch3-q30",
+      "type": "free_response",
+      "bloom": "Architectural Synthesis",
+      "prompt": "In Chapter 3's Conclusion, Robert C. Martin asks: 'What does this history lesson on paradigms have to do with architecture? Everything.' Explain in your own words how all three paradigms work together inside a modern Clean Architecture system.",
+      "instruction": "Write 3–5 sentences in your own words connecting each paradigm to its specific architectural responsibility.",
+      "placeholder": "1. Structured programming inside modules...\n2. Polymorphism (OOP) across component boundaries...\n3. Functional programming for data location and access...",
+      "key_concepts": [
+        "Structured programming serves as the algorithmic foundation inside our individual modules (Function)",
+        "Polymorphism (OOP) is the mechanism used to cross architectural boundaries and invert dependencies (Separation of Components)",
+        "Functional programming imposes discipline on the location of and access to data (Data Management)"
+      ],
+      "model_answer": "Each of the three historical paradigms governs one of the three core concerns of software architecture. First, we use structured programming as the algorithmic foundation inside our individual modules and functions. Second, we use object-oriented polymorphism as the mechanism to cross architectural boundaries safely so high-level policy never depends on low-level details. Third, we use functional programming's immutability to impose strict discipline on where data lives and how it is accessed and mutated.",
+      "overall_explanation": "Clean Architecture unifies all three paradigms: Structured programming for module algorithms (Function), OOP polymorphism for boundary crossing (Separation of Components), and Functional immutability for state discipline (Data Management)."
+    }
+  ]
+}

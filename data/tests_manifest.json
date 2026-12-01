@@ -2,8 +2,8 @@
   "book_title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design",
   "author": "Robert C. Martin",
   "total_book_chapters": 34,
-  "last_generated_chapter": 2,
-  "updated_at": "2026-11-26T07:00:00+01:00",
+  "last_generated_chapter": 4,
+  "updated_at": "2026-12-02T00:48:00+01:00",
   "available_tests": [
     {
       "chapter": 1,
@@ -22,6 +22,24 @@
       "file": "data/tests/chapter-02.json",
       "question_count": 30,
       "released_on": "2026-11-26"
+    },
+    {
+      "chapter": 3,
+      "part": "PART II · Starting with the Bricks: Programming Paradigms",
+      "title": "Paradigm Overview",
+      "subtitle": "How structured, object-oriented, and functional programming strip away goto, function pointers, and assignment—and map directly to the three pillars of architecture.",
+      "file": "data/tests/chapter-03.json",
+      "question_count": 30,
+      "released_on": "2026-11-27"
+    },
+    {
+      "chapter": 4,
+      "part": "PART II · Starting with the Bricks: Programming Paradigms",
+      "title": "Structured Programming",
+      "subtitle": "Dijkstra's quest for mathematical proof, Böhm & Jacopini's three control structures, functional decomposition, and why software engineering is driven by scientific falsifiability.",
+      "file": "data/tests/chapter-04.json",
+      "question_count": 30,
+      "released_on": "2026-11-27"
     }
   ]
 }
