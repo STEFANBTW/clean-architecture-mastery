@@ -17,6 +17,7 @@
     GEMINI_KEY: "ca_mastery_gemini_key",
     GEMINI_MODEL: "ca_mastery_gemini_model",
     HISTORY: "ca_mastery_history_v1",
+    ATTEMPTS: "ca_mastery_attempts_v1",
     SESSION_PREFIX: "ca_mastery_active_session_ch_",
   };
 
@@ -35,7 +36,7 @@
   };
 
   const state = {
-    view: "home", // 'home' | 'setup' | 'quiz' | 'results'
+    view: "home", // 'home' | 'setup' | 'quiz' | 'results' | 'history'
     manifest: null,
     selectedChapterMeta: null,
     currentTest: null,
@@ -53,6 +54,10 @@
     reviewFilter: "all", // 'all' | 'wrong' | 'ai' | 'flagged'
     isGradingBatch: false,
     navDrawerOpen: false,
+    historyChapterFilter: "all",
+    historyModeFilter: "all",
+    viewingHistoryAttempt: null,
+    confirmClearHistory: false,
   };
 
   /* ------------------------------------------------------------------------
@@ -70,11 +75,17 @@
     document.getElementById("brand-home-btn").addEventListener("click", () => {
       if (state.view === "home") return;
       stopTimer();
-      window.location.hash = "";
+      state.viewingHistoryAttempt = null;
+      state.confirmClearHistory = false;
+      clearUrlHash();
       navigateWithTransition(() => {
         state.view = "home";
         render();
       }, "backward");
+    });
+
+    document.getElementById("open-history-btn")?.addEventListener("click", () => {
+      openHistoryView();
     });
 
     await loadTestsManifest();
@@ -643,6 +654,25 @@
 
   async function handleHashRoute() {
     const rawHash = window.location.hash.slice(1);
+    if (rawHash === "history" || rawHash.startsWith("history?")) {
+      const qStr = rawHash.includes("?") ? rawHash.slice(rawHash.indexOf("?") + 1) : "";
+      const hParams = new URLSearchParams(qStr);
+      const chFilter = hParams.get("chapter");
+      state.historyChapterFilter = chFilter ? String(parseInt(chFilter, 10)) : "all";
+      state.viewingHistoryAttempt = null;
+      state.confirmClearHistory = false;
+      if (state.view !== "history") {
+        stopTimer();
+        navigateWithTransition(() => {
+          state.view = "history";
+          render();
+        }, "forward");
+      } else {
+        render();
+      }
+      return;
+    }
+
     const params = new URLSearchParams(rawHash);
     const chapParam = params.get("chapter");
     if (chapParam && state.manifest) {
@@ -653,9 +683,33 @@
         return;
       }
     }
-    if (state.view === "home") {
+    if (state.view === "home" || rawHash === "") {
+      state.viewingHistoryAttempt = null;
+      state.view = "home";
       render();
     }
+  }
+
+  function clearUrlHash() {
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
+
+  function openHistoryView(chapterFilter = "all") {
+    stopTimer();
+    state.viewingHistoryAttempt = null;
+    state.confirmClearHistory = false;
+    state.historyChapterFilter = chapterFilter === "all" ? "all" : String(chapterFilter);
+    const targetHash = chapterFilter === "all" ? "#history" : `#history?chapter=${chapterFilter}`;
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, "", targetHash);
+    }
+    const dir = state.view === "results" ? "backward" : "forward";
+    navigateWithTransition(() => {
+      state.view = "history";
+      render();
+    }, dir);
   }
 
   async function openChapterSetup(meta) {
@@ -666,6 +720,8 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.currentTest = await res.json();
+      state.viewingHistoryAttempt = null;
+      window.history.replaceState(null, "", `#chapter=${meta.chapter}`);
       navigateWithTransition(() => {
         state.view = "setup";
         render();
@@ -702,6 +758,219 @@
     } catch {}
   }
 
+  function getRawAttemptLog() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTEMPTS) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeAttemptLog(list) {
+    const trimmed = list.slice(0, 50);
+    try {
+      localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(trimmed));
+      return;
+    } catch {
+      // Storage quota fallback: strip snapshots from older entries first
+      const compact = trimmed.map((item, idx) => (idx < 10 ? item : { ...item, snapshot: null }));
+      try {
+        localStorage.setItem(STORAGE_KEYS.ATTEMPTS, JSON.stringify(compact));
+      } catch {}
+    }
+  }
+
+  function getAttemptLog() {
+    const stored = getRawAttemptLog();
+    const seenChapters = new Set(stored.map((a) => Number(a.chapter)));
+    const legacy = [];
+    const hist = getHistory();
+    const manifestTests = state.manifest?.available_tests || [];
+
+    const migrated = [];
+    Object.entries(hist).forEach(([chKey, h]) => {
+      const chNum = parseInt(chKey, 10);
+      if (Number.isNaN(chNum) || seenChapters.has(chNum)) return;
+      const meta = manifestTests.find((t) => t.chapter === chNum);
+      const savedSess = getSavedSession(chNum);
+      const snapshot =
+        savedSess && savedSess.submitted
+          ? {
+              answers: structuredClone(savedSess.answers || {}),
+              evaluations: structuredClone(savedSess.evaluations || {}),
+              flagged: structuredClone(savedSess.flagged || {}),
+            }
+          : null;
+      const entry = {
+        id: `legacy-ch-${chNum}`,
+        chapter: chNum,
+        chapterTitle: meta?.title || `Chapter ${chNum}`,
+        part: meta?.part || "Clean Architecture",
+        mode: h.mode || "study",
+        percentage: h.percentage ?? h.bestPct ?? 0,
+        totalScore: h.totalScore ?? 0,
+        totalQuestions: h.totalQuestions || 30,
+        correctCount: h.correctCount ?? 0,
+        partialCount: h.partialCount ?? 0,
+        wrongCount: h.wrongCount ?? 0,
+        elapsedSeconds: h.elapsedSeconds || 0,
+        autoSubmittedByTimer: false,
+        completedAt: h.updatedAt || new Date().toISOString(),
+        isLegacy: true,
+        snapshot,
+      };
+      legacy.push(entry);
+      if (snapshot) {
+        migrated.push(entry);
+      }
+    });
+
+    // Persist any legacy entry that has a full snapshot so starting a new session
+    // on that chapter never overwrites its reviewable snapshot.
+    if (migrated.length > 0) {
+      const merged = [...stored, ...migrated].toSorted(
+        (a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()
+      );
+      writeAttemptLog(merged);
+    }
+
+    return [...stored, ...legacy].toSorted(
+      (a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime()
+    );
+  }
+
+  function recordAttempt(test, session, summary) {
+    const existing = getAttemptLog();
+    const entry = {
+      id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      chapter: test.chapter,
+      chapterTitle: test.title || `Chapter ${test.chapter}`,
+      part: test.part || "Clean Architecture",
+      mode: session.mode,
+      percentage: summary.percentage,
+      totalScore: summary.totalScore,
+      totalQuestions: summary.totalQuestions,
+      correctCount: summary.correctCount,
+      partialCount: summary.partialCount,
+      wrongCount: summary.wrongCount,
+      elapsedSeconds: summary.elapsedSeconds || 0,
+      autoSubmittedByTimer: Boolean(session.autoSubmittedByTimer),
+      completedAt: new Date().toISOString(),
+      snapshot: {
+        answers: structuredClone(session.answers || {}),
+        evaluations: structuredClone(session.evaluations || {}),
+        flagged: structuredClone(session.flagged || {}),
+      },
+    };
+    writeAttemptLog([entry, ...existing]);
+    return entry;
+  }
+
+  function deleteAttempt(attemptId, chapterNum) {
+    const raw = getRawAttemptLog();
+    const filtered = raw.filter((a) => a.id !== attemptId);
+    writeAttemptLog(filtered);
+
+    // Keep per-chapter summary in sync
+    try {
+      const hist = getHistory();
+      const remainingForChapter = filtered.filter((a) => Number(a.chapter) === Number(chapterNum));
+      if (remainingForChapter.length === 0) {
+        delete hist[chapterNum];
+      } else {
+        const latest = remainingForChapter[0];
+        const bestPct = Math.max(...remainingForChapter.map((a) => a.percentage || 0));
+        hist[chapterNum] = {
+          chapter: Number(chapterNum),
+          mode: latest.mode,
+          percentage: latest.percentage,
+          totalScore: latest.totalScore,
+          totalQuestions: latest.totalQuestions,
+          correctCount: latest.correctCount,
+          partialCount: latest.partialCount,
+          wrongCount: latest.wrongCount,
+          elapsedSeconds: latest.elapsedSeconds,
+          bestPct,
+          attempts: remainingForChapter.length,
+          updatedAt: latest.completedAt,
+        };
+      }
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(hist));
+    } catch {}
+  }
+
+  function clearAllHistory() {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.ATTEMPTS);
+      localStorage.removeItem(STORAGE_KEYS.HISTORY);
+    } catch {}
+  }
+
+  function getInProgressSessions() {
+    const tests = (state.manifest?.available_tests || []).toSorted((a, b) => a.chapter - b.chapter);
+    const active = [];
+    for (const meta of tests) {
+      const saved = getSavedSession(meta.chapter);
+      if (saved && !saved.submitted) {
+        active.push({ meta, saved });
+      }
+    }
+    return active;
+  }
+
+  async function openHistoryAttemptReview(attempt) {
+    const meta = (state.manifest?.available_tests || []).find(
+      (t) => Number(t.chapter) === Number(attempt.chapter)
+    );
+    if (!meta || !attempt.snapshot) return;
+    state.selectedChapterMeta = meta;
+    try {
+      const res = await fetch(`${meta.file}?t=${Date.now()}`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.currentTest = await res.json();
+      state.session = {
+        chapter: attempt.chapter,
+        mode: attempt.mode || "study",
+        timerSecondsTotal: 0,
+        timerSecondsLeft: 0,
+        elapsedSeconds: attempt.elapsedSeconds || 0,
+        currentIndex: 0,
+        answers: structuredClone(attempt.snapshot.answers || {}),
+        evaluations: structuredClone(attempt.snapshot.evaluations || {}),
+        flagged: structuredClone(attempt.snapshot.flagged || {}),
+        submitted: true,
+        autoSubmittedByTimer: Boolean(attempt.autoSubmittedByTimer),
+      };
+      state.viewingHistoryAttempt = attempt;
+      state.reviewFilter = "all";
+      navigateWithTransition(() => {
+        state.view = "results";
+        render();
+      }, "forward");
+    } catch (err) {
+      announceStatus(`Could not open past attempt review: ${err.message}`);
+    }
+  }
+
+  async function resumeChapterFromHistory(meta, saved) {
+    state.selectedChapterMeta = meta;
+    try {
+      const res = await fetch(`${meta.file}?t=${Date.now()}`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.currentTest = await res.json();
+      state.viewingHistoryAttempt = null;
+      window.history.replaceState(null, "", `#chapter=${meta.chapter}`);
+      resumeSavedSession(saved);
+    } catch (err) {
+      announceStatus(`Could not resume chapter: ${err.message}`);
+    }
+  }
+
   function getSavedSession(chapterNum) {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.SESSION_PREFIX + chapterNum);
@@ -713,6 +982,11 @@
 
   function persistSession() {
     if (!state.session) return;
+    if (state.currentTest && state.currentTest.chapter === state.session.chapter) {
+      state.session.answeredCount = state.currentTest.questions.filter((q, idx) =>
+        isAnswerProvided(q, state.session.answers[idx])
+      ).length;
+    }
     try {
       localStorage.setItem(
         STORAGE_KEYS.SESSION_PREFIX + state.session.chapter,
@@ -856,7 +1130,11 @@
       case "cloze_typed":
         return Array.isArray(ans) && ans.every((v) => String(v || "").trim().length > 0);
       case "order_steps":
-        return Array.isArray(ans) && ans.length === q.items.length;
+        return (
+          Array.isArray(ans) &&
+          ans.length === q.items.length &&
+          JSON.stringify(ans) !== JSON.stringify(q.initial_order)
+        );
       case "match_pairs":
         return typeof ans === "object" && Object.keys(ans).length === q.pairs.length;
       case "classify_buckets":
@@ -866,7 +1144,11 @@
       case "free_response":
         return typeof ans === "string" && ans.trim().length >= 8;
       case "js_code":
-        return typeof ans === "string" && ans.trim().length > 0;
+        return (
+          typeof ans === "string" &&
+          ans.trim().length > 0 &&
+          ans.trim() !== String(q.starter_code || "").trim()
+        );
       default:
         return false;
     }
@@ -1194,7 +1476,10 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     persistSession();
 
     const summary = computeSessionSummary();
+    recordAttempt(state.currentTest, state.session, summary);
     saveChapterResult(state.currentTest.chapter, summary);
+    state.viewingHistoryAttempt = null;
+    state.reviewFilter = "all";
     navigateWithTransition(() => {
       state.view = "results";
       render();
@@ -1247,6 +1532,13 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     topCenter.replaceChildren();
     progressFill.style.inlineSize = "0%";
 
+    const histBtn = document.getElementById("open-history-btn");
+    if (histBtn) {
+      const isHist = state.view === "history";
+      histBtn.classList.toggle("is-active", isHist);
+      histBtn.setAttribute("aria-current", isHist ? "page" : "false");
+    }
+
     if (state.view === "home") {
       renderHomeView(main);
     } else if (state.view === "setup") {
@@ -1257,6 +1549,8 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     } else if (state.view === "results") {
       progressFill.style.inlineSize = "100%";
       renderResultsView(main);
+    } else if (state.view === "history") {
+      renderHistoryView(main);
     }
 
     wireToggletips(main);
@@ -1302,7 +1596,10 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
   function renderHomeView(container) {
     const tests = (state.manifest?.available_tests || []).toSorted((a, b) => a.chapter - b.chapter);
     const history = getHistory();
-    const completedChapters = Object.values(history).filter((h) => h.percentage >= 75).length;
+    const attemptsLog = getAttemptLog();
+    const completedChapters = Object.values(history).filter(
+      (h) => Math.max(h.bestPct || 0, h.percentage || 0) >= 75
+    ).length;
     const totalQuestionsAvailable = tests.reduce((acc, t) => acc + (t.question_count || 30), 0);
 
     const cardsHtml = tests
@@ -1401,12 +1698,21 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
           </div>
         </div>
 
-        <p class="section-kicker">Available Chapters</p>
+        <div class="section-head-row">
+          <p class="section-kicker" style="margin:0;">Available Chapters</p>
+          <button id="home-open-history-btn" class="btn btn-text btn-sm" type="button">
+            Test History${attemptsLog.length > 0 ? ` (${attemptsLog.length})` : ""}
+          </button>
+        </div>
         <div class="chapter-list">
           ${cardsHtml}
         </div>
       </section>
     `;
+
+    document.getElementById("home-open-history-btn")?.addEventListener("click", () => {
+      openHistoryView();
+    });
 
     container.querySelectorAll(".chapter-card").forEach((card) => {
       const openCard = async () => {
@@ -1435,8 +1741,22 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
   function renderSetupView(container) {
     const test = state.currentTest;
     const saved = getSavedSession(test.chapter);
+    const chapterAttempts = getAttemptLog().filter((a) => Number(a.chapter) === Number(test.chapter));
+    const bestChapterPct = chapterAttempts.length
+      ? Math.max(...chapterAttempts.map((a) => a.percentage || 0))
+      : null;
     const mode = state.setupConfig.mode;
     const mins = state.setupConfig.timerMinutes;
+
+    const chapterHistoryStripHtml =
+      chapterAttempts.length > 0
+        ? `
+        <div class="setup-history-strip">
+          <span>${chapterAttempts.length} past attempt${chapterAttempts.length === 1 ? "" : "s"} · Best <strong>${bestChapterPct}%</strong></span>
+          <button id="setup-view-history-btn" class="btn btn-text btn-sm" type="button">View History</button>
+        </div>
+      `
+        : "";
 
     const resumeHtml =
       saved && !saved.submitted
@@ -1481,10 +1801,11 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
         <div class="setup-card">
           ${resumeHtml}
           <div class="setup-chapter-tag">${escapeHtml(test.part)} · Chapter ${test.chapter}</div>
-          <div class="title-with-tip" style="margin-block-end:26px;">
+          <div class="title-with-tip" style="margin-block-end:${chapterAttempts.length > 0 ? "16px" : "26px"};">
             <h1 class="setup-title" style="margin:0;">${escapeHtml(test.title)}</h1>
             ${chapOverviewTip}
           </div>
+          ${chapterHistoryStripHtml}
 
           <div class="mode-grid" role="radiogroup" aria-label="Quiz Mode">
             <div id="select-study-mode" class="mode-option ${mode === "study" ? "selected" : ""}" role="radio" tabindex="0" aria-checked="${mode === "study"}">
@@ -1545,11 +1866,15 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     `;
 
     document.getElementById("setup-back-btn").addEventListener("click", () => {
-      window.location.hash = "";
+      clearUrlHash();
       navigateWithTransition(() => {
         state.view = "home";
         render();
       }, "backward");
+    });
+
+    document.getElementById("setup-view-history-btn")?.addEventListener("click", () => {
+      openHistoryView(test.chapter);
     });
 
     if (saved && !saved.submitted) {
@@ -2802,6 +3127,7 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     const summary = computeSessionSummary();
     const isPassed = summary.percentage >= 75;
     const filter = state.reviewFilter;
+    const histAttempt = state.viewingHistoryAttempt;
 
     const filteredIndices = test.questions
       .map((q, i) => ({ q, i, ev: state.session.evaluations[i] }))
@@ -2814,8 +3140,16 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
 
     container.innerHTML = `
       <section>
+        ${
+          histAttempt
+            ? `<button id="results-back-history-btn" class="back-link" type="button">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Test History
+              </button>`
+            : ""
+        }
         <div class="results-hero">
-          <div class="setup-chapter-tag">Chapter ${test.chapter} · ${summary.mode === "study" ? "Study" : "Test"}</div>
+          <div class="setup-chapter-tag">Chapter ${test.chapter} · ${summary.mode === "study" ? "Study" : "Test"}${histAttempt ? ` · ${escapeHtml(formatAttemptTimestamp(histAttempt.completedAt))}` : ""}</div>
           <div class="progress-ring-wrapper">
             <progress
               id="results-progress-ring"
@@ -2862,12 +3196,13 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
 
           <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
             <button id="results-home-btn" class="btn btn-outlined glimmer-btn" type="button">Library</button>
+            <button id="results-history-btn" class="btn btn-tonal glimmer-btn" type="button">Test History</button>
             <button id="results-retake-btn" class="btn btn-filled glimmer-btn" type="button">Retake</button>
           </div>
         </div>
 
         <div class="review-filters" role="toolbar" aria-label="Filter reviewed questions">
-          <button type="button" class="chip ${filter === "all" ? "selected" : ""}" data-filter="all">All (30)</button>
+          <button type="button" class="chip ${filter === "all" ? "selected" : ""}" data-filter="all">All (${test.questions.length})</button>
           <button type="button" class="chip ${filter === "wrong" ? "selected" : ""}" data-filter="wrong">Missed (${summary.wrongCount + summary.partialCount})</button>
           <button type="button" class="chip ${filter === "ai" ? "selected" : ""}" data-filter="ai">Written &amp; JS</button>
           <button type="button" class="chip ${filter === "flagged" ? "selected" : ""}" data-filter="flagged">Flagged</button>
@@ -2919,9 +3254,19 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
       });
     }
 
+    document.getElementById("results-back-history-btn")?.addEventListener("click", () => {
+      openHistoryView(state.historyChapterFilter);
+    });
+
+    document.getElementById("results-history-btn")?.addEventListener("click", () => {
+      if (!histAttempt) clearSavedSession(test.chapter);
+      openHistoryView();
+    });
+
     document.getElementById("results-home-btn").addEventListener("click", () => {
-      clearSavedSession(test.chapter);
-      window.location.hash = "";
+      if (!histAttempt) clearSavedSession(test.chapter);
+      state.viewingHistoryAttempt = null;
+      clearUrlHash();
       navigateWithTransition(() => {
         state.view = "home";
         render();
@@ -2929,7 +3274,8 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
     });
 
     document.getElementById("results-retake-btn").addEventListener("click", () => {
-      clearSavedSession(test.chapter);
+      if (!histAttempt) clearSavedSession(test.chapter);
+      state.viewingHistoryAttempt = null;
       navigateWithTransition(() => {
         state.view = "setup";
         render();
@@ -2942,6 +3288,359 @@ Evaluate the student's understanding strictly but fairly. Return ONLY valid JSON
         renderResultsView(container);
       });
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     View 5: Test History & Attempt Log
+     ------------------------------------------------------------------------ */
+
+  function renderHistoryView(container) {
+    const allAttempts = getAttemptLog();
+    const inProgress = getInProgressSessions();
+    const manifestTests = (state.manifest?.available_tests || []).toSorted((a, b) => a.chapter - b.chapter);
+
+    const chFilter = state.historyChapterFilter;
+    const modeFilter = state.historyModeFilter;
+
+    const filtered = allAttempts.filter((a) => {
+      if (chFilter !== "all" && String(a.chapter) !== String(chFilter)) return false;
+      if (modeFilter !== "all" && a.mode !== modeFilter) return false;
+      return true;
+    });
+
+    const totalAttempts = allAttempts.length;
+    const avgScore = totalAttempts
+      ? Math.round(allAttempts.reduce((acc, a) => acc + (a.percentage || 0), 0) / totalAttempts)
+      : 0;
+    const bestScore = totalAttempts
+      ? Math.max(...allAttempts.map((a) => a.percentage || 0))
+      : 0;
+    const totalSeconds = allAttempts.reduce((acc, a) => acc + (a.elapsedSeconds || 0), 0);
+
+    const chaptersWithAttempts = [...new Set(allAttempts.map((a) => Number(a.chapter)))].toSorted(
+      (a, b) => a - b
+    );
+
+    const inProgressHtml = inProgress.length
+      ? `
+        <div class="history-section">
+          <p class="section-kicker">In Progress</p>
+          <div class="history-list">
+            ${inProgress
+              .map(({ meta, saved }) => {
+                const answered =
+                  typeof saved.answeredCount === "number"
+                    ? saved.answeredCount
+                    : Object.keys(saved.evaluations || {}).length ||
+                      Object.values(saved.answers || {}).filter((v) => {
+                        if (v === undefined || v === null || v === "") return false;
+                        if (typeof v === "number") return true;
+                        if (Array.isArray(v)) return v.length > 0 && v.some((x) => x !== "" && x !== null);
+                        if (typeof v === "object") return Object.keys(v).length > 0 && (v.verdict || v.reasoning || Object.values(v).some((x) => x !== undefined && x !== ""));
+                        return false;
+                      }).length;
+                return `
+                  <div class="history-card history-card-active">
+                    <div class="history-card-left">
+                      <div class="history-score-badge in-progress">Q${(saved.currentIndex || 0) + 1}</div>
+                      <div class="history-card-meta">
+                        <div class="history-meta-line">
+                          <span class="history-mode-tag">${saved.mode === "study" ? "Study Mode" : "Test Mode"}</span>
+                          <span>Chapter ${meta.chapter} · ${answered}/${meta.question_count || 30} answered · ${formatDuration(saved.elapsedSeconds || 0)}</span>
+                        </div>
+                        <h2 class="history-card-title">${escapeHtml(meta.title)}</h2>
+                      </div>
+                    </div>
+                    <div class="history-card-actions">
+                      <button type="button" class="btn btn-text btn-sm" data-discard-chapter="${meta.chapter}">Discard</button>
+                      <button type="button" class="btn btn-filled glimmer-btn btn-sm" data-resume-chapter="${meta.chapter}">Resume</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
+
+    const filtersHtml =
+      totalAttempts > 0
+        ? `
+        <div class="history-filters-bar">
+          <div class="review-filters" role="toolbar" aria-label="Filter history by mode" style="margin:0;">
+            <button type="button" class="chip ${modeFilter === "all" ? "selected" : ""}" data-hmode="all">All Modes (${totalAttempts})</button>
+            <button type="button" class="chip ${modeFilter === "study" ? "selected" : ""}" data-hmode="study">Study</button>
+            <button type="button" class="chip ${modeFilter === "test" ? "selected" : ""}" data-hmode="test">Test</button>
+          </div>
+          ${
+            chaptersWithAttempts.length > 1 || chFilter !== "all"
+              ? `
+            <div class="review-filters" role="toolbar" aria-label="Filter history by chapter" style="margin:0;">
+              <button type="button" class="chip ${chFilter === "all" ? "selected" : ""}" data-hchapter="all">All Chapters</button>
+              ${chaptersWithAttempts
+                .map(
+                  (c) =>
+                    `<button type="button" class="chip ${String(chFilter) === String(c) ? "selected" : ""}" data-hchapter="${c}">Ch ${c}</button>`
+                )
+                .join("")}
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `
+        : "";
+
+    const attemptsListHtml =
+      filtered.length > 0
+        ? `
+        <div class="history-list">
+          ${filtered
+            .map((a) => {
+              const tier = a.percentage >= 75 ? "passed" : a.percentage >= 50 ? "partial" : "missed";
+              const canReview = Boolean(a.snapshot);
+              const metaTitle =
+                a.chapterTitle ||
+                manifestTests.find((t) => t.chapter === Number(a.chapter))?.title ||
+                `Chapter ${a.chapter}`;
+              return `
+                <article class="history-card">
+                  <div class="history-card-left">
+                    <div class="history-score-badge ${tier}" aria-label="Score ${a.percentage}%">${a.percentage}%</div>
+                    <div class="history-card-meta">
+                      <div class="history-meta-line">
+                        <span class="history-mode-tag">${a.mode === "study" ? "Study" : "Test"}</span>
+                        <span>Chapter ${a.chapter}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>${escapeHtml(formatAttemptTimestamp(a.completedAt))}</span>
+                      </div>
+                      <h2 class="history-card-title">${escapeHtml(metaTitle)}</h2>
+                      <div class="history-breakdown">
+                        <span class="hb-ok">✓ ${a.correctCount}</span>
+                        <span class="hb-partial">◐ ${a.partialCount}</span>
+                        <span class="hb-wrong">✕ ${a.wrongCount}</span>
+                        <span class="hb-sep" aria-hidden="true">·</span>
+                        <span>${a.totalScore}/${a.totalQuestions} pts</span>
+                        <span class="hb-sep" aria-hidden="true">·</span>
+                        <span>${formatDuration(a.elapsedSeconds || 0)}</span>
+                        ${a.autoSubmittedByTimer ? `<span class="hb-sep" aria-hidden="true">·</span><span>Auto-submitted</span>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="history-card-actions">
+                    ${
+                      canReview
+                        ? `<button type="button" class="btn btn-tonal glimmer-btn btn-sm" data-review-attempt="${escapeHtml(a.id)}">Review</button>`
+                        : `<span class="history-summary-only">Summary only</span>`
+                    }
+                    <button type="button" class="btn btn-outlined glimmer-btn btn-sm" data-retake-chapter="${a.chapter}">Retake</button>
+                    <button type="button" class="history-delete-btn" data-delete-attempt="${escapeHtml(a.id)}" data-delete-chapter="${a.chapter}" aria-label="Delete attempt" title="Delete attempt">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `
+        : totalAttempts > 0
+          ? `
+        <div class="history-empty">
+          <p class="history-empty-title">No attempts match these filters</p>
+          <p class="history-empty-desc">Try switching back to all chapters or all modes.</p>
+          <button id="history-reset-filters-btn" class="btn btn-outlined glimmer-btn btn-sm" type="button">Reset Filters</button>
+        </div>
+      `
+          : `
+        <div class="history-empty">
+          <p class="history-empty-title">No completed tests yet</p>
+          <p class="history-empty-desc">Finish any Study or Test session and your score, timing, and full 30-question diagnostic breakdown will be saved here automatically.</p>
+          <button id="history-browse-chapters-btn" class="btn btn-filled glimmer-btn" type="button">Browse Chapters</button>
+        </div>
+      `;
+
+    const clearControlHtml =
+      totalAttempts > 0
+        ? state.confirmClearHistory
+          ? `
+          <div class="history-clear-confirm">
+            <span class="history-clear-prompt">Clear all ${totalAttempts} attempt${totalAttempts === 1 ? "" : "s"}?</span>
+            <button id="history-cancel-clear-btn" class="btn btn-text btn-sm" type="button">Cancel</button>
+            <button id="history-confirm-clear-btn" class="btn btn-outlined btn-sm history-danger-btn" type="button">Yes, Clear</button>
+          </div>
+        `
+          : `<button id="history-clear-btn" class="btn btn-text btn-sm" type="button">Clear History</button>`
+        : "";
+
+    container.innerHTML = `
+      <section class="history-shell">
+        <div class="history-topbar-row">
+          <button id="history-back-btn" class="back-link" type="button" style="margin:0;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Chapters
+          </button>
+          ${clearControlHtml}
+        </div>
+
+        <div class="history-hero">
+          <h1 class="setup-title" style="margin-block-end:22px;">Test History</h1>
+          <div class="home-stats-strip">
+            <div class="stat-item">
+              <span class="stat-value">${totalAttempts}</span>
+              <span class="stat-label">Attempts</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">${totalAttempts ? `${avgScore}%` : "—"}</span>
+              <span class="stat-label">Avg Score</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">${totalAttempts ? `${bestScore}%` : "—"}</span>
+              <span class="stat-label">Best Score</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">${formatCompactDuration(totalSeconds)}</span>
+              <span class="stat-label">Time Logged</span>
+            </div>
+          </div>
+        </div>
+
+        ${inProgressHtml}
+
+        <div class="history-section">
+          <p class="section-kicker">Completed Attempts</p>
+          ${filtersHtml}
+          ${attemptsListHtml}
+        </div>
+      </section>
+    `;
+
+    document.getElementById("history-back-btn")?.addEventListener("click", () => {
+      state.confirmClearHistory = false;
+      clearUrlHash();
+      navigateWithTransition(() => {
+        state.view = "home";
+        render();
+      }, "backward");
+    });
+
+    document.getElementById("history-browse-chapters-btn")?.addEventListener("click", () => {
+      clearUrlHash();
+      navigateWithTransition(() => {
+        state.view = "home";
+        render();
+      }, "backward");
+    });
+
+    document.getElementById("history-reset-filters-btn")?.addEventListener("click", () => {
+      state.historyChapterFilter = "all";
+      state.historyModeFilter = "all";
+      renderHistoryView(container);
+    });
+
+    document.getElementById("history-clear-btn")?.addEventListener("click", () => {
+      state.confirmClearHistory = true;
+      renderHistoryView(container);
+    });
+
+    document.getElementById("history-cancel-clear-btn")?.addEventListener("click", () => {
+      state.confirmClearHistory = false;
+      renderHistoryView(container);
+    });
+
+    document.getElementById("history-confirm-clear-btn")?.addEventListener("click", () => {
+      clearAllHistory();
+      state.confirmClearHistory = false;
+      state.historyChapterFilter = "all";
+      state.historyModeFilter = "all";
+      announceStatus("Test history cleared.");
+      renderHistoryView(container);
+    });
+
+    container.querySelectorAll("[data-hmode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.historyModeFilter = btn.getAttribute("data-hmode");
+        renderHistoryView(container);
+      });
+    });
+
+    container.querySelectorAll("[data-hchapter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.historyChapterFilter = btn.getAttribute("data-hchapter");
+        renderHistoryView(container);
+      });
+    });
+
+    container.querySelectorAll("[data-resume-chapter]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const ch = parseInt(btn.getAttribute("data-resume-chapter"), 10);
+        const found = inProgress.find((item) => item.meta.chapter === ch);
+        if (found) await resumeChapterFromHistory(found.meta, found.saved);
+      });
+    });
+
+    container.querySelectorAll("[data-discard-chapter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = parseInt(btn.getAttribute("data-discard-chapter"), 10);
+        clearSavedSession(ch);
+        renderHistoryView(container);
+      });
+    });
+
+    container.querySelectorAll("[data-review-attempt]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-review-attempt");
+        const attempt = allAttempts.find((a) => a.id === id);
+        if (attempt) await openHistoryAttemptReview(attempt);
+      });
+    });
+
+    container.querySelectorAll("[data-retake-chapter]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const ch = parseInt(btn.getAttribute("data-retake-chapter"), 10);
+        const meta = manifestTests.find((t) => t.chapter === ch);
+        if (meta) await openChapterSetup(meta);
+      });
+    });
+
+    container.querySelectorAll("[data-delete-attempt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-delete-attempt");
+        const ch = parseInt(btn.getAttribute("data-delete-chapter"), 10);
+        deleteAttempt(id, ch);
+        renderHistoryView(container);
+      });
+    });
+  }
+
+  function formatAttemptTimestamp(isoStr) {
+    if (!isoStr) return "Recently";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "Recently";
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diffSec >= 0 && diffSec < 60) return "Just now";
+    if (diffSec >= 60 && diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
+  function formatCompactDuration(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec || 0));
+    if (s === 0) return "0m";
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    if (mins > 0) return `${mins}m`;
+    return `${s}s`;
   }
 
   /* ------------------------------------------------------------------------

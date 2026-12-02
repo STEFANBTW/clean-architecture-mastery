@@ -905,6 +905,12 @@
     scale: 0.93;
   }
 
+  .icon-btn.is-active {
+    --btn-fill: var(--md-primary-container);
+    --btn-rest-border: color-mix(in oklab, var(--md-primary) 42%, transparent);
+    color: var(--md-on-primary-container);
+  }
+
   /* CSS-driven theme toggle icons & hero sculpture visibility (zero JS flicker) */
   .theme-icon-sun,
   .theme-label-light,
@@ -2947,12 +2953,22 @@
     height: 152px;
   }
 
-  progress.progress-ring::-webkit-progress-bar,
-  progress.progress-ring::-webkit-progress-value,
-  progress.progress-ring::-moz-progress-bar,
-  progress.progress-ring::slider-fill {
+  progress.progress-ring::-webkit-progress-inner-element {
     display: none;
-    background: none;
+  }
+
+  progress.progress-ring::-webkit-progress-bar {
+    display: none;
+    background: transparent;
+  }
+
+  progress.progress-ring::-webkit-progress-value {
+    display: none;
+    background: transparent;
+  }
+
+  progress.progress-ring::-moz-progress-bar {
+    background: transparent;
   }
 
   progress.progress-ring {
@@ -3446,6 +3462,296 @@
     }
   }
 
+  .section-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-block-end: 0.875rem;
+  }
+
+  .setup-history-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem 0.5rem 1rem;
+    margin-block-end: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    font-size: 0.8125rem;
+    color: var(--md-on-surface-variant);
+  }
+
+  .setup-history-strip strong {
+    color: var(--md-on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ------------------------------------------------------------------------
+     View 5: Test History & Performance Log
+     ------------------------------------------------------------------------ */
+
+  .history-shell {
+    max-inline-size: 56rem;
+    margin-inline: auto;
+  }
+
+  .history-topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-block-end: 1.125rem;
+  }
+
+  .history-clear-confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .history-clear-prompt {
+    font-size: 0.8125rem;
+    color: var(--md-on-surface-variant);
+  }
+
+  .history-danger-btn {
+    color: var(--md-error);
+    --btn-rest-border: color-mix(in oklab, var(--md-error) 45%, transparent);
+  }
+
+  .history-hero {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(185%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(185%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    corner-shape: squircle;
+    padding: clamp(1.5rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.25rem);
+    margin-block-end: 1.75rem;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .history-section {
+    margin-block-end: 1.75rem;
+  }
+
+  .history-filters-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-block-end: 1rem;
+  }
+
+  .history-list {
+    container: history-list / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .history-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    corner-shape: squircle;
+    padding: clamp(1rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .history-card-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  .history-score-badge {
+    flex-shrink: 0;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 1rem;
+    corner-shape: squircle;
+    display: grid;
+    place-items: center;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    color: var(--md-on-surface);
+  }
+
+  .history-score-badge.passed {
+    background: var(--md-success-container);
+    border-color: color-mix(in oklab, var(--md-success) 38%, transparent);
+    color: var(--md-on-success-container);
+  }
+
+  .history-score-badge.partial {
+    background: var(--md-warning-container);
+    border-color: color-mix(in oklab, var(--md-warning) 38%, transparent);
+    color: var(--md-on-warning-container);
+  }
+
+  .history-score-badge.missed {
+    background: var(--md-error-container);
+    border-color: color-mix(in oklab, var(--md-error) 35%, transparent);
+    color: var(--md-on-error-container);
+  }
+
+  .history-score-badge.in-progress {
+    background: var(--md-primary-container);
+    border-color: color-mix(in oklab, var(--md-primary) 38%, transparent);
+    color: var(--md-on-primary-container);
+  }
+
+  .history-card-meta {
+    min-inline-size: 0;
+  }
+
+  .history-meta-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--md-on-surface-variant);
+    margin-block-end: 0.25rem;
+  }
+
+  .history-mode-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--md-on-surface);
+  }
+
+  .history-card-title {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--md-on-surface);
+  }
+
+  .history-breakdown {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-on-surface-variant);
+  }
+
+  .hb-ok {
+    color: var(--md-success);
+    font-weight: 600;
+  }
+
+  .hb-partial {
+    color: var(--md-warning);
+    font-weight: 600;
+  }
+
+  .hb-wrong {
+    color: var(--md-error);
+    font-weight: 600;
+  }
+
+  .hb-sep {
+    opacity: 0.45;
+  }
+
+  .history-card-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .history-summary-only {
+    font-size: 0.75rem;
+    color: var(--md-on-surface-variant);
+    padding-inline: 0.375rem;
+  }
+
+  .history-delete-btn {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
+  }
+
+  .history-delete-btn:hover {
+    background: var(--md-error-container);
+    border-color: color-mix(in oklab, var(--md-error) 35%, transparent);
+    color: var(--md-on-error-container);
+  }
+
+  .history-empty {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    corner-shape: squircle;
+    padding: clamp(2rem, 5vw, 3rem) 1.5rem;
+    text-align: center;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .history-empty-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--md-on-surface);
+  }
+
+  .history-empty-desc {
+    margin: 0 auto 1.375rem;
+    max-inline-size: 32rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--md-on-surface-variant);
+  }
+
+  @container history-list (inline-size < 38rem) {
+    .history-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .history-card-actions {
+      inline-size: 100%;
+      justify-content: flex-end;
+    }
+  }
+
   /* ------------------------------------------------------------------------
      Component-Driven Container Queries & Reduced Motion Polish
      ------------------------------------------------------------------------ */
@@ -3528,7 +3834,9 @@
     .hero-glass-stage,
     .q-card,
     .setup-card,
-    .results-hero {
+    .results-hero,
+    .history-hero,
+    .history-empty {
       border-radius: var(--radius-lg);
     }
     .results-meta-row {
