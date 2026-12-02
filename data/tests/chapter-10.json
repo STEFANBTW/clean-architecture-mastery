@@ -1,0 +1,959 @@
+{
+  "chapter": 10,
+  "part": "PART III · Design Principles",
+  "title": "ISP: The Interface Segregation Principle",
+  "subtitle": "Segregating fat operations, static vs. dynamic language coupling, the S → F → D framework-database trap, and avoiding unneeded architectural baggage.",
+  "description": "30 deep-drilling interactive questions covering Figure 10.1's fat OPS class, Figure 10.2's segregated interfaces, why dynamically typed languages reduce compile-time coupling, why ISP remains a critical architectural principle (S → F → D), runtime failure cascades from unused features, and previewing the Common Reuse Principle.",
+  "released_on": "2026-11-30",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch10-q01",
+      "type": "mcq_single",
+      "bloom": "Figure 10.1: Coupling Through Fat OPS",
+      "prompt": "In Chapter 10's Figure 10.1, `User1` calls only `op1`, `User2` calls only `op2`, and `User3` calls only `op3` on a single `OPS` class written in a statically typed language like Java. What problem occurs when the source code of `op2` in `OPS` changes?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "`User1` inadvertently depends on `op2` and `op3` through `OPS`, forcing `User1` to be recompiled and redeployed even though nothing `User1` cares about has changed.",
+          "explanation": "Correct! Because `User1` depends directly on the monolithic `OPS` class declaration, edits to `op2` cascade recompilation and redeployment onto `User1`."
+        },
+        {
+          "text": "`User1` automatically starts calling `op2` instead of `op1` at runtime.",
+          "explanation": "Incorrect. `User1` still calls `op1`; the harm is an unnecessary source code dependency forcing recompilation and redeployment."
+        },
+        {
+          "text": "The Java compiler automatically strips `op2` and `op3` out of `OPS` so `User1` is never recompiled.",
+          "explanation": "Incorrect. Statically typed compilers tie `User1` to `OPS`'s imported declaration as a whole, which is why Figure 10.2 segregates the interfaces."
+        },
+        {
+          "text": "Only `User2` is affected because Java ignores unused methods inside imported classes.",
+          "explanation": "Incorrect. Chapter 10 explicitly shows that changing `op2` in `OPS` forces `User1` to be recompiled and redeployed too."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Depending directly on a fat `OPS` class couples `User1` to `op2` and `op3` even though `User1` never calls them."
+    },
+    {
+      "id": "ch10-q02",
+      "type": "order_steps",
+      "bloom": "Failure Cascade in Figure 10.3 (S → F → D)",
+      "prompt": "Order the four causal stages of Chapter 10's problematic `S → F → D` architecture (Figure 10.3) from initial framework adoption (1) to cascading impact on System S (4):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to arrange the causal chain from (1) to (4).",
+      "items": [
+        "An architect working on System `S` decides to include Framework `F` inside `S`.",
+        "The authors of Framework `F` have tightly bound `F` to Database `D`, which contains extra features that neither `F` nor `S` uses.",
+        "One of those unused features inside Database `D` is changed—or suffers a bug/failure.",
+        "The change or failure in `D`'s unused feature forces redeployment—or triggers runtime failures—in `F`, cascading directly into `S`."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Figure 10.3 (`S → F → D`) shows how unneeded baggage deep in a transitive dependency (`D`) propagates forced redeployments and unexpected failures all the way up into `S`."
+    },
+    {
+      "id": "ch10-q03",
+      "type": "cloze_bank",
+      "bloom": "Resolving Figure 10.1 via Segregated Interfaces (Figure 10.2)",
+      "prompt": "Complete Chapter 10's description of how Figure 10.2 eliminates `User1`'s unwanted dependency on `OPS`:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "By segregating the operations of `OPS` into narrow {{1}} (`U1Ops`, `U2Ops`, `U3Ops`), `User1` depends only on {{2}} and `op1`—not on `OPS`. Therefore, changes to `op2` in `OPS` will not force `User1` to be {{3}} and {{4}}.",
+      "blanks": [
+        {
+          "answer": "interfaces"
+        },
+        {
+          "answer": "U1Ops"
+        },
+        {
+          "answer": "recompiled"
+        },
+        {
+          "answer": "redeployed"
+        }
+      ],
+      "word_bank": [
+        "interfaces",
+        "U1Ops",
+        "recompiled",
+        "redeployed",
+        "singletons",
+        "OPS",
+        "garbage-collected",
+        "inherited"
+      ],
+      "overall_explanation": "Pointing `User1` strictly at `U1Ops` (while `OPS` implements `U1Ops`, `U2Ops`, and `U3Ops`) shields `User1` from changes to unrelated operations."
+    },
+    {
+      "id": "ch10-q04",
+      "type": "mcq_single",
+      "bloom": "ISP and Language: Static vs. Dynamic Typing",
+      "prompt": "In Chapter 10's 'ISP and Language' section, what does Robert C. Martin identify as the primary reason dynamically typed languages (like Ruby, Python, and JavaScript) create systems that are more flexible and less tightly coupled than statically typed languages?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Dynamically typed languages do not require source-code type declarations to be imported or included; types are inferred at runtime, eliminating compile-time source dependencies that force recompilation and redeployment.",
+          "explanation": "Correct! Statically typed languages force programmers to import/include declarations in source code, creating coupling that dynamic runtime dispatch avoids."
+        },
+        {
+          "text": "Dynamically typed languages prohibit classes from having more than one method.",
+          "explanation": "Incorrect. Ruby, Python, and JavaScript classes can define arbitrarily many methods—the difference is the absence of compile-time imported type declarations."
+        },
+        {
+          "text": "Dynamically typed languages forbid connecting to external databases like `D` in Figure 10.3.",
+          "explanation": "Incorrect. Dynamic languages connect to frameworks and databases constantly, which is why architectural ISP (`S → F → D`) still applies to them."
+        },
+        {
+          "text": "Dynamically typed languages execute every function on the GPU instead of the CPU.",
+          "explanation": "Incorrect. Execution hardware has nothing to do with source-code declaration coupling."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Because dynamic languages omit imported type declarations in source code and resolve methods at runtime, they avoid static compile-time declaration coupling."
+    },
+    {
+      "id": "ch10-q05",
+      "type": "match_pairs",
+      "bloom": "Chapter 10 Figures & Architectural Links",
+      "prompt": "Match each element from Chapter 10 to its exact architectural significance:",
+      "instruction": "Click an item on the left, then click its corresponding significance on the right.",
+      "pairs": [
+        {
+          "left": "Fat `OPS` class (Figure 10.1)",
+          "right": "Bundles `op1`, `op2`, and `op3` together, coupling `User1` to operations it never invokes"
+        },
+        {
+          "left": "`U1Ops` / `U2Ops` / `U3Ops` (Figure 10.2)",
+          "right": "Narrow client-specific interfaces implemented by `OPS` so each user depends only on the operation it calls"
+        },
+        {
+          "left": "`S → F → D` (Figure 10.3)",
+          "right": "Architectural ISP violation where Framework `F` drags Database `D`'s unused baggage and failure modes into System `S`"
+        },
+        {
+          "left": "Common Reuse Principle (Chapter 13)",
+          "right": "Component-cohesion principle extending ISP's warning against depending on modules carrying unneeded baggage"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "From fat classes (10.1) to segregated interfaces (10.2) to framework/database baggage (10.3) and CRP (Chapter 13), ISP warns against depending on what you don't need."
+    },
+    {
+      "id": "ch10-q06",
+      "type": "mcq_multi",
+      "bloom": "Why ISP Is an Architectural Principle Beyond Syntax",
+      "prompt": "Which of the following statements accurately capture Chapter 10's argument in 'ISP and Architecture'? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "In general, it is harmful to depend on modules, frameworks, or components that contain more than you need—not just for compilation, but at the highest architectural levels.",
+          "explanation": "Correct! That root principle transcends whether a language is statically or dynamically typed."
+        },
+        {
+          "text": "In Figure 10.3 (`S → F → D`), changes to unused features inside `D` can force the redeployment of `F` and therefore the redeployment of `S`.",
+          "explanation": "Correct! Unneeded baggage forces unnecessary deployment churn up the entire dependency chain."
+        },
+        {
+          "text": "Even worse, a runtime failure in one of the unused features inside `D` can cause failures in `F` and `S`.",
+          "explanation": "Correct! Baggage doesn't just cause rebuilds—it actively imports failure modes from features you don't even use."
+        },
+        {
+          "text": "Once a team adopts a dynamically typed language like Ruby, Python, or JavaScript, ISP ceases to have any architectural value.",
+          "explanation": "Incorrect. Martin specifically introduces 'ISP and Architecture' (`S → F → D`) to refute the mistaken conclusion that ISP is merely a static-language issue."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "ISP starts with static-language interfaces, yet its deepest architectural lesson—never carry unneeded dependency baggage—applies equally to every language and runtime."
+    },
+    {
+      "id": "ch10-q07",
+      "type": "spot_flaw",
+      "bloom": "Detecting S → F → D Baggage Coupling in Node.js",
+      "prose_mode": false,
+      "prompt": "This Node.js email formatter (`S`) only needs a pure `escapeHtml` helper, yet reproduces Figure 10.3's `S → F → D` architectural ISP violation via a monolithic framework barrel (`F`) bound to a heavy graph database (`D`). Click the TWO flawed lines that drag unused database baggage and crash risk into `S`:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "// File: platformFramework.js (Framework F)",
+          "explanation": "Framework file header."
+        },
+        {
+          "text": "import { connectHeavyGraphDb } from './heavyGraphDb.js';",
+          "explanation": "Import inside Framework F."
+        },
+        {
+          "text": "export const globalGraphConn = connectHeavyGraphDb({ strictBoot: true });",
+          "explanation": "FLAW 1: Framework F eagerly binds to and boots `HeavyGraphDb` (Database D) at module load time—forcing every consumer of F to inherit D's failure modes even if they never query D."
+        },
+        {
+          "text": "export const escapeHtml = (s) => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');",
+          "explanation": "Pure helper function."
+        },
+        {
+          "text": "// File: receiptMailer.js (System S)",
+          "explanation": "System S file header."
+        },
+        {
+          "text": "import { escapeHtml } from './platformFramework.js';",
+          "explanation": "FLAW 2: Importing a tiny text helper from the monolithic `platformFramework.js` barrel forces System S to load `HeavyGraphDb` (`S → F → D`) instead of depending on a narrow, segregated text utility."
+        },
+        {
+          "text": "export function formatReceiptLine(title) {",
+          "explanation": "Clean formatting function."
+        },
+        {
+          "text": "  return `<p>${escapeHtml(title)}</p>`;",
+          "explanation": "Using only the pure helper."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        2,
+        5
+      ],
+      "overall_explanation": "When a tiny mailer (`S`) imports from a fat framework barrel (`F`) that eagerly boots a heavy database (`D`), any bug or config failure in `D` crashes `S`—classic Figure 10.3 architectural ISP violation."
+    },
+    {
+      "id": "ch10-q08",
+      "type": "mcq_single",
+      "bloom": "Reading Dependency Arrows in Figure 10.2",
+      "prompt": "After refactoring Figure 10.1 into Figure 10.2 (introducing `U1Ops`, `U2Ops`, and `U3Ops`), which source code dependency arrows connect `User1`, `U1Ops`, and `OPS`?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "`User1` has a `using` dependency on `U1Ops`, and `OPS` has an `implements` dependency pointing upward to `U1Ops`—leaving `User1` with zero source dependency on `OPS`.",
+          "explanation": "Correct! `User1 → U1Ops ← OPS` breaks `User1`'s direct dependency on `OPS` and isolates `User1` from changes to `op2` and `op3`."
+        },
+        {
+          "text": "`User1` depends on `U1Ops`, and `U1Ops` depends downward on `OPS`.",
+          "explanation": "Incorrect. If `U1Ops` depended on `OPS`, `User1` would still transitively depend on `OPS` and still recompile whenever `op2` changed."
+        },
+        {
+          "text": "`OPS` depends on `User1` directly while `U1Ops` depends on `op2` and `op3`.",
+          "explanation": "Incorrect. `OPS` implements `U1Ops` and knows nothing about `User1`, and `U1Ops` declares only `op1`."
+        },
+        {
+          "text": "`User1` depends on all three interfaces (`U1Ops`, `U2Ops`, `U3Ops`) simultaneously.",
+          "explanation": "Incorrect. Each user depends strictly on its own segregated interface (`User1 → U1Ops` only)."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Inverting the dependency through `U1Ops` (`User1 → U1Ops ← OPS`) ensures `User1` never mentions `OPS`, `op2`, or `op3`."
+    },
+    {
+      "id": "ch10-q09",
+      "type": "js_code",
+      "bloom": "Segregating Fat OPS into Role-Scoped Ports Lab in JavaScript (Figure 10.2)",
+      "prompt": "Translate Chapter 10's Figure 10.2 into idiomatic JavaScript by implementing `createSegregatedOps(opsInstance)`. Given a single `OPS` instance with `op1`, `op2`, and `op3`, expose three narrow, frozen client-specific port interfaces (`u1Ops`, `u2Ops`, `u3Ops`) so each client sees ONLY the single operation it needs.",
+      "instruction": "Implement `createSegregatedOps(opsInstance)`:\n- Return `Object.freeze({ u1Ops, u2Ops, u3Ops })` where:\n  - `u1Ops` is `Object.freeze({ op1: (x) => opsInstance.op1(x) })` (exposing ONLY `op1`)\n  - `u2Ops` is `Object.freeze({ op2: (x) => opsInstance.op2(x) })` (exposing ONLY `op2`)\n  - `u3Ops` is `Object.freeze({ op3: (x) => opsInstance.op3(x) })` (exposing ONLY `op3`)\n- Preserve `this` binding on `opsInstance` when methods are invoked through each segregated port.",
+      "starter_code": "function createSegregatedOps(opsInstance) {\n  // Return frozen { u1Ops, u2Ops, u3Ops } exposing only each user's single operation\n  \n}",
+      "test_cases": [
+        {
+          "label": "Each segregated interface exposes strictly its own single operation and preserves `this` on OPS",
+          "call": "(() => { class OPS { constructor(mult) { this.mult = mult; } op1(x) { return x * this.mult; } op2(x) { return x + this.mult; } op3(x) { return x - this.mult; } } const { u1Ops, u2Ops, u3Ops } = createSegregatedOps(new OPS(10)); return { r1: u1Ops.op1(5), r2: u2Ops.op2(5), r3: u3Ops.op3(5), k1: Object.keys(u1Ops), k2: Object.keys(u2Ops), k3: Object.keys(u3Ops) }; })()",
+          "expected": {
+            "r1": 50,
+            "r2": 15,
+            "r3": -5,
+            "k1": [
+              "op1"
+            ],
+            "k2": [
+              "op2"
+            ],
+            "k3": [
+              "op3"
+            ]
+          }
+        },
+        {
+          "label": "User1 cannot see or access op2 or op3 on u1Ops, and all ports are frozen",
+          "call": "(() => { const ports = createSegregatedOps({ op1: (v) => v, op2: (v) => v, op3: (v) => v }); return { hasOp2OnU1: 'op2' in ports.u1Ops, hasOp3OnU1: 'op3' in ports.u1Ops, containerFrozen: Object.isFrozen(ports), u1Frozen: Object.isFrozen(ports.u1Ops), u2Frozen: Object.isFrozen(ports.u2Ops), u3Frozen: Object.isFrozen(ports.u3Ops) }; })()",
+          "expected": {
+            "hasOp2OnU1": false,
+            "hasOp3OnU1": false,
+            "containerFrozen": true,
+            "u1Frozen": true,
+            "u2Frozen": true,
+            "u3Frozen": true
+          }
+        },
+        {
+          "label": "User2 and User3 cannot see unrelated operations either",
+          "call": "(() => { const { u2Ops, u3Ops } = createSegregatedOps({ op1: () => 1, op2: () => 2, op3: () => 3 }); return { u2HasOp1: 'op1' in u2Ops, u2HasOp3: 'op3' in u2Ops, u3HasOp1: 'op1' in u3Ops, u3HasOp2: 'op2' in u3Ops }; })()",
+          "expected": {
+            "u2HasOp1": false,
+            "u2HasOp3": false,
+            "u3HasOp1": false,
+            "u3HasOp2": false
+          }
+        }
+      ],
+      "model_answer": "function createSegregatedOps(opsInstance) {\n  const u1Ops = Object.freeze({ op1: (x) => opsInstance.op1(x) });\n  const u2Ops = Object.freeze({ op2: (x) => opsInstance.op2(x) });\n  const u3Ops = Object.freeze({ op3: (x) => opsInstance.op3(x) });\n  return Object.freeze({ u1Ops, u2Ops, u3Ops });\n}",
+      "overall_explanation": "One underlying `OPS` object satisfies all three narrowed contracts, while `User1`, `User2`, and `User3` each receive a frozen port exposing only the single method they depend on."
+    },
+    {
+      "id": "ch10-q10",
+      "type": "cloze_typed",
+      "bloom": "Chapter 10 Concluding Maxim Recall",
+      "prompt": "Complete Robert C. Martin's exact concluding lesson from Chapter 10:",
+      "instruction": "Type the three exact missing words.",
+      "template": "The lesson here is that depending on something that carries {{1}} that you don't {{2}} can cause you {{3}} that you didn't expect.",
+      "blanks": [
+        {
+          "answer": "baggage",
+          "accepted": [
+            "baggage"
+          ],
+          "placeholder": "unneeded extras"
+        },
+        {
+          "answer": "need",
+          "accepted": [
+            "need",
+            "use"
+          ],
+          "placeholder": "require"
+        },
+        {
+          "answer": "troubles",
+          "accepted": [
+            "troubles",
+            "trouble",
+            "problems"
+          ],
+          "placeholder": "unexpected issues"
+        }
+      ],
+      "overall_explanation": "'Depending on something that carries baggage that you don't need can cause you troubles that you didn't expect' summarizes ISP across every level of architecture."
+    },
+    {
+      "id": "ch10-q11",
+      "type": "classify_buckets",
+      "bloom": "Language-Level vs. Architectural-Level ISP Concerns",
+      "prompt": "Classify each scenario into 'Compile-Time Declaration Coupling (Language Level)' or 'Architectural Baggage Coupling (Deployment / Runtime Level)':",
+      "instruction": "Click a scenario card, then click the appropriate bucket.",
+      "buckets": [
+        "Compile-Time Declaration Coupling (Language Level)",
+        "Architectural Baggage Coupling (Deployment / Runtime Level)"
+      ],
+      "items": [
+        {
+          "text": "Editing `op2`'s signature in a Java `OPS` class forces `User1.java` to be recompiled even though `User1` only calls `op1`.",
+          "bucket": "Compile-Time Declaration Coupling (Language Level)"
+        },
+        {
+          "text": "A security vulnerability in an unused geospatial module of Database `D` forces redeploying Framework `F` and System `S`.",
+          "bucket": "Architectural Baggage Coupling (Deployment / Runtime Level)"
+        },
+        {
+          "text": "A C++ `#include \"ops.h\"` directive pulls unused method declarations into a caller's translation unit, slowing builds.",
+          "bucket": "Compile-Time Declaration Coupling (Language Level)"
+        },
+        {
+          "text": "An unused PDF-rendering plugin bundled inside a shared framework crashes at startup and takes down an unrelated Node.js microservice.",
+          "bucket": "Architectural Baggage Coupling (Deployment / Runtime Level)"
+        },
+        {
+          "text": "In TypeScript strict builds, importing a massive barrel `index.d.ts` causes typecheck rebuilds across unrelated packages when an unused interface changes.",
+          "bucket": "Compile-Time Declaration Coupling (Language Level)"
+        },
+        {
+          "text": "Upgrading a bundled ORM inside Framework `F` introduces breaking runtime connection-pool behavior into System `S` even though `S` uses a separate store.",
+          "bucket": "Architectural Baggage Coupling (Deployment / Runtime Level)"
+        }
+      ],
+      "overall_explanation": "Language-level ISP eliminates unnecessary static recompilations; architectural-level ISP eliminates forced redeployments and runtime crashes from unneeded framework/database baggage."
+    },
+    {
+      "id": "ch10-q12",
+      "type": "free_response",
+      "bloom": "Why Dynamic Languages Still Need Architectural ISP",
+      "prompt": "Why might a JavaScript, Python, or Ruby engineer initially conclude that ISP is 'just a static-language issue,' and how does Chapter 10's `S → F → D` example prove that ISP remains vital at the architectural level?",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Contrast runtime type inference in dynamic languages with the architectural baggage hazards of S → F → D...",
+      "key_concepts": [
+        "In dynamic languages like Ruby, Python, and JavaScript, method declarations are inferred at runtime rather than imported at compile time, eliminating Java-style recompilation cascades from fat classes",
+        "However, ISP's deeper root motivation is architectural: depending on anything that carries baggage you don't need causes unexpected trouble",
+        "In S → F → D, if Framework F drags in Database D with unused features, changes to those unused features still force redeploying F and S, and runtime failures in D's unused features can crash F and S—regardless of language"
+      ],
+      "model_answer": "In dynamically typed languages like Ruby, Python, and JavaScript, method signatures are inferred at runtime instead of declared in static source headers, so changing an unused `op2` in `OPS` doesn't force recompiling `User1`. That can trick developers into thinking ISP is purely a static-language compiler concern. However, Chapter 10's `S → F → D` example proves ISP is deeply architectural: if System `S` depends on Framework `F`, which binds to Database `D` carrying features neither `F` nor `S` uses, changes in `D`'s unused features still force redeploying `F` and `S`, and runtime failures in `D`'s unused features can crash `F` and `S` in any language.",
+      "overall_explanation": "Dynamic typing removes static declaration recompilations, yet never removes deployment churn or runtime crash risk from unneeded architectural baggage."
+    },
+    {
+      "id": "ch10-q13",
+      "type": "mcq_single",
+      "bloom": "Dual Failure Modes of S → F → D (Figure 10.3)",
+      "prompt": "In Chapter 10's Figure 10.3 (`S → F → D`), Database `D` contains features that neither Framework `F` nor System `S` uses. What TWO specific troubles does Robert C. Martin warn those unused features can inflict on `S`?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Changes to unused features in `D` can force unnecessary redeployment of `F` and `S`, and—even worse—a failure of an unused feature in `D` can cause runtime failures in `F` and `S`.",
+          "explanation": "Correct! Both forced redeployment churn and cascading runtime failures stem directly from carrying unneeded dependency baggage."
+        },
+        {
+          "text": "Unused features in `D` slow down keyboard typing in the IDE and prevent Git commits from working.",
+          "explanation": "Incorrect. Chapter 10 specifically warns about forced redeployment of `F` and `S` and runtime failures propagating from `D` into `F` and `S`."
+        },
+        {
+          "text": "Unused features in `D` automatically convert `S` from JavaScript into Java at build time.",
+          "explanation": "Incorrect. Transitive dependencies don't change a system's programming language; they force redeployments and propagate failures."
+        },
+        {
+          "text": "There is no risk at all as long as `S` never directly calls those unused features in `D`.",
+          "explanation": "Incorrect. The entire point of Figure 10.3 is that unused features inside a dependency you drag along CAN still force redeployments and cause failures in `S`."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Unused features inside a transitive dependency (`D`) hurt twice: they force unnecessary redeployments when they change, and they can crash `F` and `S` when they fail."
+    },
+    {
+      "id": "ch10-q14",
+      "type": "claim_audit",
+      "bloom": "Auditing the 'ISP Doesn't Apply to JavaScript' Fallacy",
+      "prompt": "Audit this claim about JavaScript architecture against Chapter 10:",
+      "instruction": "Select the appropriate verdict and defend your evaluation clearly.",
+      "claim": "Because JavaScript has no static `interface` keyword and performs method lookup dynamically at runtime, the Interface Segregation Principle is strictly a Java/C++ problem and has zero architectural relevance to Node.js systems.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "While dynamic languages avoid compile-time declaration recompilation (Figure 10.1), Chapter 10 explicitly demonstrates that ISP is fundamentally an architectural principle (Figure 10.3)",
+        "In Node.js/JavaScript, depending on bloated frameworks, mega-SDK packages, or tightly bound databases (S → F → D) drags in unused baggage",
+        "Changes, security patches, or runtime failures in unused baggage still force redeployments and trigger unexpected outages in JavaScript systems"
+      ],
+      "model_answer": "This is a dangerous fallacy. While Chapter 10 agrees that dynamic languages avoid Java's compile-time declaration recompilation, Martin immediately steps back to show ISP's deeper architectural meaning (`S → F → D`). In Node.js and browser JavaScript, depending on bloated frameworks, omnibus npm packages, or tightly bound databases forces your system to carry unneeded baggage—resulting in forced redeployments for unused security patches, bundle bloat, and unexpected runtime failures triggered by features you never even use.",
+      "overall_explanation": "Dynamic typing removes one compile-time symptom of ISP violations, but the architectural baggage hazard (`S → F → D`) hits JavaScript systems just as hard."
+    },
+    {
+      "id": "ch10-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Chapter 10 Concepts",
+      "prose_mode": true,
+      "prompt": "A developer wrote six study notes summarizing Chapter 10. Click the TWO sentences that directly contradict Robert C. Martin's actual argument:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "In Figure 10.1, `User1` only calls `op1` on `OPS`, yet a static-language change to `op2` in `OPS` forces `User1` to be recompiled and redeployed.",
+          "explanation": "Accurate! `User1` inadvertently depends on `op2` and `op3` via `OPS`."
+        },
+        {
+          "text": "In Figure 10.2, `U1Ops` depends downward on `OPS` so that `User1` still recompiles whenever `op3` changes.",
+          "explanation": "FLAW 1: Backwards! In Figure 10.2, `OPS` implements (depends on) `U1Ops`, and `User1` depends ONLY on `U1Ops`—breaking `User1`'s dependency on `OPS` so `op2`/`op3` changes never force recompiling `User1`."
+        },
+        {
+          "text": "Statically typed languages are generally less tightly coupled and more flexible than dynamically typed languages because statically typed languages infer declarations at runtime.",
+          "explanation": "FLAW 2: Reversed! Chapter 10 states that DYNAMICALLY typed languages (like Ruby and Python) infer types at runtime and omit source declarations, making them more flexible and less tightly coupled than statically typed languages."
+        },
+        {
+          "text": "At the architectural level (Figure 10.3: `S → F → D`), depending on a framework bound to a database carrying unused features risks both forced redeployment and cascading runtime failures.",
+          "explanation": "Accurate! This is the heart of 'ISP and Architecture.'"
+        },
+        {
+          "text": "Depending on something that carries baggage you don't need can cause unexpected troubles.",
+          "explanation": "Accurate! This is Chapter 10's concluding takeaway."
+        },
+        {
+          "text": "Chapter 10 previews the Common Reuse Principle (Chapter 13) as the component-cohesion exploration of ISP's core lesson.",
+          "explanation": "Accurate! Martin closes Chapter 10 by pointing forward to CRP in Chapter 13."
+        }
+      ],
+      "flawed_indices": [
+        1,
+        2
+      ],
+      "overall_explanation": "In Figure 10.2, `OPS` depends on `U1Ops` (not `U1Ops` on `OPS`), and dynamically typed languages—not statically typed ones—infer declarations at runtime."
+    },
+    {
+      "id": "ch10-q16",
+      "type": "match_pairs",
+      "bloom": "Distinguishing the First Four SOLID Principles",
+      "prompt": "Match each SOLID principle studied so far in Part III (Chapters 7–10) to its core architectural diagnostic question:",
+      "instruction": "Click a principle on the left, then click its matching diagnostic question on the right.",
+      "pairs": [
+        {
+          "left": "SRP (Chapter 7)",
+          "right": "Is this module responsible to more than one organizational actor, risking accidental duplication and merge collisions?"
+        },
+        {
+          "left": "OCP (Chapter 8)",
+          "right": "Can we extend behavior with new outer plugins while keeping higher-level policy components closed for modification?"
+        },
+        {
+          "left": "LSP (Chapter 9)",
+          "right": "Can every subtype or service implementation substitute for its interface contract without breaking caller behavior?"
+        },
+        {
+          "left": "ISP (Chapter 10)",
+          "right": "Are clients, systems, or frameworks forced to depend on unused operations or dependency baggage they do not need?"
+        }
+      ],
+      "right_order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "overall_explanation": "SRP isolates actors, OCP shields high-level policies from extensions, LSP enforces behavioral substitutability, and ISP eliminates unneeded dependency baggage."
+    },
+    {
+      "id": "ch10-q17",
+      "type": "mcq_single",
+      "bloom": "Root Cause of Static-Language Recompilation",
+      "prompt": "Why does modifying `op2` inside Java's `OPS` class force `User1` to be recompiled and redeployed in Figure 10.1 even though `User1` never invokes `op2`?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Statically typed languages require `User1` to import/include the source declaration of `OPS` as a whole, creating a source code dependency on every operation declared in `OPS`.",
+          "explanation": "Correct! Those imported/included declarations in source code are what create the compile-time dependency triggering recompilation and redeployment."
+        },
+        {
+          "text": "Java forbids any class from containing an uncalled method, so `User1` must call `op2` to compile.",
+          "explanation": "Incorrect. `User1` is not required to call `op2`; the problem is that importing `OPS` drags `op2`'s declaration into `User1`'s dependency graph."
+        },
+        {
+          "text": "Because `op1`, `op2`, and `op3` always execute sequentially on every call to `op1`.",
+          "explanation": "Incorrect. Calling `op1` does not execute `op2` or `op3`; the coupling is a source-code declaration dependency."
+        },
+        {
+          "text": "Because Java does not support interfaces.",
+          "explanation": "Incorrect. Figure 10.2 solves the exact problem in Java by introducing the `U1Ops`, `U2Ops`, and `U3Ops` interfaces."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Source-code type declarations imported by callers bind clients to the entire declared surface of a fat class unless segregated into narrow interfaces."
+    },
+    {
+      "id": "ch10-q18",
+      "type": "order_steps",
+      "bloom": "Refactoring from Figure 10.1 to Figure 10.2",
+      "prompt": "Order the four steps for refactoring a fat `OPS` class (Figure 10.1) into an ISP-compliant design (Figure 10.2):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from analysis (1) to decoupled clients (4).",
+      "items": [
+        "Inspect each client to identify the narrow subset of operations it actually calls (`User1 → op1`, `User2 → op2`, `User3 → op3`).",
+        "Define minimal, client-specific interfaces (`U1Ops`, `U2Ops`, `U3Ops`) declaring only each client's required operations.",
+        "Have `OPS` implement all three segregated interfaces (`U1Ops`, `U2Ops`, `U3Ops`), inverting the dependency from `OPS` toward the interfaces.",
+        "Update `User1`, `User2`, and `User3` to depend exclusively on their own narrow interface, removing every direct reference to `OPS`."
+      ],
+      "initial_order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Identify actual per-client usage → define narrow interfaces → implement them in `OPS` → point each client solely at its narrow interface."
+    },
+    {
+      "id": "ch10-q19",
+      "type": "cloze_bank",
+      "bloom": "Static Declarations vs. Dynamic Runtime Inference",
+      "prompt": "Complete Chapter 10's comparison of statically typed and dynamically typed languages under ISP:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Statically typed languages force programmers to create {{1}} that users must import or include, creating {{2}} dependencies. Dynamically typed languages infer them at {{3}}, creating systems that are more flexible and less tightly {{4}}.",
+      "blanks": [
+        {
+          "answer": "declarations"
+        },
+        {
+          "answer": "source code"
+        },
+        {
+          "answer": "runtime"
+        },
+        {
+          "answer": "coupled"
+        }
+      ],
+      "word_bank": [
+        "declarations",
+        "source code",
+        "runtime",
+        "coupled",
+        "singletons",
+        "databases",
+        "immutable",
+        "recursive"
+      ],
+      "overall_explanation": "Omitting imported source-code declarations in favor of runtime inference is the primary reason dynamic languages avoid static compile-time declaration coupling."
+    },
+    {
+      "id": "ch10-q20",
+      "type": "mcq_multi",
+      "bloom": "Evaluating Figure 10.2 Structural Guarantees",
+      "prompt": "Which of the following statements about Figure 10.2 (after applying ISP) are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "`User1` depends on `U1Ops` and `op1`, and has zero source code dependency on `OPS`.",
+          "explanation": "Correct! `User1` only imports `U1Ops`, completely severing its compile-time link to `OPS`."
+        },
+        {
+          "text": "The single `OPS` class implements all three segregated interfaces (`U1Ops`, `U2Ops`, and `U3Ops`).",
+          "explanation": "Correct! Figure 10.2 shows `OPS` implementing all three interfaces while shielding each client through its own narrow view."
+        },
+        {
+          "text": "A change inside `OPS` affecting only `op2` no longer forces `User1` to be recompiled or redeployed.",
+          "explanation": "Correct! Because `U1Ops` did not change and `User1` does not depend on `OPS`, `User1` stays completely insulated."
+        },
+        {
+          "text": "ISP forbids `OPS` from implementing more than one interface, so `OPS` must be deleted and replaced by three separate network microservices.",
+          "explanation": "Incorrect. Figure 10.2 explicitly retains `OPS` implementing all three narrow interfaces."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "ISP narrows the interfaces that clients depend on—allowing one implementation class (`OPS`) to fulfill multiple narrow client contracts cleanly."
+    },
+    {
+      "id": "ch10-q21",
+      "type": "js_code",
+      "bloom": "S → F → D Baggage & Outage Auditor Lab in JavaScript (Figure 10.3)",
+      "prompt": "Build an architectural ISP analyzer `analyzeDependencyBaggage(usedFeatures, dependencies)` in JavaScript that models Chapter 10's Figure 10.3 (`S → F → D`)—measuring unused baggage ratios and flagging when a failure in an UNUSED feature causes an unnecessary outage in System `S`.",
+      "instruction": "Given:\n- `usedFeatures`: array of feature strings that System `S` actually needs.\n- `dependencies`: array of `{ name, allFeatures, failingFeature }` objects (`failingFeature` is `null` or a feature string currently failing inside that dependency).\n\nFor each dependency, produce `{ name, unusedFeatures, baggageRatio, unnecessaryOutage }` where:\n- `unusedFeatures`: items of `dep.allFeatures` NOT present in `usedFeatures` (preserving order).\n- `baggageRatio`: `dep.allFeatures.length === 0 ? 0 : Number((unusedFeatures.length / dep.allFeatures.length).toFixed(2))`.\n- `unnecessaryOutage`: `Boolean(dep.failingFeature && unusedFeatures.includes(dep.failingFeature))`.\nReturn `Object.freeze(report)`.",
+      "starter_code": "function analyzeDependencyBaggage(usedFeatures, dependencies) {\n  // Measure unused dependency baggage and detect outages from unused features\n  \n}",
+      "test_cases": [
+        {
+          "label": "Flags heavy Database D baggage (0.75) and unnecessaryOutage when unused feature 'geoIndex' fails",
+          "call": "(() => { const res = analyzeDependencyBaggage(['query', 'json'], [{ name: 'LiteJson', allFeatures: ['json'], failingFeature: null }, { name: 'DatabaseD', allFeatures: ['query', 'geoIndex', 'xmlExport', 'graphEngine'], failingFeature: 'geoIndex' }]); return { res: [...res], frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "res": [
+              {
+                "name": "LiteJson",
+                "unusedFeatures": [],
+                "baggageRatio": 0,
+                "unnecessaryOutage": false
+              },
+              {
+                "name": "DatabaseD",
+                "unusedFeatures": [
+                  "geoIndex",
+                  "xmlExport",
+                  "graphEngine"
+                ],
+                "baggageRatio": 0.75,
+                "unnecessaryOutage": true
+              }
+            ],
+            "frozen": true
+          }
+        },
+        {
+          "label": "Failure in a USED feature is NOT flagged as unnecessaryOutage",
+          "call": "(() => [...analyzeDependencyBaggage(['query'], [{ name: 'Db', allFeatures: ['query', 'backup'], failingFeature: 'query' }])])()",
+          "expected": [
+            {
+              "name": "Db",
+              "unusedFeatures": [
+                "backup"
+              ],
+              "baggageRatio": 0.5,
+              "unnecessaryOutage": false
+            }
+          ]
+        },
+        {
+          "label": "Handles empty feature list cleanly with zero baggageRatio",
+          "call": "(() => [...analyzeDependencyBaggage(['auth'], [{ name: 'EmptyPkg', allFeatures: [], failingFeature: null }])])()",
+          "expected": [
+            {
+              "name": "EmptyPkg",
+              "unusedFeatures": [],
+              "baggageRatio": 0,
+              "unnecessaryOutage": false
+            }
+          ]
+        }
+      ],
+      "model_answer": "function analyzeDependencyBaggage(usedFeatures, dependencies) {\n  const used = new Set(usedFeatures);\n  const report = dependencies.map((dep) => {\n    const unusedFeatures = dep.allFeatures.filter((f) => !used.has(f));\n    const baggageRatio =\n      dep.allFeatures.length === 0\n        ? 0\n        : Number((unusedFeatures.length / dep.allFeatures.length).toFixed(2));\n    const unnecessaryOutage = Boolean(\n      dep.failingFeature && unusedFeatures.includes(dep.failingFeature)\n    );\n    return { name: dep.name, unusedFeatures, baggageRatio, unnecessaryOutage };\n  });\n  return Object.freeze(report);\n}",
+      "overall_explanation": "Notice how `DatabaseD` has a 0.75 baggage ratio and triggers `unnecessaryOutage: true` when `'geoIndex'` fails—precisely the unexpected trouble Martin warns about in Figure 10.3."
+    },
+    {
+      "id": "ch10-q22",
+      "type": "mcq_single",
+      "bloom": "Connecting ISP to Chapter 13's Component Cohesion",
+      "prompt": "Which Chapter 13 component-cohesion principle does Robert C. Martin explicitly cite at the end of Chapter 10 as the component-level continuation of ISP?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "The Common Reuse Principle (CRP) — don't force users of a component to depend on things they don't need.",
+          "explanation": "Correct! Chapter 10 closes by noting we will explore this exact baggage idea in more detail in Chapter 13 under the Common Reuse Principle."
+        },
+        {
+          "text": "The Common Closure Principle (CCP) — which is SRP's component counterpart, not ISP's.",
+          "explanation": "Incorrect. CCP (Chapter 7's conclusion) corresponds to SRP (grouping things that change together); ISP corresponds to CRP (Common Reuse Principle)."
+        },
+        {
+          "text": "The Liskov Reuse Theorem.",
+          "explanation": "Incorrect. No principle by that name exists in Clean Architecture; Chapter 10 points specifically to the Common Reuse Principle."
+        },
+        {
+          "text": "The Global Singleton Principle.",
+          "explanation": "Incorrect. Global singletons worsen coupling rather than segregating interfaces."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Keep the two Chapter 13 component parallels crisp: SRP scales to the Common Closure Principle (CCP), while ISP scales to the Common Reuse Principle (CRP)."
+    },
+    {
+      "id": "ch10-q23",
+      "type": "cloze_typed",
+      "bloom": "Chapter 13 Forward Reference Recall",
+      "prompt": "Complete the final sentence of Chapter 10 linking ISP forward to Part IV:",
+      "instruction": "Type the two exact missing phrases.",
+      "template": "We'll explore this idea in more detail when we discuss the {{1}} Principle in Chapter 13, '{{2}} Cohesion.'",
+      "blanks": [
+        {
+          "answer": "Common Reuse",
+          "accepted": [
+            "Common Reuse",
+            "common reuse",
+            "CRP"
+          ],
+          "placeholder": "component reuse principle"
+        },
+        {
+          "answer": "Component",
+          "accepted": [
+            "Component",
+            "component"
+          ],
+          "placeholder": "Part IV unit"
+        }
+      ],
+      "overall_explanation": "Chapter 13's Common Reuse Principle applies ISP's 'don't depend on unneeded baggage' rule directly to deployable components."
+    },
+    {
+      "id": "ch10-q24",
+      "type": "classify_buckets",
+      "bloom": "ISP Triage in Modern JavaScript & Node.js",
+      "prompt": "Classify each JavaScript/Node.js design into 'Conforms to ISP (Minimal Needed Surface)' or 'Violates ISP (Unneeded Baggage Risk)':",
+      "instruction": "Click an item card, then click the appropriate bucket.",
+      "buckets": [
+        "Conforms to ISP (Minimal Needed Surface)",
+        "Violates ISP (Unneeded Baggage Risk)"
+      ],
+      "items": [
+        {
+          "text": "A billing use case accepting a narrow `{ findInvoice(id) }` repository port instead of a 40-method ORM `DbContext`.",
+          "bucket": "Conforms to ISP (Minimal Needed Surface)"
+        },
+        {
+          "text": "Publishing one `company-all-in-one-sdk` npm package bundling Kafka, Puppeteer, Postgres, and Stripe so every tiny utility service drags in all four.",
+          "bucket": "Violates ISP (Unneeded Baggage Risk)"
+        },
+        {
+          "text": "Splitting a shared utility library into independent subpaths (`@org/money`, `@org/dates`) so consumers install only what they use.",
+          "bucket": "Conforms to ISP (Minimal Needed Surface)"
+        },
+        {
+          "text": "Adopting a web framework (`F`) that cannot boot without connecting to a specific proprietary database (`D`) even for stateless endpoints.",
+          "bucket": "Violates ISP (Unneeded Baggage Risk)"
+        },
+        {
+          "text": "Passing a tiny `{ nowIso() }` clock port into a pure token validator instead of an entire `AppContainer`.",
+          "bucket": "Conforms to ISP (Minimal Needed Surface)"
+        },
+        {
+          "text": "Importing a 50-operation `UserAdminService` into a public login widget that only needs `verifyPassword`.",
+          "bucket": "Violates ISP (Unneeded Baggage Risk)"
+        }
+      ],
+      "overall_explanation": "Narrow ports and modular packages keep dependency graphs lean; mega-SDKs, god-containers, and framework-bound databases invite Figure 10.3's baggage troubles."
+    },
+    {
+      "id": "ch10-q25",
+      "type": "spot_flaw",
+      "bloom": "God-Context & Unused Subsystem Outage Audit in JS",
+      "prose_mode": false,
+      "prompt": "This tiny JavaScript `formatPriceTag` module only needs a currency symbol to format cents into a string, yet commits an architectural ISP violation by accepting a fat `megaAppContext` and failing whenever an unused search cluster is unhealthy. Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "function formatPriceTag(cents, megaAppContext) {",
+          "explanation": "FLAW 1: Demanding the entire `megaAppContext` (containing search clusters, billing clients, and DB pools) when only a currency symbol string is needed couples a simple formatter to massive unneeded baggage."
+        },
+        {
+          "text": "  if (!megaAppContext.searchCluster.isHealthy()) {",
+          "explanation": "FLAW 2: Checking health of an unused `searchCluster` inside price formatting causes a failure in an unrelated subsystem (`D`) to crash price formatting (`S`)—exact Figure 10.3 failure propagation!"
+        },
+        {
+          "text": "    throw new Error('Cannot format price while searchCluster is down');",
+          "explanation": "Crash triggered by Flaw 2."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing if brace."
+        },
+        {
+          "text": "  const symbol = megaAppContext.currencySymbol || 'USD '",
+          "explanation": "The only piece of data actually needed."
+        },
+        {
+          "text": "  return symbol + (cents / 100).toFixed(2);",
+          "explanation": "Pure formatting logic."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        0,
+        1
+      ],
+      "overall_explanation": "Pass only what the module genuinely needs (`formatPriceTag(cents, currencySymbol)`) so unrelated subsystem failures (`searchCluster`) can never crash simple formatting logic."
+    },
+    {
+      "id": "ch10-q26",
+      "type": "free_response",
+      "bloom": "Escaping the S → F → D Trap Architecturally",
+      "prompt": "Suppose you are the architect of System `S` in Figure 10.3, and a tempting Framework `F` wants to hard-bind your core system to a bloated Database `D`. Drawing on Chapters 5, 8, and 10, explain how to protect `S` from inheriting `D`'s unused baggage.",
+      "instruction": "Write 3–5 sentences describing the architectural boundary and dependency direction.",
+      "placeholder": "Explain isolating S's core business rules behind narrow segregated ports so F and D remain outer plugins...",
+      "key_concepts": [
+        "Never let core System S depend directly on Framework F or Database D (which creates the S → F → D baggage chain)",
+        "Define narrow, segregated port interfaces owned by S (ISP) containing only the exact operations S actually needs",
+        "Invert dependencies (DIP/OCP) so thin adapter plugins wrap F and D at the outer boundary—insulating S from unused features, forced redeployments, and failure cascades in D"
+      ],
+      "model_answer": "To avoid Figure 10.3's `S → F → D` trap, System `S`'s core policies must not depend directly on Framework `F` or its tightly bound Database `D`. Instead, `S` defines narrow, segregated interfaces (ISP) exposing strictly the minimal operations `S` truly requires, and uses Dependency Inversion (Chapters 5 & 8) so thin outer adapter plugins wrap `F` and `D` and point inward toward `S`. Even better, prefer modular libraries over monolithic frameworks that hard-bind databases—keeping `S` insulated from unnecessary redeployments and runtime crashes triggered by unused features inside `D`.",
+      "overall_explanation": "Segregated core ports + Dependency Inversion keep bloated frameworks and databases pushed to the outer edge rather than wired into System `S`'s foundation."
+    },
+    {
+      "id": "ch10-q27",
+      "type": "mcq_single",
+      "bloom": "Contrasting SRP Class Splitting vs. ISP Interface Segregation",
+      "prompt": "Compare Chapter 7's Figure 7.3 (`Employee` split into three separate classes) with Chapter 10's Figure 10.2 (a single `OPS` class implementing `U1Ops`, `U2Ops`, and `U3Ops`). What key distinction does Figure 10.2 highlight about ISP?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "ISP focuses on narrowing the interfaces that clients depend on so no client sees unused operations—even when a single concrete implementation class (`OPS`) implements all of those narrow interfaces.",
+          "explanation": "Correct! While SRP separates multi-actor implementations into cohesive modules, ISP ensures each client depends only on a narrow, role-specific interface rather than a fat class."
+        },
+        {
+          "text": "ISP forbids ever creating more than one class in an entire application.",
+          "explanation": "Incorrect. ISP does not forbid multiple classes—it simply shows that client decoupling comes from segregating the interfaces clients depend on."
+        },
+        {
+          "text": "ISP contradicts SRP and requires merging CFO, COO, and CTO code back into one `Employee` class.",
+          "explanation": "Incorrect. SRP and ISP complement each other; Figure 10.2 simply isolates the interface-segregation mechanism cleanly."
+        },
+        {
+          "text": "ISP only works when `U1Ops`, `U2Ops`, and `U3Ops` all declare the exact same three methods.",
+          "explanation": "Incorrect. Declaring all three methods on every interface would defeat ISP completely—each interface declares only the operation its user needs."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "ISP decouples clients via narrow interfaces (`U1Ops`, `U2Ops`, `U3Ops`), regardless of whether one class (`OPS`) or several classes implement them."
+    },
+    {
+      "id": "ch10-q28",
+      "type": "claim_audit",
+      "bloom": "Auditing the Company Mega-SDK Anti-Pattern",
+      "prompt": "Audit this platform-team proposal against Chapter 10's 'ISP and Architecture' section:",
+      "instruction": "Select the appropriate verdict and justify your answer using Chapter 10's `S → F → D` reasoning.",
+      "claim": "Publishing a single shared `company-mega-sdk` npm package that bundles our Postgres ORM, Kafka client, Puppeteer PDF generator, and Stripe SDK so all 25 Node.js services import one package has zero architectural downside and only saves setup time.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "This creates Chapter 10's exact Figure 10.3 `S → F → D` problem at scale across all 25 services",
+        "Every service drags in heavy unused baggage: a security patch or breaking change in Puppeteer or Kafka forces redeploying and retesting all 25 services—even services that never touch PDFs or Kafka",
+        "Even worse, a runtime initialization bug or memory leak in one unused bundled dependency can trigger unexpected failures across unrelated services; split into narrow, segregated packages instead"
+      ],
+      "model_answer": "This is a dangerous fallacy. Bundling Postgres, Kafka, Puppeteer, and Stripe into one `company-mega-sdk` recreates Chapter 10's exact Figure 10.3 (`S → F → D`) problem across all 25 services. Every service is forced to carry heavy baggage it does not need: whenever Puppeteer or Kafka requires a security patch or upgrade, all 25 services are pushed toward unnecessary redeployments, and a startup or runtime bug in an unused driver can crash unrelated services. Following ISP (and Chapter 13's Common Reuse Principle), those capabilities should be published as small, independent, segregated packages so each service depends only on what it actually uses.",
+      "overall_explanation": "A single mega-SDK couples every microservice to the churn and failure modes of every bundled driver—textbook architectural ISP violation."
+    },
+    {
+      "id": "ch10-q29",
+      "type": "js_code",
+      "bloom": "Generic Interface Segregator Lab in JavaScript",
+      "prompt": "Implement a reusable JavaScript interface-segregation helper `segregatePort(provider, methodNames)` that wraps any fat object (`OPS`) into a minimal, frozen client port exposing strictly the requested `methodNames`.",
+      "instruction": "Implement `segregatePort(provider, methodNames)`:\n1. Validate every `name` in `methodNames`: if `!provider || typeof provider[name] !== 'function'`, throw `new Error('Missing method: ' + name)`.\n2. Create a new object containing ONLY the requested `methodNames`, where each key maps to `(...args) => provider[name](...args)` so `this` stays properly bound to `provider`.\n3. Return `Object.freeze(port)` so clients cannot attach or discover unrequested methods.",
+      "starter_code": "function segregatePort(provider, methodNames) {\n  // Validate requested methods exist and return a frozen narrow port wrapper\n  \n}",
+      "test_cases": [
+        {
+          "label": "Segregates a fat multi-method provider into a narrow 2-method port preserving `this` and arguments",
+          "call": "(() => { class FatOps { constructor(tag) { this.tag = tag; } read(id) { return this.tag + ':' + id; } write(id, v) { return id + '=' + v; } purgeAll() { return 'PURGED'; } } const readWritePort = segregatePort(new FatOps('INV'), ['read', 'write']); return { r: readWritePort.read(42), w: readWritePort.write('k', 'v'), keys: Object.keys(readWritePort), hasPurge: 'purgeAll' in readWritePort, frozen: Object.isFrozen(readWritePort) }; })()",
+          "expected": {
+            "r": "INV:42",
+            "w": "k=v",
+            "keys": [
+              "read",
+              "write"
+            ],
+            "hasPurge": false,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Throws fast error when provider does not implement a required contract method",
+          "call": "(() => { try { segregatePort({ op1: () => 1 }, ['op1', 'op2']); return 'no-error'; } catch (e) { return e.message; } })()",
+          "expected": "Missing method: op2"
+        },
+        {
+          "label": "Supports single-method narrow interface cleanly",
+          "call": "(() => { const p = segregatePort({ ping: (n) => n + 1, secret: () => 999 }, ['ping']); return { val: p.ping(9), keys: Object.keys(p) }; })()",
+          "expected": {
+            "val": 10,
+            "keys": [
+              "ping"
+            ]
+          }
+        }
+      ],
+      "model_answer": "function segregatePort(provider, methodNames) {\n  const port = {};\n  for (const name of methodNames) {\n    if (!provider || typeof provider[name] !== 'function') {\n      throw new Error('Missing method: ' + name);\n    }\n    port[name] = (...args) => provider[name](...args);\n  }\n  return Object.freeze(port);\n}",
+      "overall_explanation": "`segregatePort` enforces client-side ISP dynamically in JavaScript: callers see strictly the methods they declared needing, while missing contracts fail fast at composition time."
+    },
+    {
+      "id": "ch10-q30",
+      "type": "free_response",
+      "bloom": "Synthesizing Information Hiding (Ch 8), ISP (Ch 10), & CRP (Ch 13)",
+      "prompt": "Synthesize the common architectural principle linking Chapter 8's `FinancialReportRequester` (preventing transitive dependencies), Chapter 10's Interface Segregation Principle (`OPS` and `S → F → D`), and Chapter 13's Common Reuse Principle.",
+      "instruction": "Write 3–5 sentences tying all three together.",
+      "placeholder": "Trace the single core rule ('don't depend on things you don't use') across class interfaces, frameworks/databases, and deployable components...",
+      "key_concepts": [
+        "All three enforce one unified rule: software entities should never depend on things they do not directly use",
+        "In Chapter 8, `FinancialReportRequester` hides Interactor internals so Controller avoids transitive dependencies on `FinancialEntities`",
+        "In Chapter 10, ISP segregates fat interfaces (`OPS` → `U1Ops`) and warns against `S → F → D` framework/database baggage that triggers forced redeployments and runtime crashes; Chapter 13 scales this exact rule to deployable packages via the Common Reuse Principle"
+      ],
+      "model_answer": "All three ideas are expressions of one deep architectural law: software entities should never depend on things they do not directly use. In Chapter 8, `FinancialReportRequester` applied this as Information Hiding so `FinancialReportController` would not inherit transitive dependencies on `FinancialEntities`. In Chapter 10, ISP generalizes that rule both to narrow client interfaces (`U1Ops` isolating `User1` from `OPS`'s `op2`/`op3`) and to high-level architecture (`S → F → D`, avoiding frameworks and databases carrying unused features that cause forced redeployments and runtime failures). Finally, Chapter 13's Common Reuse Principle applies the exact same anti-baggage rule to how classes are grouped into deployable components.",
+      "overall_explanation": "Eliminating unneeded dependencies is a fractal law of Clean Architecture—appearing in Information Hiding (Ch 8), ISP (Ch 10), and the Common Reuse Principle (Ch 13)."
+    }
+  ]
+}

@@ -1,0 +1,937 @@
+{
+  "chapter": 9,
+  "part": "PART III · Design Principles",
+  "title": "LSP: The Liskov Substitution Principle",
+  "subtitle": "Barbara Liskov's 1988 subtype definition, License vs. Square/Rectangle, REST service substitutability, and how single contract violations pollute system architecture.",
+  "description": "30 deep-drilling interactive questions covering Barbara Liskov's 1988 substitution property, guiding inheritance with License subtypes, the Square/Rectangle mutability trap, broadening LSP to interfaces and REST services, the Acme/PurpleCab taxi dispatch violation, URI-keyed configuration insulation, and architectural substitutability in JavaScript.",
+  "released_on": "2026-11-30",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch9-q01",
+      "type": "mcq_single",
+      "bloom": "Barbara Liskov's 1988 Subtype Definition",
+      "prompt": "How did Barbara Liskov define subtypes in her May 1988 SIGPLAN Notices paper 'Data Abstraction and Hierarchy' (the Liskov Substitution Principle)?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "If for each object o1 of type S there is an object o2 of type T such that for all programs P defined in terms of T, the behavior of P is unchanged when o1 is substituted for o2, then S is a subtype of T.",
+          "explanation": "Correct! Liskov defined subtyping behaviorally—whether any program P written against base type T behaves identically when an instance of S is substituted for an instance of T."
+        },
+        {
+          "text": "S is a subtype of T whenever S shares at least half of T's private fields and inherits from T using the `extends` keyword.",
+          "explanation": "Incorrect. Syntax or shared field names never guarantee behavioral substitutability—as `Square extends Rectangle` proves."
+        },
+        {
+          "text": "S is a subtype of T if callers of T can safely detect S using an `instanceof` check and branch into special-case logic.",
+          "explanation": "Incorrect. Having to inspect the concrete subtype via `instanceof` proves the exact opposite—that S is NOT substitutable for T."
+        },
+        {
+          "text": "S is a subtype of T only when S and T use the exact same internal algorithm to compute every method.",
+          "explanation": "Incorrect. `PersonalLicense` and `BusinessLicense` use completely different `calcFee()` algorithms yet both cleanly conform to LSP."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Liskov's 1988 definition anchors subtyping on observable behavior: substituting S for T must leave every program P written against T behaving unchanged."
+    },
+    {
+      "id": "ch9-q02",
+      "type": "order_steps",
+      "bloom": "Evolution & Architectural Escalation of LSP",
+      "prompt": "Order these four stages from Chapter 9 showing how LSP expanded from class inheritance to architectural REST boundaries and what happens when it is violated:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from early OO inheritance (1) to architectural pollution (4).",
+      "items": [
+        "Early OO era: LSP guides class inheritance so derivatives like `PersonalLicense` and `BusinessLicense` substitute cleanly for `License`.",
+        "Broader modern design: LSP governs all interfaces and implementations—Java interfaces, duck-typed dynamic classes, and REST service contracts.",
+        "Architectural violation: One external taxi provider (`acme.com`) deviates from the shared REST spec by abbreviating `/destination/` to `/dest/`.",
+        "Architectural pollution: To avoid brittle vendor `if` statements in code, the architect must add a complex URI-keyed configuration dispatch engine."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "LSP evolved from an inheritance rule into an architectural contract principle—and a single REST contract deviation (`acme.com`) forces significant extra mechanisms into the system."
+    },
+    {
+      "id": "ch9-q03",
+      "type": "cloze_bank",
+      "bloom": "Liskov's Exact Substitution Property",
+      "prompt": "Complete Barbara Liskov's 1988 substitution property quoted at the opening of Chapter 9:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "If for each object o1 of type {{1}} there is an object o2 of type {{2}} such that for all programs P defined in terms of T, the behavior of P is {{3}} when o1 is substituted for o2, then S is a {{4}} of T.",
+      "blanks": [
+        {
+          "answer": "S"
+        },
+        {
+          "answer": "T"
+        },
+        {
+          "answer": "unchanged"
+        },
+        {
+          "answer": "subtype"
+        }
+      ],
+      "word_bank": [
+        "S",
+        "T",
+        "unchanged",
+        "subtype",
+        "singleton",
+        "faster",
+        "supertype",
+        "compiled"
+      ],
+      "overall_explanation": "Behavioral substitutability defines subtyping: swapping an object of S into any program P written for T leaves P's behavior unchanged."
+    },
+    {
+      "id": "ch9-q04",
+      "type": "mcq_single",
+      "bloom": "Why License Subtypes Conform to LSP (Figure 9.1)",
+      "prompt": "In Chapter 9's Figure 9.1, `PersonalLicense` and `BusinessLicense` compute fees using completely different algorithms inside `calcFee()`. Why does this design still strictly conform to LSP?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because the behavior of the `Billing` application does not depend in any way on which of the two subtypes it uses—both are completely substitutable for `License`.",
+          "explanation": "Correct! Different internal algorithms are the whole point of polymorphism; LSP holds because `Billing` invokes `calcFee()` uniformly without caring which subtype it holds."
+        },
+        {
+          "text": "Because `Billing` inspects `license instanceof BusinessLicense` before calling `calcFee()`.",
+          "explanation": "Incorrect. Inspecting concrete subtypes inside `Billing` would indicate an LSP violation, not conformance."
+        },
+        {
+          "text": "Because `PersonalLicense` and `BusinessLicense` must always return the exact same dollar fee.",
+          "explanation": "Incorrect. Returning different fees according to each license's policy is expected; `Billing`'s own control flow and invariants remain unchanged."
+        },
+        {
+          "text": "Because `License` has no methods at all and is only a marker interface.",
+          "explanation": "Incorrect. `License` defines the `calcFee()` method contract that `Billing` relies on."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Conforming to LSP does not mean subtypes behave identically in data values—it means callers (`Billing`) never need special logic depending on which subtype they receive."
+    },
+    {
+      "id": "ch9-q05",
+      "type": "match_pairs",
+      "bloom": "Chapter 9 Examples & Substitutability Outcomes",
+      "prompt": "Match each design example from Chapter 9 to its exact LSP status and consequence:",
+      "instruction": "Click an example on the left, then click its corresponding outcome on the right.",
+      "pairs": [
+        {
+          "left": "`PersonalLicense` & `BusinessLicense` under `License`",
+          "right": "Conforms to LSP: `Billing` calls `calcFee()` uniformly with zero subtype checks"
+        },
+        {
+          "left": "`Square` inheriting from mutable `Rectangle`",
+          "right": "Violates LSP: coupled width/height breaks `r.setW(5); r.setH(2); assert(r.area() == 10)`"
+        },
+        {
+          "left": "`purplecab.com/driver/Bob`",
+          "right": "Conforms to the taxi aggregator's standard REST URI fields (`/pickupAddress/`, `/pickupTime/`, `/destination/`)"
+        },
+        {
+          "left": "`acme.com` taxi dispatch service",
+          "right": "Violates architectural LSP by renaming `/destination/` to `/dest/`, forcing extra translation mechanisms"
+        }
+      ],
+      "right_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "overall_explanation": "Chapter 9 contrasts clean substitutability (`License`, `purplecab.com`) against inheritance and REST violations (`Square`, `acme.com`)."
+    },
+    {
+      "id": "ch9-q06",
+      "type": "mcq_multi",
+      "bloom": "Analyzing the Square/Rectangle Problem (Figure 9.2)",
+      "prompt": "Which of the following statements accurately explain why mutable `Square` is NOT a proper LSP subtype of mutable `Rectangle` (Figure 9.2)? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "The width and height of a `Rectangle` are independently mutable, whereas the width and height of a `Square` must change together.",
+          "explanation": "Correct! That behavioral incompatibility makes `Square` violate `Rectangle`'s independent-mutability invariant."
+        },
+        {
+          "text": "If `User` runs `r.setW(5); r.setH(2); assert(r.area() == 10);` on a `Square`, the assertion fails because setting height to 2 overwrites width to 2 as well.",
+          "explanation": "Correct! `r.area()` returns `4` instead of `10`, directly breaking a program P defined in terms of `Rectangle`."
+        },
+        {
+          "text": "The only way for `User` to defend against the bug is adding a type check (like an `if` statement detecting `Square`), which proves the types are not substitutable.",
+          "explanation": "Correct! Once `User`'s behavior depends on which concrete type it received, substitutability is broken."
+        },
+        {
+          "text": "Because every square is geometrically a rectangle in Euclidean math, mutable `Square extends Rectangle` always conforms to LSP in software.",
+          "explanation": "Incorrect. Geometric 'IS-A' relationships do not survive mutable behavioral contracts; behavior of callers—not taxonomy—governs LSP."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Software subtyping is about behavioral contracts, not geometric taxonomy: coupled side mutators break `Rectangle`'s independent-dimension contract."
+    },
+    {
+      "id": "ch9-q07",
+      "type": "spot_flaw",
+      "bloom": "Square/Rectangle Violation & Caller Smell in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript snippet recreates Figure 9.2's Square/Rectangle violation and the ugly caller defense Martin warns against. Click the TWO flawed lines (the mutator in `Square` that breaks `Rectangle`'s independent-dimension invariant, and the caller type check proving non-substitutability):",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "class Rectangle {",
+          "explanation": "Base Rectangle class header."
+        },
+        {
+          "text": "  setW(w) { this.w = w; }",
+          "explanation": "Independent width setter."
+        },
+        {
+          "text": "  setH(h) { this.h = h; }",
+          "explanation": "Independent height setter."
+        },
+        {
+          "text": "  area() { return this.w * this.h; }",
+          "explanation": "Standard area calculation."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing Rectangle brace."
+        },
+        {
+          "text": "class Square extends Rectangle {",
+          "explanation": "Problematic inheritance declaration."
+        },
+        {
+          "text": "  setH(h) { this.w = h; this.h = h; }",
+          "explanation": "FLAW 1: Overwriting `this.w` inside `setH(h)` violates `Rectangle`'s independent width/height invariant, causing `r.setW(5); r.setH(2);` to yield area 4 instead of 10."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing Square brace."
+        },
+        {
+          "text": "function computeBoxArea(rect) {",
+          "explanation": "Caller function defined in terms of Rectangle."
+        },
+        {
+          "text": "  if (rect instanceof Square) { rect.setH(5); return rect.area(); }",
+          "explanation": "FLAW 2: Adding an `instanceof Square` branch inside the caller proves `Square` is not substitutable for `Rectangle`."
+        },
+        {
+          "text": "  rect.setW(5); rect.setH(2); return rect.area();",
+          "explanation": "Normal Rectangle usage."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        6,
+        9
+      ],
+      "overall_explanation": "Coupling `this.w` inside `setH` breaks `Rectangle`'s behavioral contract, and forcing `computeBoxArea` to branch on `instanceof Square` is the telltale symptom of an LSP violation."
+    },
+    {
+      "id": "ch9-q08",
+      "type": "mcq_single",
+      "bloom": "Identifying Caller-Side LSP Symptoms",
+      "prompt": "In Chapter 9, how can you tell immediately from inspecting caller code (`User`) that a subtype has violated the Liskov Substitution Principle?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "The caller is forced to add special-case mechanisms (such as an `if` statement checking concrete types or vendor names) so its behavior varies depending on which implementation it received.",
+          "explanation": "Correct! Whenever a caller's behavior depends on detecting concrete types or specific implementations, substitutability has failed."
+        },
+        {
+          "text": "The caller invokes a polymorphic method on an interface without importing any concrete subclasses.",
+          "explanation": "Incorrect. Calling through an interface without knowing concrete types is the exact hallmark of clean LSP conformance."
+        },
+        {
+          "text": "The caller passes immutable arguments into a method and checks its return value.",
+          "explanation": "Incorrect. Passing arguments and checking return values is standard usage and does not indicate an LSP violation."
+        },
+        {
+          "text": "The caller executes in fewer than 10 lines of code.",
+          "explanation": "Incorrect. Caller length has nothing to do with substitutability."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Special-case `if` branches inspecting concrete types or provider identities inside callers are the unmistakable signature of broken substitutability."
+    },
+    {
+      "id": "ch9-q09",
+      "type": "js_code",
+      "bloom": "Polymorphic License Billing Lab in JavaScript (Figure 9.1)",
+      "prompt": "Implement Chapter 9's Figure 9.1 LSP-conformant billing architecture in JavaScript: `PersonalLicense`, `BusinessLicense`, and `calculateTotalBilling(licenses)`. `calculateTotalBilling` must work purely through `calcFee()` with zero `instanceof` checks so any future license subtype substitutes seamlessly.",
+      "instruction": "Implement ALL THREE top-level definitions:\n1. `class PersonalLicense`: `calcFee()` returns `29.99`.\n2. `class BusinessLicense`: `constructor(users)` stores `users`; `calcFee()` returns `Number((users * 15 + (users > 10 ? 50 : 0)).toFixed(2))`.\n3. `function calculateTotalBilling(licenses)`: iterates through `licenses`, sums `lic.calcFee()` without inspecting concrete types, and returns `Number(total.toFixed(2))`.",
+      "starter_code": "class PersonalLicense {\n  calcFee() {\n    \n  }\n}\n\nclass BusinessLicense {\n  constructor(users) {\n    \n  }\n  calcFee() {\n    \n  }\n}\n\nfunction calculateTotalBilling(licenses) {\n  \n}",
+      "test_cases": [
+        {
+          "label": "Substitutes PersonalLicense, BusinessLicense (small & large), and a duck-typed Enterprise license seamlessly",
+          "call": "calculateTotalBilling([new PersonalLicense(), new BusinessLicense(12), new BusinessLicense(5), { calcFee: () => 100 }])",
+          "expected": 434.99
+        },
+        {
+          "label": "Handles empty license batch cleanly",
+          "call": "calculateTotalBilling([])",
+          "expected": 0
+        },
+        {
+          "label": "BusinessLicense threshold at exactly 10 users incurs no extra surcharge",
+          "call": "new BusinessLicense(10).calcFee()",
+          "expected": 150
+        }
+      ],
+      "model_answer": "class PersonalLicense {\n  calcFee() {\n    return 29.99;\n  }\n}\n\nclass BusinessLicense {\n  constructor(users) {\n    this.users = users;\n  }\n  calcFee() {\n    const surcharge = this.users > 10 ? 50 : 0;\n    return Number((this.users * 15 + surcharge).toFixed(2));\n  }\n}\n\nfunction calculateTotalBilling(licenses) {\n  let total = 0;\n  for (const license of licenses) {\n    total += license.calcFee();\n  }\n  return Number(total.toFixed(2));\n}",
+      "overall_explanation": "`calculateTotalBilling` never inspects `instanceof PersonalLicense` or `BusinessLicense`; any object honoring the `calcFee()` contract—even a brand-new duck-typed Enterprise license—substitutes without changing `Billing`."
+    },
+    {
+      "id": "ch9-q10",
+      "type": "cloze_typed",
+      "bloom": "Taxi Aggregator REST Spec Recall",
+      "prompt": "Fill in the exact REST details from Chapter 9's taxi dispatch aggregator example:",
+      "instruction": "Type the three exact missing terms.",
+      "template": "Conformant taxi dispatch services accept an HTTP {{1}} request appending `/pickupAddress/`, `/pickupTime/`, and `/{{2}}/`, whereas Acme's programmers violated the spec by abbreviating that third field to `/{{3}}/`.",
+      "blanks": [
+        {
+          "answer": "PUT",
+          "accepted": [
+            "PUT",
+            "put"
+          ],
+          "placeholder": "HTTP verb"
+        },
+        {
+          "answer": "destination",
+          "accepted": [
+            "destination"
+          ],
+          "placeholder": "standard field name"
+        },
+        {
+          "answer": "dest",
+          "accepted": [
+            "dest"
+          ],
+          "placeholder": "Acme abbreviation"
+        }
+      ],
+      "overall_explanation": "All conformant services accepted HTTP `PUT` with `/destination/`; Acme's seemingly tiny abbreviation to `/dest/` broke architectural substitutability."
+    },
+    {
+      "id": "ch9-q11",
+      "type": "classify_buckets",
+      "bloom": "Substitutability Triage in JavaScript",
+      "prompt": "Classify each JavaScript implementation into 'Conforms to LSP (Substitutable)' or 'Violates LSP (Breaks Caller Assumptions)':",
+      "instruction": "Click an item card, then click the matching bucket.",
+      "buckets": [
+        "Conforms to LSP (Substitutable)",
+        "Violates LSP (Breaks Caller Assumptions)"
+      ],
+      "items": [
+        {
+          "text": "`PersonalLicense` and `BusinessLicense` both returning valid numeric fees from `calcFee()` for `Billing`.",
+          "bucket": "Conforms to LSP (Substitutable)"
+        },
+        {
+          "text": "`Square` overriding `setH(h)` to also overwrite `this.w = h`, breaking callers expecting independent dimensions.",
+          "bucket": "Violates LSP (Breaks Caller Assumptions)"
+        },
+        {
+          "text": "A `ReadOnlyCache` implementing a read/write `CachePort` by throwing `new Error('Writes unsupported')` inside `set(k, v)`.",
+          "bucket": "Violates LSP (Breaks Caller Assumptions)"
+        },
+        {
+          "text": "Two REST taxi providers (`purplecab.com` and `yellowcab.com`) both accepting `/pickupAddress/.../pickupTime/.../destination/...` identically.",
+          "bucket": "Conforms to LSP (Substitutable)"
+        },
+        {
+          "text": "A partner shipping API renaming the standard `destination` field to `dest`, forcing special URI-keyed formatting.",
+          "bucket": "Violates LSP (Breaks Caller Assumptions)"
+        },
+        {
+          "text": "Immutable `createSquare(s)` and `createRectangle(w, h)` both implementing a read-only `{ area() }` contract.",
+          "bucket": "Conforms to LSP (Substitutable)"
+        }
+      ],
+      "overall_explanation": "Any implementation that surprises callers by violating invariants, throwing unexpected unsupported errors, or renaming shared REST fields breaks LSP."
+    },
+    {
+      "id": "ch9-q12",
+      "type": "free_response",
+      "bloom": "Analyzing Hardcoded Vendor Branches & Mergers",
+      "prompt": "In Chapter 9's taxi aggregator, why does Robert C. Martin say no architect worth their salt would allow `if (driver.getDispatchUri().startsWith(\"acme.com\"))` in the dispatch module? Use his Acme–Purple Taxi acquisition scenario in your answer.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Explain the risks of embedding vendor names in code, what happens when Acme buys Purple Taxi, and how the architect must insulate the system...",
+      "key_concepts": [
+        "Embedding a vendor name like 'acme' directly in source code creates opportunities for horrible, mysterious errors and security breaches",
+        "If Acme acquires Purple Taxi and keeps separate brands/websites (purplecab.com) while unifying their backend systems onto Acme's /dest/ format, Purple dispatches break until another hardcoded 'purple' branch is added",
+        "To insulate the system, the architect must add a separate configuration-driven dispatch command module keyed by URI—illustrating how one LSP violation pollutes the architecture"
+      ],
+      "model_answer": "Martin warns that hardcoding a vendor string like `if (driver.getDispatchUri().startsWith(\"acme.com\"))` directly into application code invites horrible, mysterious errors and even security breaches. For instance, if Acme acquires Purple Taxi and keeps the `purplecab.com` brand and website while unifying both backends onto Acme's `/dest/` format, every Purple Taxi dispatch silently fails until someone hunts down the code and adds another hardcoded `if` branch for `purple`. To insulate the system from brittle code changes like that, the architect is forced to build a complex configuration-driven dispatch command creation module keyed by URI—demonstrating how a single LSP violation pollutes the architecture with extra mechanisms.",
+      "overall_explanation": "Hardcoding vendor identities couples application logic to business mergers and brand names; insulating against non-substitutable services requires extra configuration infrastructure."
+    },
+    {
+      "id": "ch9-q13",
+      "type": "mcq_single",
+      "bloom": "Broadening LSP Beyond Class Inheritance",
+      "prompt": "How has the scope of the Liskov Substitution Principle expanded since the early years of the object-oriented revolution?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "It morphed from a narrow guideline for class inheritance into a broad architectural principle governing all interfaces and implementations—including Java interfaces, duck-typed dynamic classes, and REST services.",
+          "explanation": "Correct! Chapter 9 explicitly cites Java interfaces, Ruby classes sharing method signatures, and fleets of REST services as all governed by LSP."
+        },
+        {
+          "text": "It shrank so that it now applies exclusively to geometric shape classes like `Square` and `Rectangle`.",
+          "explanation": "Incorrect. `Square`/`Rectangle` is only the classic teaching example; LSP applies broadly across system architecture."
+        },
+        {
+          "text": "It was replaced by inheritance hierarchies that forbid interfaces altogether.",
+          "explanation": "Incorrect. Modern architecture relies heavily on interfaces and service contracts, making LSP more important than ever."
+        },
+        {
+          "text": "It now applies only to SQL table foreign keys and no longer applies to application code.",
+          "explanation": "Incorrect. LSP governs any interface/implementation boundary where users depend on substitutability."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Anywhere callers depend on a well-defined interface—whether static types, duck-typed methods, or REST URIs—LSP governs the substitutability of implementations."
+    },
+    {
+      "id": "ch9-q14",
+      "type": "claim_audit",
+      "bloom": "Auditing the 'LSP Only Applies to Static Inheritance' Myth",
+      "prompt": "Audit this architectural claim against Chapter 9:",
+      "instruction": "Choose the appropriate verdict and defend your reasoning clearly.",
+      "claim": "The Liskov Substitution Principle only matters in statically typed class inheritance (`class Sub extends Base`). In duck-typed JavaScript modules and REST microservices, LSP has no practical relevance.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Chapter 9 explicitly states LSP applies to Java interfaces, duck-typed dynamic classes (like Ruby/JavaScript) sharing method signatures, and services sharing a REST interface",
+        "Whenever callers depend on a well-defined interface and assume implementations are substitutable, LSP governs correctness",
+        "Martin's flagship architectural example is literally a REST microservice aggregator where one non-substitutable `/dest/` endpoint pollutes the entire architecture"
+      ],
+      "model_answer": "This is a dangerous fallacy. Chapter 9 explicitly shows that LSP long ago outgrew static class inheritance and applies wherever callers depend on well-defined interfaces—including duck-typed dynamic classes (Ruby/JavaScript) sharing method signatures and distributed services sharing a REST interface. In fact, Martin's primary architectural example in Chapter 9 is a REST taxi dispatch aggregator where a single provider renaming `/destination/` to `/dest/` violates substitutability and pollutes the architecture with extra configuration mechanisms.",
+      "overall_explanation": "Duck-typed JS objects and REST microservices rely heavily on implicit behavioral contracts—violating LSP there pollutes entire architectures."
+    },
+    {
+      "id": "ch9-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Chapter 9 Concepts",
+      "prose_mode": true,
+      "prompt": "A developer wrote these six study notes summarizing Chapter 9. Click the TWO sentences that contradict Robert C. Martin's actual teaching:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "Barbara Liskov's 1988 substitution property defines S as a subtype of T when substituting S for T leaves every program P defined in terms of T behaving unchanged.",
+          "explanation": "Accurate! This is Liskov's exact behavioral definition."
+        },
+        {
+          "text": "Because every square is geometrically a rectangle, a mutable `Square` class inheriting from a mutable `Rectangle` class conforms cleanly to LSP.",
+          "explanation": "FLAW 1: Chapter 9 uses `Square`/`Rectangle` as the canonical VIOLATION of LSP because `Rectangle`'s width and height are independently mutable while `Square`'s must change together."
+        },
+        {
+          "text": "`PersonalLicense` and `BusinessLicense` conform to LSP because `Billing` calls `calcFee()` uniformly without caring which subtype it uses.",
+          "explanation": "Accurate! This matches Figure 9.1."
+        },
+        {
+          "text": "Over the years, LSP has broadened beyond inheritance to govern Java interfaces, duck-typed dynamic classes, and REST services.",
+          "explanation": "Accurate! All interface/implementation boundaries depend on substitutability."
+        },
+        {
+          "text": "When Acme taxi abbreviated `/destination/` to `/dest/`, Robert C. Martin recommends hardcoding `if (driver.getDispatchUri().startsWith(\"acme.com\"))` inside the dispatch module as the cleanest fix.",
+          "explanation": "FLAW 2: Martin explicitly writes that 'no architect worth his or her salt would allow such a construction to exist in the system' because it breeds mysterious errors and security risks."
+        },
+        {
+          "text": "Extending LSP to architecture reveals that a single violation of substitutability can pollute a system with significant extra mechanisms.",
+          "explanation": "Accurate! This is Chapter 9's concluding lesson."
+        }
+      ],
+      "flawed_indices": [
+        1,
+        4
+      ],
+      "overall_explanation": "Mutable `Square extends Rectangle` is the classic LSP violation, and hardcoding vendor strings like `'acme.com'` in dispatch code is an architectural anti-pattern."
+    },
+    {
+      "id": "ch9-q16",
+      "type": "match_pairs",
+      "bloom": "Interface Forms Governed by Modern LSP",
+      "prompt": "Match each software context from Chapter 9 to how LSP's interface/implementation contract appears there:",
+      "instruction": "Click a context on the left, then click its corresponding interface form on the right.",
+      "pairs": [
+        {
+          "left": "Statically typed OO languages (e.g., Java)",
+          "right": "An explicit `interface` implemented by multiple concrete classes"
+        },
+        {
+          "left": "Dynamically typed languages (e.g., Ruby / JavaScript)",
+          "right": "Multiple independent classes or objects sharing the same method signatures and behavioral contract"
+        },
+        {
+          "left": "Distributed web aggregators",
+          "right": "A fleet of independent services all conforming to the same REST URI and field specification"
+        },
+        {
+          "left": "URI-keyed dispatch format database",
+          "right": "An extra configuration-driven mechanism added to insulate code when external services break substitutability"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "LSP applies uniformly across static interfaces, dynamic duck-typed methods, and REST APIs—and breaking it forces extra translation mechanisms."
+    },
+    {
+      "id": "ch9-q17",
+      "type": "mcq_single",
+      "bloom": "Tracing the Acme–Purple Taxi Merger",
+      "prompt": "In Chapter 9, suppose your team hardcoded `if (driver.getDispatchUri().startsWith(\"acme.com\"))` to handle Acme's `/dest/` deviation, and Acme later acquires Purple Taxi—keeping the `purplecab.com` brand and website while migrating Purple's backend to Acme's system. What goes wrong?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Purple Taxi dispatches suddenly fail because `purplecab.com` does not match `\"acme.com\"`, forcing developers to chase down the bug and pile on yet another hardcoded `if` branch for `\"purple\"`.",
+          "explanation": "Correct! Hardcoding brand/domain names into business logic ties code correctness to corporate acquisitions and forces brittle special-case proliferation."
+        },
+        {
+          "text": "Nothing goes wrong because HTTP `PUT` automatically rewrites `/destination/` into `/dest/` whenever two companies merge.",
+          "explanation": "Incorrect. HTTP has no awareness of business acquisitions or renamed URI path segments."
+        },
+        {
+          "text": "The compiler automatically detects the corporate merger and updates `startsWith(\"acme.com\")` at compile time.",
+          "explanation": "Incorrect. No compiler can know about external corporate mergers or remote REST endpoint changes."
+        },
+        {
+          "text": "The hardcoded `if` statement automatically becomes a configuration database.",
+          "explanation": "Incorrect. Moving to a URI-keyed configuration database requires deliberate architectural insulation by the architect."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Hardcoding vendor names breaks immediately when companies merge or rebrand; configuration-driven mapping insulates the code, though at the cost of extra architectural complexity."
+    },
+    {
+      "id": "ch9-q18",
+      "type": "order_steps",
+      "bloom": "Runtime Execution Trace of Square/Rectangle Failure",
+      "prompt": "Order the four exact runtime steps showing why substituting a mutable `Square` into a `Rectangle` caller breaks `assert(r.area() == 10)`:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to trace execution from step (1) to assertion failure (4).",
+      "items": [
+        "Caller `User` receives a `Square` object disguised behind a `Rectangle` variable `r`.",
+        "`User` executes `r.setW(5)`, which on `Square` sets both width and height to 5.",
+        "`User` executes `r.setH(2)`, which on `Square` overwrites BOTH height and width to 2.",
+        "`User` evaluates `assert(r.area() == 10)`, which fails because `r.area()` returns 4 instead of 10."
+      ],
+      "initial_order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Because `Square`'s `setH(2)` silently clobbers the width previously set to `5`, the caller's `Rectangle` invariant `area() === 10` fails with `4`."
+    },
+    {
+      "id": "ch9-q19",
+      "type": "cloze_bank",
+      "bloom": "Architectural Insulation & Pollution",
+      "prompt": "Complete Chapter 9's account of how the architect insulates the taxi aggregator against Acme's broken REST contract:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Putting the word '{{1}}' directly into source code risks mysterious bugs and {{2}} breaches. Instead, the architect builds a dispatch command module driven by a {{3}} database keyed by URI—a complex extra mechanism forced solely because the REST services are not {{4}}.",
+      "blanks": [
+        {
+          "answer": "acme"
+        },
+        {
+          "answer": "security"
+        },
+        {
+          "answer": "configuration"
+        },
+        {
+          "answer": "substitutable"
+        }
+      ],
+      "word_bank": [
+        "acme",
+        "security",
+        "configuration",
+        "substitutable",
+        "immutable",
+        "recursive",
+        "singleton",
+        "polymorphic"
+      ],
+      "overall_explanation": "Even when handled cleanly via a URI-keyed configuration table instead of hardcoded `if` checks, the LSP violation still pollutes the architecture with a whole extra mechanism."
+    },
+    {
+      "id": "ch9-q20",
+      "type": "mcq_multi",
+      "bloom": "Taxi Dispatch Aggregator Details",
+      "prompt": "Which of the following statements accurately reflect Chapter 9's taxi dispatch aggregator example? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Each driver's database record stores their REST dispatch URI (such as `purplecab.com/driver/Bob`), onto which the aggregator appends ride fields and sends an HTTP `PUT`.",
+          "explanation": "Correct! Driver records hold the base URI, and the aggregator appends `/pickupAddress/`, `/pickupTime/`, and `/destination/`."
+        },
+        {
+          "text": "Because Acme is the largest local taxi company with executive ties, the aggregator cannot simply ignore Acme and must accommodate its `/dest/` deviation.",
+          "explanation": "Correct! Real-world business constraints often prevent rejecting a major non-conformant partner."
+        },
+        {
+          "text": "The architect insulates the dispatch logic with a URI-keyed configuration table mapping `Acme.com` to `/dest/%s` and wildcard `*.*` to `/destination/%s`.",
+          "explanation": "Correct! That keeps vendor names out of application code while revealing the architectural cost of broken substitutability."
+        },
+        {
+          "text": "Adding a configuration database eliminated all extra complexity from the system's architecture.",
+          "explanation": "Incorrect. Martin's exact conclusion is that the architect had to add 'a significant and complex mechanism'—polluting the architecture—solely because of the LSP violation."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "The taxi aggregator shows how real-world external contract deviations force significant extra configuration infrastructure into an architecture."
+    },
+    {
+      "id": "ch9-q21",
+      "type": "js_code",
+      "bloom": "Configuration-Driven Taxi Dispatch Lab in JavaScript",
+      "prompt": "Implement Chapter 9's architectural insulation for the taxi dispatch aggregator: `buildDispatchCommand(driver, ride, formatTable)`. Your code must contain ZERO hardcoded company names (`acme`, `purple`, etc.), resolving URI formats strictly from `formatTable`.",
+      "instruction": "Implement `buildDispatchCommand(driver, ride, formatTable)` where:\n- `driver`: `{ dispatchUri }` (e.g. `'purplecab.com/driver/Bob'`).\n- `ride`: `{ pickupAddress, pickupTime, destination }`.\n- `formatTable`: array of `{ uriPrefix, format }` rules (e.g. `{ uriPrefix: 'acme.com', format: '/pickupAddress/{addr}/pickupTime/{time}/dest/{dest}' }` and fallback `{ uriPrefix: '*.*', format: '/pickupAddress/{addr}/pickupTime/{time}/destination/{dest}' }`).\n\nRules:\n1. Find the first rule whose `uriPrefix !== '*.*'` and `driver.dispatchUri.toLowerCase().startsWith(rule.uriPrefix.toLowerCase())`; if none matches, use the rule where `uriPrefix === '*.*'`.\n2. Replace `{addr}`, `{time}`, and `{dest}` in `rule.format` with `ride.pickupAddress`, `String(ride.pickupTime)`, and `ride.destination`.\n3. Strip any trailing `/` from `driver.dispatchUri` and return `Object.freeze({ method: 'PUT', url: baseUri + formattedPath })`.",
+      "starter_code": "function buildDispatchCommand(driver, ride, formatTable) {\n  // Data-driven URI dispatch formatter with zero hardcoded vendor names\n  \n}",
+      "test_cases": [
+        {
+          "label": "Dispatches standard PurpleCab driver via wildcard *.* rule using /destination/",
+          "call": "(() => { const table = [{ uriPrefix: 'acme.com', format: '/pickupAddress/{addr}/pickupTime/{time}/dest/{dest}' }, { uriPrefix: '*.*', format: '/pickupAddress/{addr}/pickupTime/{time}/destination/{dest}' }]; const cmd = buildDispatchCommand({ dispatchUri: 'purplecab.com/driver/Bob' }, { pickupAddress: '24 Maple St.', pickupTime: 153, destination: 'ORD' }, table); return { ...cmd, frozen: Object.isFrozen(cmd) }; })()",
+          "expected": {
+            "method": "PUT",
+            "url": "purplecab.com/driver/Bob/pickupAddress/24 Maple St./pickupTime/153/destination/ORD",
+            "frozen": true
+          }
+        },
+        {
+          "label": "Dispatches Acme driver via acme.com config entry using /dest/",
+          "call": "(() => { const table = [{ uriPrefix: 'acme.com', format: '/pickupAddress/{addr}/pickupTime/{time}/dest/{dest}' }, { uriPrefix: '*.*', format: '/pickupAddress/{addr}/pickupTime/{time}/destination/{dest}' }]; return buildDispatchCommand({ dispatchUri: 'Acme.com/driver/Alice/' }, { pickupAddress: '10 Oak Ave', pickupTime: 400, destination: 'MDW' }, table); })()",
+          "expected": {
+            "method": "PUT",
+            "url": "Acme.com/driver/Alice/pickupAddress/10 Oak Ave/pickupTime/400/dest/MDW"
+          }
+        },
+        {
+          "label": "Handles Acme acquiring PurpleCab via config update alone with ZERO code edits",
+          "call": "(() => { const mergedTable = [{ uriPrefix: 'acme.com', format: '/pickupAddress/{addr}/pickupTime/{time}/dest/{dest}' }, { uriPrefix: 'purplecab.com', format: '/pickupAddress/{addr}/pickupTime/{time}/dest/{dest}' }, { uriPrefix: '*.*', format: '/pickupAddress/{addr}/pickupTime/{time}/destination/{dest}' }]; return buildDispatchCommand({ dispatchUri: 'purplecab.com/driver/Bob' }, { pickupAddress: '24 Maple St.', pickupTime: 153, destination: 'ORD' }, mergedTable); })()",
+          "expected": {
+            "method": "PUT",
+            "url": "purplecab.com/driver/Bob/pickupAddress/24 Maple St./pickupTime/153/dest/ORD"
+          }
+        }
+      ],
+      "model_answer": "function buildDispatchCommand(driver, ride, formatTable) {\n  const baseUri = String(driver.dispatchUri).replace(/\\/+$/, '');\n  const lowerUri = baseUri.toLowerCase();\n  const specific = formatTable.find(\n    (r) => r.uriPrefix !== '*.*' && lowerUri.startsWith(r.uriPrefix.toLowerCase())\n  );\n  const rule = specific || formatTable.find((r) => r.uriPrefix === '*.*');\n  const path = rule.format\n    .replace('{addr}', ride.pickupAddress)\n    .replace('{time}', String(ride.pickupTime))\n    .replace('{dest}', ride.destination);\n  return Object.freeze({ method: 'PUT', url: baseUri + path });\n}",
+      "overall_explanation": "Notice how Test 3 handles Acme acquiring PurpleCab purely by updating `formatTable`—yet building and maintaining this configuration engine is the exact extra mechanism forced by Acme's LSP violation."
+    },
+    {
+      "id": "ch9-q22",
+      "type": "mcq_single",
+      "bloom": "Restoring Substitutability for Shapes",
+      "prompt": "Why did `Square` break substitutability when inheriting from `Rectangle` in Figure 9.2, and which JavaScript redesign restores true LSP substitutability?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Mutable independent setters (`setW`, `setH`) created the conflict; removing mutable dimension setters so both `createSquare(side)` and `createRectangle(w, h)` implement a shared immutable `{ area() }` contract makes both cleanly substitutable.",
+          "explanation": "Correct! When callers rely only on an immutable `{ area() }` contract (or separate non-inheriting mutable types), no caller invariant is ever violated."
+        },
+        {
+          "text": "Having `Square.setH(h)` silently do nothing and ignore the argument restores LSP.",
+          "explanation": "Incorrect. Silently ignoring `setH(2)` still makes `r.setW(5); r.setH(2); r.area()` return `25` instead of `10`, still breaking the caller's invariant!"
+        },
+        {
+          "text": "Having `Square.setH(h)` throw a runtime exception whenever `h !== this.w` restores LSP.",
+          "explanation": "Incorrect. Throwing an unexpected exception that `Rectangle` never throws violates `Rectangle`'s contract and crashes callers."
+        },
+        {
+          "text": "Reversing inheritance so `Rectangle extends Square` automatically satisfies LSP.",
+          "explanation": "Incorrect. A `Rectangle` with `w = 5, h = 2` violates `Square`'s equal-sides invariant (`getW() === getH()`)."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "The conflict arises specifically from incompatible mutable setters; immutable `{ area() }` shapes or distinct non-inheriting types avoid the LSP trap cleanly."
+    },
+    {
+      "id": "ch9-q23",
+      "type": "cloze_typed",
+      "bloom": "Chapter 9 Conclusion Recall",
+      "prompt": "Complete Robert C. Martin's exact concluding takeaway from Chapter 9:",
+      "instruction": "Type the three exact missing words.",
+      "template": "The LSP can, and should, be extended to the level of {{1}}. A simple violation of {{2}} can cause a system's architecture to be {{3}} with a significant amount of extra mechanisms.",
+      "blanks": [
+        {
+          "answer": "architecture",
+          "accepted": [
+            "architecture"
+          ],
+          "placeholder": "system design level"
+        },
+        {
+          "answer": "substitutability",
+          "accepted": [
+            "substitutability"
+          ],
+          "placeholder": "interchangeability"
+        },
+        {
+          "answer": "polluted",
+          "accepted": [
+            "polluted"
+          ],
+          "placeholder": "cluttered/corrupted"
+        }
+      ],
+      "overall_explanation": "Extending LSP to architecture reveals how one minor contract mismatch pollutes the whole system with translation layers and configuration machinery."
+    },
+    {
+      "id": "ch9-q24",
+      "type": "classify_buckets",
+      "bloom": "REST & Service Contract LSP Triage",
+      "prompt": "Classify each partner service integration scenario into 'Preserves Substitutability (LSP Safe)' or 'Breaks Substitutability (Forces Extra Mechanisms)':",
+      "instruction": "Click a scenario card, then click the matching bucket.",
+      "buckets": [
+        "Preserves Substitutability (LSP Safe)",
+        "Breaks Substitutability (Forces Extra Mechanisms)"
+      ],
+      "items": [
+        {
+          "text": "A new courier provider implements the exact shared `PUT /dispatch` URI and JSON field names while optimizing its internal routing algorithm.",
+          "bucket": "Preserves Substitutability (LSP Safe)"
+        },
+        {
+          "text": "A payment gateway renames the standard `amountCents` request field to `amt` and expects dollars instead of cents.",
+          "bucket": "Breaks Substitutability (Forces Extra Mechanisms)"
+        },
+        {
+          "text": "A new `EmailNotifier` plugin implements `send(recipient, body)` and returns `{ delivered: true }` matching `SmsNotifier`.",
+          "bucket": "Preserves Substitutability (LSP Safe)"
+        },
+        {
+          "text": "One OAuth identity provider returns HTTP `200 OK` with `{ error: 'denied' }` on auth failures while all others return HTTP `401`.",
+          "bucket": "Breaks Substitutability (Forces Extra Mechanisms)"
+        },
+        {
+          "text": "An in-memory test double for `OrderRepo` enforces the exact same `findById` / `save` behavior and return shapes as the production Postgres adapter.",
+          "bucket": "Preserves Substitutability (LSP Safe)"
+        },
+        {
+          "text": "A legacy partner API requires HTTP `POST` with XML payloads on an aggregator contract specified as HTTP `PUT` with URI segments.",
+          "bucket": "Breaks Substitutability (Forces Extra Mechanisms)"
+        }
+      ],
+      "overall_explanation": "Changing internal algorithms preserves substitutability; altering field names, units, HTTP verbs, or error semantics breaks callers and forces extra translation mechanisms."
+    },
+    {
+      "id": "ch9-q25",
+      "type": "spot_flaw",
+      "bloom": "Broken Subtype & Vendor Hardcoding Audit in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript storage adapter and backup service commit two classic LSP violations: a subtype breaking a read/write contract by throwing an unsupported error, and a caller hardcoding a vendor endpoint check. Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "class ReadOnlyArchiveStore {",
+          "explanation": "Adapter claiming to implement the read/write StoragePort."
+        },
+        {
+          "text": "  constructor(endpoint) { this.endpoint = endpoint; }",
+          "explanation": "Constructor storing endpoint."
+        },
+        {
+          "text": "  read(key) { return this.cache?.get(key) ?? null; }",
+          "explanation": "Valid read implementation."
+        },
+        {
+          "text": "  save(key, value) { throw new Error('ReadOnlyArchiveStore does not support save'); }",
+          "explanation": "FLAW 1: Throwing an unsupported error on `save()` violates the read/write `StoragePort` contract—callers expecting a writable store cannot substitute this adapter."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing class brace."
+        },
+        {
+          "text": "function runNightlyBackup(store, snapshot) {",
+          "explanation": "Backup service caller header."
+        },
+        {
+          "text": "  if (store.endpoint.startsWith('legacy-s3.acme.com')) return { skipped: true };",
+          "explanation": "FLAW 2: Hardcoding a vendor domain check (`'legacy-s3.acme.com'`) inside the backup service couples core logic to vendor URLs—the exact anti-pattern Martin condemns in Chapter 9."
+        },
+        {
+          "text": "  store.save('nightly', snapshot);",
+          "explanation": "Standard contract call."
+        },
+        {
+          "text": "  return { skipped: false };",
+          "explanation": "Return statement."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        3,
+        6
+      ],
+      "overall_explanation": "Throwing 'unsupported' errors breaks behavioral substitutability (read-only and writable contracts should be segregated), and hardcoding vendor domains inside callers pollutes core logic."
+    },
+    {
+      "id": "ch9-q26",
+      "type": "free_response",
+      "bloom": "Connecting Class LSP to System Architecture",
+      "prompt": "Explain how Barbara Liskov's 1988 subtype definition scales from class-level inheritance problems (like `Square`/`Rectangle`) to system-level architectural boundaries (like the taxi dispatch aggregator), and explain why a single violation is so costly.",
+      "instruction": "Write 3–5 sentences connecting both levels clearly.",
+      "placeholder": "Connect Liskov's behavioral substitution rule to interfaces/REST contracts and explain architectural pollution...",
+      "key_concepts": [
+        "Liskov's 1988 rule requires that substituting implementation S for contract T leaves every caller P behaving unchanged",
+        "At the class level, violating this (Square/Rectangle) forces callers to add defensive type checks (`instanceof`)",
+        "At the architectural level (REST services/microservices), violating a shared contract (like Acme using `/dest/` instead of `/destination/`) either breeds brittle hardcoded vendor `if` checks or pollutes the architecture with extra configuration/translation mechanisms"
+      ],
+      "model_answer": "Barbara Liskov's 1988 substitution property says that any implementation S of an interface or type T must be swappable into every caller P without changing P's behavior. At the class level, violating this—such as `Square` coupling width and height under mutable `Rectangle`—forces callers to add defensive type checks, destroying polymorphism. At the architectural level, the exact same principle governs REST services and component interfaces: when a single provider like Acme deviates from the shared dispatch contract by using `/dest/` instead of `/destination/`, the architect cannot safely hardcode vendor `if` checks and must instead pollute the system architecture with a whole configuration-driven translation subsystem.",
+      "overall_explanation": "Whether in a 10-line class or a distributed REST fleet, violating substitutability shifts complexity from the offending provider straight into the caller's architecture."
+    },
+    {
+      "id": "ch9-q27",
+      "type": "mcq_single",
+      "bloom": "Behavioral Substitutability Beyond Matching Signatures",
+      "prompt": "Suppose two JavaScript classes both implement the exact method signature `charge(amount)` returning a number. Can one of them still violate the Liskov Substitution Principle?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Yes—LSP governs observable caller behavior and invariants, not just method names or parameter counts. If one implementation interprets `amount` in cents while the contract specifies dollars (or throws unexpected errors), callers break just like `Square.setW` broke `Rectangle`.",
+          "explanation": "Correct! `Square.setW(w)` had the exact same signature as `Rectangle.setW(w)`, yet violated the behavioral contract; matching signatures alone never guarantees LSP."
+        },
+        {
+          "text": "No—if two methods share the exact same name, parameter count, and numeric return type, LSP is automatically satisfied.",
+          "explanation": "Incorrect. Signatures are only syntactic; LSP is defined strictly by whether all programs P written against T behave unchanged."
+        },
+        {
+          "text": "Only if the classes are written in Java or C++; JavaScript objects with matching method names can never violate LSP.",
+          "explanation": "Incorrect. Behavioral contract violations break JavaScript callers just as severely as Java callers."
+        },
+        {
+          "text": "Only if the method is named `calcFee()` instead of `charge()`.",
+          "explanation": "Incorrect. LSP applies to every method and service contract regardless of its name."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Syntactic signature matching is necessary but never sufficient—true substitutability requires honoring every behavioral invariant callers depend on."
+    },
+    {
+      "id": "ch9-q28",
+      "type": "claim_audit",
+      "bloom": "Auditing Pragmatic Vendor Special-Casing",
+      "prompt": "Audit this engineering shortcut against Chapter 9's taxi aggregator case study:",
+      "instruction": "Choose the appropriate verdict and explain why.",
+      "claim": "When a major external partner API renames one field (`dest` instead of `destination`), adding a quick `if (uri.startsWith('acme.com'))` right inside our core dispatch builder is harmless pragmatism with zero architectural downside.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Chapter 9 warns that embedding vendor names like 'acme' directly in source code opens the door to horrible, mysterious errors and security breaches",
+        "Mergers or rebrands (like Acme acquiring Purple Taxi while keeping purplecab.com) silently break hardcoded URI checks and force scattering more special cases across code",
+        "Properly insulating the system requires moving variation out of core code into configuration or dedicated boundary adapters—showing the real architectural cost of broken substitutability"
+      ],
+      "model_answer": "This is a dangerous fallacy. Chapter 9 explicitly condemns putting vendor identifiers like `'acme.com'` directly into dispatch code because it breeds mysterious errors and security vulnerabilities—for example, when Acme buys Purple Taxi and unifies their backends under the `purplecab.com` brand, hardcoded checks silently fail. Properly insulating the architecture requires pulling vendor quirks out of core code into a URI-keyed configuration mechanism or dedicated boundary adapter, proving that even one small field rename carries real architectural cost.",
+      "overall_explanation": "Vendor-specific `if` checks inside core code are never harmless—they couple application stability to external acquisitions and brand URLs."
+    },
+    {
+      "id": "ch9-q29",
+      "type": "js_code",
+      "bloom": "Automated LSP Contract Verifier Lab in JavaScript",
+      "prompt": "Automate Chapter 9's `r.setW(5); r.setH(2); assert(r.area() == 10)` substitutability test in JavaScript by implementing `verifyRectangleContract(factoryFn)` to distinguish LSP-conformant `Rectangle` implementations from non-substitutable `Square` implementations.",
+      "instruction": "Given `factoryFn` (a zero-argument function creating a fresh object implementing `{ setW(w), setH(h), area() }`):\nRun ALL THREE independent behavioral checks on fresh instances:\n1. `'w5_h2'`: call `r.setW(5); r.setH(2);` — passes iff `r.area() === 10`.\n2. `'h7_w3'`: call `r.setH(7); r.setW(3);` — passes iff `r.area() === 21`.\n3. `'w4_h0'`: call `r.setW(4); r.setH(0);` — passes iff `r.area() === 0`.\n- If a check throws an error or fails its assertion, push its label onto `failed` (in the order above).\n- Return `Object.freeze({ substitutable: failed.length === 0, failed: Object.freeze(failed) })`.",
+      "starter_code": "function verifyRectangleContract(factoryFn) {\n  // Verify whether factoryFn() honors Rectangle's independent-mutability contract\n  \n}",
+      "test_cases": [
+        {
+          "label": "Proper mutable Rectangle passes all 3 substitutability checks",
+          "call": "(() => { const makeRect = () => ({ w: 0, h: 0, setW(w) { this.w = w; }, setH(h) { this.h = h; }, area() { return this.w * this.h; } }); const res = verifyRectangleContract(makeRect); return { substitutable: res.substitutable, failed: [...res.failed], frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "substitutable": true,
+            "failed": [],
+            "frozen": true
+          }
+        },
+        {
+          "label": "Mutable Square fails w5_h2 (4 !== 10) and h7_w3 (9 !== 21)",
+          "call": "(() => { const makeSquare = () => ({ s: 0, setW(w) { this.s = w; }, setH(h) { this.s = h; }, area() { return this.s * this.s; } }); const res = verifyRectangleContract(makeSquare); return { substitutable: res.substitutable, failed: [...res.failed] }; })()",
+          "expected": {
+            "substitutable": false,
+            "failed": [
+              "w5_h2",
+              "h7_w3"
+            ]
+          }
+        },
+        {
+          "label": "Throwing unsupported error on setH is caught and fails all 3 checks",
+          "call": "(() => { const makeBroken = () => ({ setW() {}, setH() { throw new Error('nope'); }, area() { return 0; } }); const res = verifyRectangleContract(makeBroken); return { substitutable: res.substitutable, failed: [...res.failed] }; })()",
+          "expected": {
+            "substitutable": false,
+            "failed": [
+              "w5_h2",
+              "h7_w3",
+              "w4_h0"
+            ]
+          }
+        }
+      ],
+      "model_answer": "function verifyRectangleContract(factoryFn) {\n  const checks = [\n    { name: 'w5_h2', run: (r) => { r.setW(5); r.setH(2); return r.area() === 10; } },\n    { name: 'h7_w3', run: (r) => { r.setH(7); r.setW(3); return r.area() === 21; } },\n    { name: 'w4_h0', run: (r) => { r.setW(4); r.setH(0); return r.area() === 0; } }\n  ];\n  const failed = [];\n  for (const check of checks) {\n    try {\n      const instance = factoryFn();\n      if (!check.run(instance)) {\n        failed.push(check.name);\n      }\n    } catch (_err) {\n      failed.push(check.name);\n    }\n  }\n  return Object.freeze({\n    substitutable: failed.length === 0,\n    failed: Object.freeze(failed)\n  });\n}",
+      "overall_explanation": "Shared contract test suites are one of the best practical tools for enforcing LSP: run the exact same behavioral assertions against every candidate implementation of an interface."
+    },
+    {
+      "id": "ch9-q30",
+      "type": "free_response",
+      "bloom": "Insulating a Node.js Aggregator From Partner API Drift",
+      "prompt": "Suppose your Node.js shipping aggregator dispatches orders to 12 courier REST APIs, and the biggest courier deviates from your standard schema by renaming fields and requiring a different path template. Drawing on Chapter 9, explain how to insulate your core architecture without polluting business rules with vendor `if` checks.",
+      "instruction": "Write 3–5 sentences covering contract enforcement, isolation/configuration mechanisms, and the architectural tradeoff.",
+      "placeholder": "Explain how to keep vendor quirks out of core dispatch logic via configuration tables or dedicated boundary adapters...",
+      "key_concepts": [
+        "Never embed vendor names or domain checks (`if (uri.startsWith(...))`) inside core dispatch/business logic, since mergers and rebrands cause mysterious failures and security bugs",
+        "First prefer enforcing uniform contract conformance across providers; when business reality forces supporting a non-substitutable partner, isolate the deviation at the outer boundary via a URI-keyed configuration engine or a dedicated adapter translating to the standard internal contract",
+        "Recognize the architectural cost: every non-substitutable partner pollutes the architecture with extra translation/configuration mechanisms that must be maintained"
+      ],
+      "model_answer": "First, never embed courier names or domain checks like `if (uri.startsWith('bigcourier.com'))` inside core dispatch logic, because partner mergers, white-labeled brands, and endpoint changes will trigger mysterious bugs and security risks. Whenever possible, enforce strict conformance to one shared REST contract so every courier remains directly substitutable. If business leverage forces accommodating the deviating courier, confine the mismatch strictly to an outer boundary—either via a URI-keyed configuration format table (as in Chapter 9) or a dedicated courier adapter translating the non-standard API into the uniform internal port—while recognizing that this extra translation machinery is the architectural tax paid for violating LSP.",
+      "overall_explanation": "Enforcing substitutability keeps architectures lean; when external partners break a contract, isolate the translation machinery strictly at the outer boundary via data-driven configuration or adapters."
+    }
+  ]
+}

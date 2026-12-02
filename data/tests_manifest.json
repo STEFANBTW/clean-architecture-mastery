@@ -2,8 +2,8 @@
   "book_title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design",
   "author": "Robert C. Martin",
   "total_book_chapters": 34,
-  "last_generated_chapter": 8,
-  "updated_at": "2026-12-02T04:27:00+01:00",
+  "last_generated_chapter": 10,
+  "updated_at": "2026-12-02T04:44:00+01:00",
   "available_tests": [
     {
       "chapter": 1,
@@ -76,6 +76,24 @@
       "file": "data/tests/chapter-08.json",
       "question_count": 30,
       "released_on": "2026-11-29"
+    },
+    {
+      "chapter": 9,
+      "part": "PART III · Design Principles",
+      "title": "LSP: The Liskov Substitution Principle",
+      "subtitle": "Barbara Liskov's 1988 subtype definition, License vs. Square/Rectangle, REST service substitutability, and how single contract violations pollute system architecture.",
+      "file": "data/tests/chapter-09.json",
+      "question_count": 30,
+      "released_on": "2026-11-30"
+    },
+    {
+      "chapter": 10,
+      "part": "PART III · Design Principles",
+      "title": "ISP: The Interface Segregation Principle",
+      "subtitle": "Segregating fat operations, static vs. dynamic language coupling, the S → F → D framework-database trap, and avoiding unneeded architectural baggage.",
+      "file": "data/tests/chapter-10.json",
+      "question_count": 30,
+      "released_on": "2026-11-30"
     }
   ]
 }
