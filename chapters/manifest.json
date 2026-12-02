@@ -11,7 +11,17 @@
       "file": "chapters/chapter-01.md",
       "start_page": 27,
       "end_page": 35,
-      "word_count": 1875
+      "word_count": 1922,
+      "image_count": 7,
+      "images": [
+        "chapters/images/chapter-01/ch01-img-01.jpg",
+        "chapters/images/chapter-01/ch01-img-02.jpg",
+        "chapters/images/chapter-01/ch01-img-03.jpg",
+        "chapters/images/chapter-01/ch01-img-04.jpg",
+        "chapters/images/chapter-01/ch01-img-05.jpg",
+        "chapters/images/chapter-01/ch01-img-06.jpg",
+        "chapters/images/chapter-01/ch01-img-07.jpg"
+      ]
     },
     {
       "chapter": 2,
@@ -21,7 +31,12 @@
       "file": "chapters/chapter-02.md",
       "start_page": 36,
       "end_page": 40,
-      "word_count": 1333
+      "word_count": 1341,
+      "image_count": 2,
+      "images": [
+        "chapters/images/chapter-02/ch02-img-01.jpg",
+        "chapters/images/chapter-02/ch02-img-02.jpg"
+      ]
     },
     {
       "chapter": 3,
@@ -31,7 +46,11 @@
       "file": "chapters/chapter-03.md",
       "start_page": 43,
       "end_page": 45,
-      "word_count": 591
+      "word_count": 595,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-03/ch03-img-01.jpg"
+      ]
     },
     {
       "chapter": 4,
@@ -41,7 +60,11 @@
       "file": "chapters/chapter-04.md",
       "start_page": 46,
       "end_page": 51,
-      "word_count": 1787
+      "word_count": 1791,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-04/ch04-img-01.jpg"
+      ]
     },
     {
       "chapter": 5,
@@ -51,7 +74,14 @@
       "file": "chapters/chapter-05.md",
       "start_page": 52,
       "end_page": 64,
-      "word_count": 2918
+      "word_count": 2882,
+      "image_count": 4,
+      "images": [
+        "chapters/images/chapter-05/ch05-img-01.jpg",
+        "chapters/images/chapter-05/ch05-img-02.jpg",
+        "chapters/images/chapter-05/ch05-img-03.jpg",
+        "chapters/images/chapter-05/ch05-img-04.jpg"
+      ]
     },
     {
       "chapter": 6,
@@ -61,7 +91,12 @@
       "file": "chapters/chapter-06.md",
       "start_page": 65,
       "end_page": 71,
-      "word_count": 1702
+      "word_count": 1689,
+      "image_count": 2,
+      "images": [
+        "chapters/images/chapter-06/ch06-img-01.jpg",
+        "chapters/images/chapter-06/ch06-img-02.jpg"
+      ]
     },
     {
       "chapter": 7,
@@ -71,7 +106,16 @@
       "file": "chapters/chapter-07.md",
       "start_page": 75,
       "end_page": 81,
-      "word_count": 1282
+      "word_count": 1333,
+      "image_count": 6,
+      "images": [
+        "chapters/images/chapter-07/ch07-img-01.jpg",
+        "chapters/images/chapter-07/ch07-img-02.jpg",
+        "chapters/images/chapter-07/ch07-img-03.jpg",
+        "chapters/images/chapter-07/ch07-img-04.jpg",
+        "chapters/images/chapter-07/ch07-img-05.jpg",
+        "chapters/images/chapter-07/ch07-img-06.jpg"
+      ]
     },
     {
       "chapter": 8,
@@ -81,7 +125,14 @@
       "file": "chapters/chapter-08.md",
       "start_page": 82,
       "end_page": 88,
-      "word_count": 1152
+      "word_count": 1180,
+      "image_count": 4,
+      "images": [
+        "chapters/images/chapter-08/ch08-img-01.jpg",
+        "chapters/images/chapter-08/ch08-img-02.jpg",
+        "chapters/images/chapter-08/ch08-img-03.jpg",
+        "chapters/images/chapter-08/ch08-img-04.jpg"
+      ]
     },
     {
       "chapter": 9,
@@ -91,7 +142,13 @@
       "file": "chapters/chapter-09.md",
       "start_page": 89,
       "end_page": 94,
-      "word_count": 1034
+      "word_count": 1023,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-09/ch09-img-01.jpg",
+        "chapters/images/chapter-09/ch09-img-02.jpg",
+        "chapters/images/chapter-09/ch09-img-03.jpg"
+      ]
     },
     {
       "chapter": 10,
@@ -101,7 +158,14 @@
       "file": "chapters/chapter-10.md",
       "start_page": 95,
       "end_page": 98,
-      "word_count": 557
+      "word_count": 576,
+      "image_count": 4,
+      "images": [
+        "chapters/images/chapter-10/ch10-img-01.jpg",
+        "chapters/images/chapter-10/ch10-img-02.jpg",
+        "chapters/images/chapter-10/ch10-img-03.jpg",
+        "chapters/images/chapter-10/ch10-img-04.jpg"
+      ]
     },
     {
       "chapter": 11,
@@ -111,7 +175,12 @@
       "file": "chapters/chapter-11.md",
       "start_page": 99,
       "end_page": 103,
-      "word_count": 1024
+      "word_count": 1040,
+      "image_count": 2,
+      "images": [
+        "chapters/images/chapter-11/ch11-img-01.jpg",
+        "chapters/images/chapter-11/ch11-img-02.jpg"
+      ]
     },
     {
       "chapter": 12,
@@ -121,7 +190,13 @@
       "file": "chapters/chapter-12.md",
       "start_page": 105,
       "end_page": 111,
-      "word_count": 1634
+      "word_count": 1646,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-12/ch12-img-01.jpg",
+        "chapters/images/chapter-12/ch12-img-02.jpg",
+        "chapters/images/chapter-12/ch12-img-03.jpg"
+      ]
     },
     {
       "chapter": 13,
@@ -131,7 +206,12 @@
       "file": "chapters/chapter-13.md",
       "start_page": 112,
       "end_page": 118,
-      "word_count": 1820
+      "word_count": 1830,
+      "image_count": 2,
+      "images": [
+        "chapters/images/chapter-13/ch13-img-01.jpg",
+        "chapters/images/chapter-13/ch13-img-02.jpg"
+      ]
     },
     {
       "chapter": 14,
@@ -141,7 +221,26 @@
       "file": "chapters/chapter-14.md",
       "start_page": 119,
       "end_page": 139,
-      "word_count": 5284
+      "word_count": 5395,
+      "image_count": 16,
+      "images": [
+        "chapters/images/chapter-14/ch14-img-01.jpg",
+        "chapters/images/chapter-14/ch14-img-02.jpg",
+        "chapters/images/chapter-14/ch14-img-03.jpg",
+        "chapters/images/chapter-14/ch14-img-04.jpg",
+        "chapters/images/chapter-14/ch14-img-05.jpg",
+        "chapters/images/chapter-14/ch14-img-06.jpg",
+        "chapters/images/chapter-14/ch14-img-07.jpg",
+        "chapters/images/chapter-14/ch14-img-08.jpg",
+        "chapters/images/chapter-14/ch14-img-09.jpg",
+        "chapters/images/chapter-14/ch14-img-10.jpg",
+        "chapters/images/chapter-14/ch14-img-11.jpg",
+        "chapters/images/chapter-14/ch14-img-12.jpg",
+        "chapters/images/chapter-14/ch14-img-13.jpg",
+        "chapters/images/chapter-14/ch14-img-14.jpg",
+        "chapters/images/chapter-14/ch14-img-15.jpg",
+        "chapters/images/chapter-14/ch14-img-16.jpg"
+      ]
     },
     {
       "chapter": 15,
@@ -151,7 +250,11 @@
       "file": "chapters/chapter-15.md",
       "start_page": 141,
       "end_page": 150,
-      "word_count": 3400
+      "word_count": 3398,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-15/ch15-img-01.jpg"
+      ]
     },
     {
       "chapter": 16,
@@ -161,7 +264,11 @@
       "file": "chapters/chapter-16.md",
       "start_page": 151,
       "end_page": 160,
-      "word_count": 3023
+      "word_count": 3027,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-16/ch16-img-01.jpg"
+      ]
     },
     {
       "chapter": 17,
@@ -171,7 +278,17 @@
       "file": "chapters/chapter-17.md",
       "start_page": 161,
       "end_page": 173,
-      "word_count": 3525
+      "word_count": 3573,
+      "image_count": 7,
+      "images": [
+        "chapters/images/chapter-17/ch17-img-01.jpg",
+        "chapters/images/chapter-17/ch17-img-02.jpg",
+        "chapters/images/chapter-17/ch17-img-03.jpg",
+        "chapters/images/chapter-17/ch17-img-04.jpg",
+        "chapters/images/chapter-17/ch17-img-05.jpg",
+        "chapters/images/chapter-17/ch17-img-06.jpg",
+        "chapters/images/chapter-17/ch17-img-07.jpg"
+      ]
     },
     {
       "chapter": 18,
@@ -181,7 +298,13 @@
       "file": "chapters/chapter-18.md",
       "start_page": 174,
       "end_page": 179,
-      "word_count": 1441
+      "word_count": 1471,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-18/ch18-img-01.jpg",
+        "chapters/images/chapter-18/ch18-img-02.jpg",
+        "chapters/images/chapter-18/ch18-img-03.jpg"
+      ]
     },
     {
       "chapter": 19,
@@ -191,7 +314,14 @@
       "file": "chapters/chapter-19.md",
       "start_page": 180,
       "end_page": 184,
-      "word_count": 939
+      "word_count": 964,
+      "image_count": 4,
+      "images": [
+        "chapters/images/chapter-19/ch19-img-01.jpg",
+        "chapters/images/chapter-19/ch19-img-02.jpg",
+        "chapters/images/chapter-19/ch19-img-03.jpg",
+        "chapters/images/chapter-19/ch19-img-04.jpg"
+      ]
     },
     {
       "chapter": 20,
@@ -201,7 +331,13 @@
       "file": "chapters/chapter-20.md",
       "start_page": 185,
       "end_page": 190,
-      "word_count": 1387
+      "word_count": 1405,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-20/ch20-img-01.jpg",
+        "chapters/images/chapter-20/ch20-img-02.jpg",
+        "chapters/images/chapter-20/ch20-img-03.jpg"
+      ]
     },
     {
       "chapter": 21,
@@ -211,7 +347,11 @@
       "file": "chapters/chapter-21.md",
       "start_page": 191,
       "end_page": 194,
-      "word_count": 1026
+      "word_count": 1030,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-21/ch21-img-01.jpg"
+      ]
     },
     {
       "chapter": 22,
@@ -221,7 +361,13 @@
       "file": "chapters/chapter-22.md",
       "start_page": 195,
       "end_page": 201,
-      "word_count": 1875
+      "word_count": 1897,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-22/ch22-img-01.jpg",
+        "chapters/images/chapter-22/ch22-img-02.jpg",
+        "chapters/images/chapter-22/ch22-img-03.jpg"
+      ]
     },
     {
       "chapter": 23,
@@ -231,7 +377,11 @@
       "file": "chapters/chapter-23.md",
       "start_page": 202,
       "end_page": 205,
-      "word_count": 1140
+      "word_count": 1144,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-23/ch23-img-01.jpg"
+      ]
     },
     {
       "chapter": 24,
@@ -241,7 +391,13 @@
       "file": "chapters/chapter-24.md",
       "start_page": 206,
       "end_page": 209,
-      "word_count": 758
+      "word_count": 772,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-24/ch24-img-01.jpg",
+        "chapters/images/chapter-24/ch24-img-02.jpg",
+        "chapters/images/chapter-24/ch24-img-03.jpg"
+      ]
     },
     {
       "chapter": 25,
@@ -251,7 +407,18 @@
       "file": "chapters/chapter-25.md",
       "start_page": 210,
       "end_page": 218,
-      "word_count": 1800
+      "word_count": 1851,
+      "image_count": 8,
+      "images": [
+        "chapters/images/chapter-25/ch25-img-01.jpg",
+        "chapters/images/chapter-25/ch25-img-02.jpg",
+        "chapters/images/chapter-25/ch25-img-03.jpg",
+        "chapters/images/chapter-25/ch25-img-04.jpg",
+        "chapters/images/chapter-25/ch25-img-05.jpg",
+        "chapters/images/chapter-25/ch25-img-06.jpg",
+        "chapters/images/chapter-25/ch25-img-07.jpg",
+        "chapters/images/chapter-25/ch25-img-08.jpg"
+      ]
     },
     {
       "chapter": 26,
@@ -261,7 +428,11 @@
       "file": "chapters/chapter-26.md",
       "start_page": 219,
       "end_page": 223,
-      "word_count": 711
+      "word_count": 697,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-26/ch26-img-01.jpg"
+      ]
     },
     {
       "chapter": 27,
@@ -271,7 +442,15 @@
       "file": "chapters/chapter-27.md",
       "start_page": 224,
       "end_page": 232,
-      "word_count": 1847
+      "word_count": 1891,
+      "image_count": 5,
+      "images": [
+        "chapters/images/chapter-27/ch27-img-01.jpg",
+        "chapters/images/chapter-27/ch27-img-02.jpg",
+        "chapters/images/chapter-27/ch27-img-03.jpg",
+        "chapters/images/chapter-27/ch27-img-04.jpg",
+        "chapters/images/chapter-27/ch27-img-05.jpg"
+      ]
     },
     {
       "chapter": 28,
@@ -281,7 +460,11 @@
       "file": "chapters/chapter-28.md",
       "start_page": 233,
       "end_page": 236,
-      "word_count": 1056
+      "word_count": 1060,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-28/ch28-img-01.jpg"
+      ]
     },
     {
       "chapter": 29,
@@ -291,7 +474,17 @@
       "file": "chapters/chapter-29.md",
       "start_page": 237,
       "end_page": 253,
-      "word_count": 4181
+      "word_count": 4185,
+      "image_count": 7,
+      "images": [
+        "chapters/images/chapter-29/ch29-img-01.jpg",
+        "chapters/images/chapter-29/ch29-img-02.jpg",
+        "chapters/images/chapter-29/ch29-img-03.jpg",
+        "chapters/images/chapter-29/ch29-img-04.jpg",
+        "chapters/images/chapter-29/ch29-img-05.jpg",
+        "chapters/images/chapter-29/ch29-img-06.jpg",
+        "chapters/images/chapter-29/ch29-img-07.jpg"
+      ]
     },
     {
       "chapter": 30,
@@ -301,7 +494,11 @@
       "file": "chapters/chapter-30.md",
       "start_page": 255,
       "end_page": 260,
-      "word_count": 1937
+      "word_count": 1941,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-30/ch30-img-01.jpg"
+      ]
     },
     {
       "chapter": 31,
@@ -311,7 +508,11 @@
       "file": "chapters/chapter-31.md",
       "start_page": 261,
       "end_page": 264,
-      "word_count": 1190
+      "word_count": 1194,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-31/ch31-img-01.jpg"
+      ]
     },
     {
       "chapter": 32,
@@ -321,7 +522,11 @@
       "file": "chapters/chapter-32.md",
       "start_page": 265,
       "end_page": 268,
-      "word_count": 955
+      "word_count": 959,
+      "image_count": 1,
+      "images": [
+        "chapters/images/chapter-32/ch32-img-01.jpg"
+      ]
     },
     {
       "chapter": 33,
@@ -331,7 +536,13 @@
       "file": "chapters/chapter-33.md",
       "start_page": 269,
       "end_page": 274,
-      "word_count": 1164
+      "word_count": 1180,
+      "image_count": 3,
+      "images": [
+        "chapters/images/chapter-33/ch33-img-01.jpg",
+        "chapters/images/chapter-33/ch33-img-02.jpg",
+        "chapters/images/chapter-33/ch33-img-03.jpg"
+      ]
     },
     {
       "chapter": 34,
@@ -341,7 +552,20 @@
       "file": "chapters/chapter-34.md",
       "start_page": 275,
       "end_page": 292,
-      "word_count": 3868
+      "word_count": 3938,
+      "image_count": 10,
+      "images": [
+        "chapters/images/chapter-34/ch34-img-01.jpg",
+        "chapters/images/chapter-34/ch34-img-02.jpg",
+        "chapters/images/chapter-34/ch34-img-03.jpg",
+        "chapters/images/chapter-34/ch34-img-04.jpg",
+        "chapters/images/chapter-34/ch34-img-05.jpg",
+        "chapters/images/chapter-34/ch34-img-06.jpg",
+        "chapters/images/chapter-34/ch34-img-07.jpg",
+        "chapters/images/chapter-34/ch34-img-08.jpg",
+        "chapters/images/chapter-34/ch34-img-09.jpg",
+        "chapters/images/chapter-34/ch34-img-10.jpg"
+      ]
     }
   ]
 }
