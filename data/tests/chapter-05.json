@@ -1,0 +1,983 @@
+{
+  "chapter": 5,
+  "part": "PART II · Starting with the Bricks: Programming Paradigms",
+  "title": "Object-Oriented Programming",
+  "subtitle": "Encapsulation, inheritance, safe polymorphism, dependency inversion, and how plugin architectures unlock independent deployability and developability.",
+  "description": "30 deep-drilling interactive questions covering why C had perfect encapsulation that C++/Java weakened, struct masquerading vs. inheritance, UNIX FILE function pointers and vtables, polymorphic plugin architectures, dependency inversion, and decoupling business rules from UI and database details in JavaScript.",
+  "released_on": "2026-11-28",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch5-q01",
+      "type": "mcq_single",
+      "bloom": "Critiquing Popular Definitions",
+      "prompt": "Why does Robert C. Martin reject the two most popular textbook definitions of Object-Oriented Programming ('the combination of data and function' and 'a way to model the real world')?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Passing data structures into functions (`f(o)` vs. `o.f()`) existed long before Dahl and Nygaard's 1966 discovery, and 'modeling the real world' is evasive and too loosely defined to explain what OO actually is.",
+          "explanation": "Correct! Martin calls treating `o.f()` as fundamentally different from `f(o)` absurd because programmers passed data into functions long before 1966, and he dismisses 'modeling the real world' as an evasive slogan that fails to define OO."
+        },
+        {
+          "text": "Because OO languages forbid placing functions and data inside the same module or class.",
+          "explanation": "Incorrect. OO classes do bundle data and methods; Martin's point is that mere bundling is neither unique to OO nor its architectural essence."
+        },
+        {
+          "text": "Because real-world software systems never represent physical objects like bank accounts or sensors.",
+          "explanation": "Incorrect. Software frequently represents real-world entities, yet saying OO 'models the real world' doesn't explain what technical mechanism or discipline OO provides."
+        },
+        {
+          "text": "Because Dahl and Nygaard proved in 1966 that functions should never take data structures as arguments.",
+          "explanation": "Incorrect. Dahl and Nygaard moved an ALGOL stack frame to the heap so local variables outlived the function call; they never forbade passing data to functions."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Both cliché definitions miss the architectural essence of OO: `o.f()` is just syntax over `f(o)`, and 'modeling the real world' is too vague to distinguish OO from other paradigms."
+    },
+    {
+      "id": "ch5-q02",
+      "type": "order_steps",
+      "bloom": "Historical Erosion of Encapsulation",
+      "prompt": "Order these four stages of language evolution from the STRONGEST compiler-enforced encapsulation (1) to the MOST RELAXED (4), following Chapter 5's analysis:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from strongest encapsulation (1) to most relaxed (4).",
+      "items": [
+        "C forward-declares an opaque `struct Point` in `point.h` and hides all member fields and implementations completely inside `point.c`.",
+        "C++ forces private member variables (`x`, `y`) to be declared inside the `point.h` header so the compiler knows instance size, adding `public`/`private`/`protected` as a partial repair hack.",
+        "Java and C# abolish the header/implementation file split altogether, making it impossible to separate a class's declaration from its definition.",
+        "Dynamic OO languages (Smalltalk, Python, JavaScript, Lua, Ruby) offer little or no compiler-enforced encapsulation, relying primarily on well-behaved programmer discipline."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Rather than inventing encapsulation, OO languages progressively weakened the perfect header/implementation encapsulation that C programmers already had."
+    },
+    {
+      "id": "ch5-q03",
+      "type": "cloze_bank",
+      "bloom": "Mechanism of C++ Encapsulation Erosion",
+      "prompt": "Complete Chapter 5's explanation of why C++ broke C's perfect encapsulation:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Because the C++ compiler needed to know the {{1}} of class instances, member variables had to be declared in the {{2}} file. When those member names change, client files must be {{3}}. Keywords like `public`, `private`, and `protected` were introduced as a partial {{4}} to repair the damage.",
+      "blanks": [
+        {
+          "answer": "size"
+        },
+        {
+          "answer": "header"
+        },
+        {
+          "answer": "recompiled"
+        },
+        {
+          "answer": "hack"
+        }
+      ],
+      "word_bank": [
+        "size",
+        "header",
+        "recompiled",
+        "hack",
+        "vtable",
+        "runtime",
+        "encrypted",
+        "interface"
+      ],
+      "overall_explanation": "The C++ compiler needed instance sizes in headers (`point.h`), exposing private field existence to clients and forcing recompilation—necessitating access modifiers as a partial repair hack."
+    },
+    {
+      "id": "ch5-q04",
+      "type": "mcq_single",
+      "bloom": "Inheritance & Struct Masquerading",
+      "prompt": "How did C programmers simulate single inheritance before OO languages existed, and why does Martin award OO only 'a half-point' for inheritance?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "By defining a superset struct (`NamedPoint`) whose first fields matched `Point` in exact order and explicitly casting pointers (`(struct Point*)`), whereas OO made masquerading convenient with implicit upcasting and multiple inheritance support.",
+          "explanation": "Correct! Inheritance is essentially redeclaring variables and functions in an enclosing scope. C simulated single inheritance via prefix-matching struct layouts and manual casts—the very trick C++ uses under the hood—so OO added convenience rather than a brand-new capability."
+        },
+        {
+          "text": "By using C's built-in `extends` keyword, which worked identically to Java except without constructors.",
+          "explanation": "Incorrect. C has no `extends` keyword; C programmers achieved masquerading manually through matching struct member ordering and pointer casts."
+        },
+        {
+          "text": "By compiling two separate executables and connecting them over TCP sockets.",
+          "explanation": "Incorrect. C struct masquerading was an in-memory binary layout technique inside a single process, not inter-process networking."
+        },
+        {
+          "text": "Martin awards OO full points for inheritance because C could never pass a `NamedPoint` to a function expecting a `Point`.",
+          "explanation": "Incorrect. Chapter 5 shows `main.c` passing `(struct Point*) origin` and `(struct Point*) upperRight` straight to `distance()`, earning OO only a half-point for convenience."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "C programmers already simulated single inheritance by matching struct field prefixes and casting manually; OO earned a half-point by making upcasting implicit and multiple inheritance tractable."
+    },
+    {
+      "id": "ch5-q05",
+      "type": "match_pairs",
+      "bloom": "Scorecard on OO Pillars",
+      "prompt": "Match each concept from Chapter 5 to Robert C. Martin's exact verdict on its value to Object-Oriented architecture:",
+      "instruction": "Click a concept on the left, then click Martin's corresponding verdict on the right.",
+      "pairs": [
+        {
+          "left": "Encapsulation",
+          "right": "Zero points — C already had perfect encapsulation, and OO languages weakened it"
+        },
+        {
+          "left": "Inheritance",
+          "right": "Half-point — makes data-structure masquerading and upcasting far more convenient"
+        },
+        {
+          "left": "Polymorphism",
+          "right": "Imposes safe, convenient discipline on indirect transfer of control without fragile manual pointer conventions"
+        },
+        {
+          "left": "Dependency Inversion",
+          "right": "Gives the software architect absolute control over the direction of every source code dependency"
+        }
+      ],
+      "right_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "overall_explanation": "Encapsulation earns zero points and inheritance earns a half-point; OO's true architectural triumph is safe, convenient polymorphism enabling total Dependency Inversion."
+    },
+    {
+      "id": "ch5-q06",
+      "type": "mcq_multi",
+      "bloom": "Pre-OO Polymorphism & UNIX FILE",
+      "prompt": "Which of the following statements about pre-OO polymorphism and UNIX device drivers in Chapter 5 are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "C's `getchar()` and `putchar()` are polymorphic because their runtime behavior depends on which concrete device driver `STDIN` and `STDOUT` point to.",
+          "explanation": "Correct! `getchar()` delegates through `STDIN->read()`, making `STDIN` and `STDOUT` act like polymorphic interfaces."
+        },
+        {
+          "text": "The UNIX operating system requires IO device drivers to implement five standard functions (`open`, `close`, `read`, `write`, `seek`) stored as function pointers inside a `FILE` data structure.",
+          "explanation": "Correct! Each device driver populates a `FILE` struct with addresses of its five conforming functions."
+        },
+        {
+          "text": "Programmers have used pointers to functions to achieve polymorphic behavior since Von Neumann architectures were first implemented in the late 1940s.",
+          "explanation": "Correct! Polymorphism itself predates OO languages by decades; OO made it safe and effortless."
+        },
+        {
+          "text": "Polymorphic dispatch is impossible without garbage collection and runtime reflection.",
+          "explanation": "Incorrect. Both C (`STDIN->read()`) and C++ (`vtable` pointers) execute fast polymorphic dispatch without garbage collection or runtime reflection."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Function pointers in Von Neumann machines and UNIX `FILE` structs provided polymorphism long before OO languages; OO's breakthrough was eliminating manual function-pointer hazards."
+    },
+    {
+      "id": "ch5-q07",
+      "type": "spot_flaw",
+      "bloom": "Manual Function-Pointer Convention Bugs in JS",
+      "prose_mode": false,
+      "prompt": "Chapter 5 warns that manual function-pointer tables are dangerous because forgetting to initialize a pointer or forgetting to call through the pointer creates subtle bugs. Click the TWO lines in this JavaScript IO driver simulation that commit those exact two convention violations:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "function consoleWrite(ch) { consoleBuffer.push(ch); }",
+          "explanation": "Concrete console driver write function."
+        },
+        {
+          "text": "function createManualFileTable(driverFns) {",
+          "explanation": "Factory creating a C-style manual function-pointer table."
+        },
+        {
+          "text": "  return { open: driverFns.open, close: driverFns.close, write: driverFns.write, seek: driverFns.seek };",
+          "explanation": "FLAW 1: Forgetting to initialize the `read` function pointer slot in the manual table leaves `stdin.read` undefined—exactly the manual initialization bug Martin warns about."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "function copyDevice(stdin, stdout) {",
+          "explanation": "Device-independent copy routine header."
+        },
+        {
+          "text": "  let ch = stdin.read();",
+          "explanation": "Invoking `read` through the polymorphic table (which crashes because of Flaw 1)."
+        },
+        {
+          "text": "  while (ch !== null) {",
+          "explanation": "Standard EOF loop."
+        },
+        {
+          "text": "    consoleWrite(ch);",
+          "explanation": "FLAW 2: Bypassing `stdout.write(ch)` to call concrete `consoleWrite(ch)` directly violates the pointer-dispatch convention and destroys output device independence."
+        },
+        {
+          "text": "    ch = stdin.read();",
+          "explanation": "Reading the next character through the driver."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing loop brace."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        2,
+        7
+      ],
+      "overall_explanation": "Manual function-pointer conventions fail whenever a developer forgets to initialize a pointer (`read`) or forgets to dispatch through the table (`consoleWrite` instead of `stdout.write`). OO eliminates these manual hazards."
+    },
+    {
+      "id": "ch5-q08",
+      "type": "mcq_single",
+      "bloom": "Why Raw Function Pointers Failed to Scale",
+      "prompt": "If operating systems have used function-pointer plugin architectures for IO device independence since the late 1950s, why didn't most application programmers extend that plugin pattern throughout their own codebases before OO?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because explicit pointers to functions relied on fragile manual conventions (initializing every pointer and remembering to call through pointers), producing bugs devilishly hard to track down.",
+          "explanation": "Correct! Martin explains that raw function pointers were too dangerous for widespread everyday use; OO languages eliminated those manual conventions, making polymorphism trivial and letting plugin architectures be used anywhere, for anything."
+        },
+        {
+          "text": "Because operating system kernels legally patented the `FILE` struct and prohibited user-space code from storing function pointers.",
+          "explanation": "Incorrect. User-space C programs were always technically allowed to use function pointers—the barrier was human error and debugging pain, not legal restrictions."
+        },
+        {
+          "text": "Because function pointers only worked on hardware peripherals and could not point to application business logic functions.",
+          "explanation": "Incorrect. A function pointer can reference any function in memory; programmers simply avoided them due to convention fragility."
+        },
+        {
+          "text": "Because C compilers forbade defining more than one struct containing function pointers per program.",
+          "explanation": "Incorrect. C placed no such limit on structs; the real issue was the danger of manually maintaining pointer conventions."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Safe, convenient polymorphism in OO languages removed the manual dangers of raw function pointers, unlocking plugin architecture across entire applications."
+    },
+    {
+      "id": "ch5-q09",
+      "type": "js_code",
+      "bloom": "Opaque Encapsulation Lab in JavaScript",
+      "prompt": "Translate Chapter 5's perfect C encapsulation (`point.h` / `point.c`, where callers have zero access to `x` and `y`) into idiomatic ES2024 JavaScript using a private `WeakMap`. Implement `createPointModule()`.",
+      "instruction": "Implement `createPointModule()` returning `{ makePoint(x, y), distance(p1, p2) }`:\n- Keep a private `WeakMap` inside `createPointModule` that maps each point handle to `{ x, y }`.\n- `makePoint(x, y)` must return a frozen empty object (`Object.freeze({})`) so `Object.getOwnPropertyNames(p).length === 0` (callers have zero access to `x` or `y`).\n- `distance(p1, p2)` looks up coordinates in the `WeakMap` (throwing `new Error('Invalid point')` if either handle is unrecognized) and returns `Number(Math.hypot(c1.x - c2.x, c1.y - c2.y).toFixed(4))`.",
+      "starter_code": "function createPointModule() {\n  // Use a private WeakMap so returned point handles expose zero own properties\n  \n}",
+      "test_cases": [
+        {
+          "label": "Computes exact Euclidean distance (3-4-5 triangle) with zero exposed properties",
+          "call": "(() => { const mod = createPointModule(); const a = mod.makePoint(0, 0); const b = mod.makePoint(3, 4); return { dist: mod.distance(a, b), aKeys: Object.getOwnPropertyNames(a).length, bKeys: Object.getOwnPropertyNames(b).length, frozen: Object.isFrozen(a) }; })()",
+          "expected": {
+            "dist": 5,
+            "aKeys": 0,
+            "bKeys": 0,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Handles decimal distances rounded to 4 decimal places",
+          "call": "(() => { const mod = createPointModule(); const p1 = mod.makePoint(1, 1); const p2 = mod.makePoint(2, 2); return mod.distance(p1, p2); })()",
+          "expected": 1.4142
+        },
+        {
+          "label": "Rejects forged external objects not created by makePoint",
+          "call": "(() => { const mod = createPointModule(); const p1 = mod.makePoint(0, 0); try { mod.distance(p1, { x: 3, y: 4 }); return 'no-error'; } catch (e) { return e.message; } })()",
+          "expected": "Invalid point"
+        }
+      ],
+      "model_answer": "function createPointModule() {\n  const coords = new WeakMap();\n\n  function makePoint(x, y) {\n    const handle = Object.freeze({});\n    coords.set(handle, { x, y });\n    return handle;\n  }\n\n  function distance(p1, p2) {\n    const c1 = coords.get(p1);\n    const c2 = coords.get(p2);\n    if (!c1 || !c2) {\n      throw new Error('Invalid point');\n    }\n    return Number(Math.hypot(c1.x - c2.x, c1.y - c2.y).toFixed(4));\n  }\n\n  return Object.freeze({ makePoint, distance });\n}",
+      "overall_explanation": "A private `WeakMap` paired with frozen empty handles reproduces C's `point.h`/`point.c` opaque encapsulation in JavaScript: callers can use `makePoint` and `distance`, yet cannot inspect or mutate `x` or `y`."
+    },
+    {
+      "id": "ch5-q10",
+      "type": "cloze_typed",
+      "bloom": "UNIX Device Driver Contract Recall",
+      "prompt": "Type the four remaining standard UNIX IO device driver functions from Chapter 5's `FILE` structure (alongside `close`):",
+      "instruction": "Type one function name into each blank.",
+      "template": "The UNIX operating system requires every IO device driver to provide five standard functions with identical signatures: {{1}}, close, {{2}}, {{3}}, and {{4}}.",
+      "blanks": [
+        {
+          "answer": "open",
+          "accepted": [
+            "open"
+          ],
+          "placeholder": "initialize handle"
+        },
+        {
+          "answer": "read",
+          "accepted": [
+            "read"
+          ],
+          "placeholder": "input bytes"
+        },
+        {
+          "answer": "write",
+          "accepted": [
+            "write"
+          ],
+          "placeholder": "output bytes"
+        },
+        {
+          "answer": "seek",
+          "accepted": [
+            "seek"
+          ],
+          "placeholder": "reposition offset"
+        }
+      ],
+      "overall_explanation": "Every UNIX IO driver conforms to the five uniform function signatures—`open`, `close`, `read`, `write`, and `seek`—allowing programs like `copy()` to stay completely device-independent."
+    },
+    {
+      "id": "ch5-q11",
+      "type": "classify_buckets",
+      "bloom": "Dependency Direction Classification",
+      "prompt": "Classify each JavaScript module relationship into 'Dependency Follows Control Flow' (traditional calling tree) or 'Dependency Inverted via Polymorphism':",
+      "instruction": "Click an item card, then click the matching architectural bucket.",
+      "buckets": [
+        "Dependency Follows Control Flow",
+        "Dependency Inverted via Polymorphism"
+      ],
+      "items": [
+        {
+          "text": "`OrderUseCase` directly imports `PostgresOrderRepository` from `../db/postgres.js` and invokes `repo.save(order)`.",
+          "bucket": "Dependency Follows Control Flow"
+        },
+        {
+          "text": "`BillingPolicy` calls `gateway.charge(total)` on an injected port object, while `StripeGateway` implements that policy contract.",
+          "bucket": "Dependency Inverted via Polymorphism"
+        },
+        {
+          "text": "`CopyService` loops on `input.read()` and `output.write()` without importing `HandwritingReader` or `SpeechSynth`.",
+          "bucket": "Dependency Inverted via Polymorphism"
+        },
+        {
+          "text": "`main.js` imports `highLevel.js`, which imports `midLevel.js`, which imports `lowLevelSql.js`.",
+          "bucket": "Dependency Follows Control Flow"
+        },
+        {
+          "text": "`WebUiAdapter` and `SqliteAdapter` both import domain interfaces from `BusinessRules`, while `BusinessRules` imports neither.",
+          "bucket": "Dependency Inverted via Polymorphism"
+        },
+        {
+          "text": "`InvoiceCalculator` imports `PdfKitWriter` directly to render formatted PDF bytes during calculation.",
+          "bucket": "Dependency Follows Control Flow"
+        }
+      ],
+      "overall_explanation": "When a caller directly imports a concrete callee, source dependency follows control flow. Inserting a polymorphic contract lets the callee depend inward on the caller's policy."
+    },
+    {
+      "id": "ch5-q12",
+      "type": "free_response",
+      "bloom": "Historical Origin of Plugin Architecture",
+      "prompt": "Explain the late-1950s punched-card (IBM Hollerith cards) to magnetic-tape problem in Chapter 5, how it led to the plugin architecture in operating systems, and what OO changed about where plugins can be used.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Explain device dependence, why card-to-tape migration hurt, how OS plugin drivers solved it, and what OO unlocked...",
+      "key_concepts": [
+        "In the late 1950s, device-dependent programs written for decks of punched cards had to be largely rewritten when customers switched to magnetic tape reels",
+        "Operating systems like UNIX solved this with a plugin architecture (device-independent IO drivers behind a uniform FILE function-pointer contract)",
+        "OO made polymorphism safe and convenient, allowing the plugin architecture to be applied anywhere in application software—not just OS IO devices"
+      ],
+      "model_answer": "In the late 1950s, engineers wrote device-dependent programs that read and punched decks of 80-column IBM Hollerith cards, only to face painful rewrites when customers switched to reels of magnetic tape. To make programs device-independent, operating systems introduced the plugin architecture, where IO drivers conformed to a uniform contract (like UNIX's five FILE functions) so programs like copy() never depended on specific hardware. Before OO, application programmers rarely used plugins because raw function pointers were too dangerous; OO made polymorphism safe and effortless, letting architects use plugin architectures anywhere, for anything.",
+      "overall_explanation": "The plugin architecture originated to decouple programs from punched cards vs. magnetic tape; OO generalized it so any low-level detail can plug into high-level policy."
+    },
+    {
+      "id": "ch5-q13",
+      "type": "mcq_single",
+      "bloom": "Pre-OO Calling Tree Constraint",
+      "prompt": "In Chapter 5's pre-polymorphism calling tree (Figure 5.1: `main` → high-level → mid-level → low-level), why did the software architect have almost no options over module dependencies?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because every caller had to explicitly name the module containing the callee (`#include`, `import`, `using`), forcing source code dependencies to follow runtime flow of control inexorably.",
+          "explanation": "Correct! Since behavior dictated flow of control, and callers had to mention callees by name, source code dependencies were locked into the exact same direction as flow of control."
+        },
+        {
+          "text": "Because linkers in the 1960s only allowed calling functions alphabetically by filename.",
+          "explanation": "Incorrect. The constraint was directional coupling between caller and callee module names, not alphabetical naming."
+        },
+        {
+          "text": "Because high-level functions were prohibited from calling mid-level functions in C and Java.",
+          "explanation": "Incorrect. High-level functions routinely called mid-level and low-level functions; the problem was that source dependencies were forced downward along that call chain."
+        },
+        {
+          "text": "Because pre-OO languages could not be divided into multiple source files.",
+          "explanation": "Incorrect. C, Fortran, and COBOL supported multiple source files and `#include` statements—the issue was the forced direction of dependencies between them."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Without safe polymorphism, every caller had to reference the concrete callee module directly, locking source code dependencies to runtime control flow."
+    },
+    {
+      "id": "ch5-q14",
+      "type": "claim_audit",
+      "bloom": "Runtime vs. Source-Code Audit",
+      "prompt": "Audit this engineer's explanation of Dependency Inversion (Figure 5.2) against Chapter 5:",
+      "instruction": "Choose the appropriate verdict and explain your reasoning clearly.",
+      "claim": "Inserting an interface `I` between high-level module `HL1` and mid-level module `ML1` reverses the runtime flow of control so that `ML1` now invokes `HL1` through a runtime interface object.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "At runtime, the interface does not even exist—it is purely a source code contrivance",
+        "Flow of control still goes from HL1 to ML1 (HL1 calls F() inside ML1 indirectly)",
+        "Dependency inversion reverses the SOURCE CODE dependency (ML1 depends on interface I), pointing opposite to the runtime flow of control"
+      ],
+      "model_answer": "This is a dangerous fallacy. Chapter 5 states explicitly that calling through an interface is a source code contrivance—at runtime the interface doesn't exist, and `HL1` still invokes `F()` inside `ML1` (albeit indirectly). Flow of control is NOT reversed; what Dependency Inversion reverses is the source code dependency, making `ML1` depend on interface `I` in the opposite direction of runtime control flow.",
+      "overall_explanation": "Dependency Inversion never reverses runtime flow of control (`HL1 → ML1`); it uses a source-code interface contrivance so the source dependency (`ML1 → I`) points opposite to control flow."
+    },
+    {
+      "id": "ch5-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Chapter 5 Concepts",
+      "prose_mode": true,
+      "prompt": "A developer wrote these six study notes summarizing Chapter 5. Click the TWO sentences that contradict Robert C. Martin's actual argument:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "In C, forward-declaring `struct Point` in `point.h` and defining its fields inside `point.c` achieved perfect encapsulation.",
+          "explanation": "Accurate! Users of `point.h` had zero knowledge of `Point`'s fields or implementation."
+        },
+        {
+          "text": "Java and C# strengthened C's encapsulation by abolishing the header/implementation file split completely.",
+          "explanation": "FLAW 1: Martin says the exact opposite—abolishing the header/implementation split weakened encapsulation even further because declaration and definition can no longer be separated."
+        },
+        {
+          "text": "Polymorphism is an application of pointers to functions, which C++ automates safely via per-class vtables.",
+          "explanation": "Accurate! Virtual function calls dispatch through pointers loaded into vtables by constructors."
+        },
+        {
+          "text": "Because OO languages provide safe and convenient polymorphism, any source code dependency anywhere in the system can be inverted.",
+          "explanation": "Accurate! Inserting an interface lets the architect point any source dependency in either direction."
+        },
+        {
+          "text": "In a clean plugin architecture, the source code of the business rules should directly import the UI and database components so it can coordinate them.",
+          "explanation": "FLAW 2: Chapter 5's Figure 5.3 puts Business Rules at the center with ZERO mention of the UI or database—the UI and database must depend on the business rules as plugins."
+        },
+        {
+          "text": "When modules can be deployed independently, different teams can also develop them independently.",
+          "explanation": "Accurate! Independent deployability directly unlocks independent developability."
+        }
+      ],
+      "flawed_indices": [
+        1,
+        4
+      ],
+      "overall_explanation": "Java/C# weakened encapsulation by eliminating the header/implementation split, and Business Rules must never mention or import the UI or database."
+    },
+    {
+      "id": "ch5-q16",
+      "type": "match_pairs",
+      "bloom": "Architectural Terminology Mapping",
+      "prompt": "Match each architectural term from Chapter 5 to its exact definition:",
+      "instruction": "Click a term on the left, then click its matching definition on the right.",
+      "pairs": [
+        {
+          "left": "Plugin Architecture",
+          "right": "High-level policy modules contain zero references to low-level details (UI, database, IO), which plug into high-level contracts"
+        },
+        {
+          "left": "Source Code Contrivance",
+          "right": "An interface introduced to invert compile-time/source dependencies that does not exist as a separate entity at runtime"
+        },
+        {
+          "left": "Independent Deployability",
+          "right": "When a component's source code changes, only that single deployment unit (jar, DLL, package) needs to be redeployed"
+        },
+        {
+          "left": "Independent Developability",
+          "right": "Different teams can develop and evolve separate modules autonomously because those modules are independently deployable"
+        }
+      ],
+      "right_order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "overall_explanation": "Polymorphic interfaces (source code contrivances) enable plugin architectures, which yield independent deployability and—consequently—independent developability."
+    },
+    {
+      "id": "ch5-q17",
+      "type": "mcq_single",
+      "bloom": "Reading Dependency Diagrams (Figure 5.2)",
+      "prompt": "In Figure 5.2, high-level module `HL1` calls function `F()` in mid-level module `ML1` via interface `I` (which `ML1` implements). Which arrows are correct?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Runtime flow of control goes from `HL1` to `ML1`; source code dependency goes from `HL1` to `I`, and from `ML1` upward to `I` (opposing control flow).",
+          "explanation": "Correct! `HL1` uses `I`, `ML1` implements `I` (source dependency pointing up toward `I`), and at runtime `HL1` calls `ML1.F()` indirectly."
+        },
+        {
+          "text": "Both runtime flow of control and `ML1`'s source code dependency point downward from `HL1` to `ML1`.",
+          "explanation": "Incorrect. That describes Figure 5.1 (before dependency inversion), not Figure 5.2."
+        },
+        {
+          "text": "Runtime flow of control goes from `ML1` to `HL1`, while `HL1` directly imports `ML1`.",
+          "explanation": "Incorrect. Both directions are backwards: `HL1` still initiates the call to `ML1`, and `HL1` does NOT import `ML1`."
+        },
+        {
+          "text": "Neither `HL1` nor `ML1` has any source code dependency on `I`.",
+          "explanation": "Incorrect. Both `HL1` (caller) and `ML1` (implementer) reference interface `I`, which is what breaks `HL1`'s source dependency on `ML1`."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Inserting interface `I` keeps runtime control flowing `HL1 → ML1` while inverting the source code dependency so `ML1` depends on `I` instead of `HL1` depending on `ML1`."
+    },
+    {
+      "id": "ch5-q18",
+      "type": "order_steps",
+      "bloom": "Architectural Causal Chain",
+      "prompt": "Arrange the five-step causal chain from Chapter 5 showing how OO polymorphism leads all the way to independent team velocity:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from foundational language capability (1) to organizational outcome (5).",
+      "items": [
+        "OO languages provide safe, convenient polymorphism without dangerous manual function-pointer conventions.",
+        "Architects insert interfaces to invert any source code dependency so it points opposite to runtime flow of control.",
+        "UI and Database modules are pointed inward to depend on Business Rules, turning UI and Database into plugins.",
+        "Business Rules, UI, and Database compile/package into separate deployment units so changing one requires redeploying only that unit (Independent Deployability).",
+        "Because components can be deployed independently, separate teams can build and evolve them in parallel (Independent Developability)."
+      ],
+      "initial_order": [
+        3,
+        0,
+        4,
+        1,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "overall_explanation": "Safe polymorphism → Dependency Inversion → Plugin Architecture (UI/DB depend on Business Rules) → Independent Deployability → Independent Developability."
+    },
+    {
+      "id": "ch5-q19",
+      "type": "cloze_bank",
+      "bloom": "Plugin Architecture Payoff",
+      "prompt": "Complete Chapter 5's summary of how Dependency Inversion reshapes an application's core and details:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "With polymorphism, you can rearrange the {{1}} dependencies so that the database and UI depend on the {{2}}, turning both into {{3}}. Changing one component only requires redeploying that component—giving you independent {{4}} and, as a result, independent {{5}}.",
+      "blanks": [
+        {
+          "answer": "source code"
+        },
+        {
+          "answer": "business rules"
+        },
+        {
+          "answer": "plugins"
+        },
+        {
+          "answer": "deployability"
+        },
+        {
+          "answer": "developability"
+        }
+      ],
+      "word_bank": [
+        "source code",
+        "business rules",
+        "plugins",
+        "deployability",
+        "developability",
+        "control flow",
+        "inheritance",
+        "monoliths"
+      ],
+      "overall_explanation": "Pointing UI and Database source code dependencies inward toward Business Rules turns them into plugins, unlocking independent deployability and independent developability."
+    },
+    {
+      "id": "ch5-q20",
+      "type": "mcq_multi",
+      "bloom": "Cross-Language Encapsulation Facts",
+      "prompt": "Which of the following statements about encapsulation across programming languages in Chapter 5 (including its footnotes) are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "The technical reason C++ forced member variables into header files is that the C++ compiler needs to know the byte size of instances of each class.",
+          "explanation": "Correct! Footnote 1 explicitly notes: 'The C++ compiler needs to know the size of the instances of each class.'"
+        },
+        {
+          "text": "Smalltalk, Python, JavaScript, Lua, and Ruby are cited by Martin as OO languages with little or no compiler-enforced encapsulation.",
+          "explanation": "Correct! Footnote 2 lists Smalltalk, Python, JavaScript, Lua, and Ruby directly."
+        },
+        {
+          "text": "OO still relies on programmers being well-behaved enough not to circumvent encapsulated data, even though OO languages weakened C's perfect encapsulation.",
+          "explanation": "Correct! Martin concludes that OO does not depend on strict language-enforced encapsulation—only on disciplined programmers."
+        },
+        {
+          "text": "Adding the `private` keyword in C++ completely hides member variable names from client header includes so clients never need recompilation when private fields change.",
+          "explanation": "Incorrect. Clients still include `point.h` and know the private members exist; changing them forces recompilation."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "C++ exposed private members in headers to compute instance size, and dynamic OO languages (Smalltalk, Python, JavaScript, Lua, Ruby) enforce even less—proving encapsulation is not OO's defining gift."
+    },
+    {
+      "id": "ch5-q21",
+      "type": "js_code",
+      "bloom": "Polymorphic Copy Plugin Lab in JavaScript",
+      "prompt": "Translate Chapter 5's device-independent `copy()` program (`while ((c = getchar()) != EOF) putchar(c)`) into idiomatic JavaScript. Implement `copyStream(inputDevice, outputDevice)` so any input plugin (handwriting reader, magnetic tape) can copy to any output plugin (speech synthesizer, printer) with zero knowledge of concrete devices.",
+      "instruction": "Implement `copyStream(inputDevice, outputDevice)`:\n- Repeatedly call `inputDevice.read()` until it returns `null` or `undefined` (representing EOF).\n- For each non-EOF chunk, call `outputDevice.write(chunk)`.\n- Never inspect concrete device types or fields other than `.read()` and `.write()`.\n- Return `{ chunksCopied, totalChars }` where `chunksCopied` is the number of chunks written and `totalChars` is the sum of `String(chunk).length` across all written chunks.",
+      "starter_code": "function copyStream(inputDevice, outputDevice) {\n  // Polymorphically copy from inputDevice.read() to outputDevice.write()\n  \n}",
+      "test_cases": [
+        {
+          "label": "Copies handwriting recognition plugin into speech synthesizer plugin",
+          "call": "(() => { const words = ['Clean', ' ', 'Arch']; let i = 0; const spoken = []; const handwriting = { read: () => (i < words.length ? words[i++] : null) }; const speech = { write: (c) => spoken.push(c) }; const stats = copyStream(handwriting, speech); return { stats, output: spoken.join('') }; })()",
+          "expected": {
+            "stats": {
+              "chunksCopied": 3,
+              "totalChars": 10
+            },
+            "output": "Clean Arch"
+          }
+        },
+        {
+          "label": "Copies magnetic tape plugin into line printer plugin with zero code changes",
+          "call": "(() => { const tape = ['REC-01', 'REC-02']; let p = 0; const printed = []; const tapeReader = { read: () => (p < tape.length ? tape[p++] : undefined) }; const printer = { write: (c) => printed.push(c) }; const stats = copyStream(tapeReader, printer); return { stats, printed }; })()",
+          "expected": {
+            "stats": {
+              "chunksCopied": 2,
+              "totalChars": 12
+            },
+            "printed": [
+              "REC-01",
+              "REC-02"
+            ]
+          }
+        },
+        {
+          "label": "Empty input stream returns zeroed metrics without calling write",
+          "call": "(() => { let writes = 0; const stats = copyStream({ read: () => null }, { write: () => { writes++; } }); return { stats, writes }; })()",
+          "expected": {
+            "stats": {
+              "chunksCopied": 0,
+              "totalChars": 0
+            },
+            "writes": 0
+          }
+        }
+      ],
+      "model_answer": "function copyStream(inputDevice, outputDevice) {\n  let chunksCopied = 0;\n  let totalChars = 0;\n  let chunk = inputDevice.read();\n  while (chunk !== null && chunk !== undefined) {\n    outputDevice.write(chunk);\n    chunksCopied += 1;\n    totalChars += String(chunk).length;\n    chunk = inputDevice.read();\n  }\n  return { chunksCopied, totalChars };\n}",
+      "overall_explanation": "`copyStream` has zero source code dependencies on handwriting readers, speech synthesizers, tape reels, or printers—just like UNIX's `copy()`, new IO devices become pure plugins."
+    },
+    {
+      "id": "ch5-q22",
+      "type": "mcq_single",
+      "bloom": "Diagnosing Broken Encapsulation",
+      "prompt": "In Chapter 5's C++ `Point` example, the compiler prevents clients from directly reading `private: double x; double y;`. Why does Robert C. Martin STILL insist that encapsulation has been broken?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Clients of `point.h` still know `x` and `y` exist in the header, so changing those private member names or types forces recompilation—coupling clients to internal implementation details.",
+          "explanation": "Correct! True encapsulation hides internal details completely from clients; forcing clients to see private members in `point.h` and recompile when they change proves encapsulation was compromised."
+        },
+        {
+          "text": "Because C++ ignores the `private` keyword during compilation and treats all fields as `public`.",
+          "explanation": "Incorrect. The C++ compiler does prevent direct client access to `private` fields—the break is that clients still depend on the header declaring those private members."
+        },
+        {
+          "text": "Because `double` values cannot be stored inside C++ classes.",
+          "explanation": "Incorrect. `double` fields are completely standard in C++ classes; the problem is header-level exposure."
+        },
+        {
+          "text": "Because C++ forbids defining a `distance()` method outside the header file.",
+          "explanation": "Incorrect. `Point::distance` is defined in `point.cc`; the encapsulation break is exposing `x` and `y` in `point.h`."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Access modifiers prevent direct reads, but exposing private fields in shared headers leaks implementation knowledge and triggers client recompilation."
+    },
+    {
+      "id": "ch5-q23",
+      "type": "cloze_typed",
+      "bloom": "Architect's Definition Recall",
+      "prompt": "Complete Robert C. Martin's exact conclusion defining Object-Oriented Programming from the software architect's point of view:",
+      "instruction": "Type the missing terms into each blank.",
+      "template": "OO is the ability, through the use of {{1}}, to gain absolute {{2}} over every {{3}} dependency in the system.",
+      "blanks": [
+        {
+          "answer": "polymorphism",
+          "accepted": [
+            "polymorphism"
+          ],
+          "placeholder": "indirect dispatch mechanism"
+        },
+        {
+          "answer": "control",
+          "accepted": [
+            "control"
+          ],
+          "placeholder": "authority"
+        },
+        {
+          "answer": "source code",
+          "accepted": [
+            "source code",
+            "source-code",
+            "source"
+          ],
+          "placeholder": "compile-time link"
+        }
+      ],
+      "overall_explanation": "To the architect, OO means using safe polymorphism to gain absolute control over the direction of every source code dependency in the system."
+    },
+    {
+      "id": "ch5-q24",
+      "type": "classify_buckets",
+      "bloom": "Core Policy vs. Plugin Detail Triage",
+      "prompt": "Classify each module in a modern JavaScript application into 'High-Level Business Rules (Core)' or 'Low-Level Plugin Details (UI / DB / IO)':",
+      "instruction": "Click an item card, then click the appropriate architectural bucket.",
+      "buckets": [
+        "High-Level Business Rules (Core)",
+        "Low-Level Plugin Details (UI / DB / IO)"
+      ],
+      "items": [
+        {
+          "text": "Loan amortization schedule and credit eligibility domain rules.",
+          "bucket": "High-Level Business Rules (Core)"
+        },
+        {
+          "text": "PostgreSQL / SQLite repository adapter executing SQL queries.",
+          "bucket": "Low-Level Plugin Details (UI / DB / IO)"
+        },
+        {
+          "text": "DOM / React dashboard rendering formatted HTML tables and buttons.",
+          "bucket": "Low-Level Plugin Details (UI / DB / IO)"
+        },
+        {
+          "text": "Subscription renewal pricing, tier upgrades, and loyalty discount policy.",
+          "bucket": "High-Level Business Rules (Core)"
+        },
+        {
+          "text": "Speech synthesizer and handwriting recognition IO device drivers.",
+          "bucket": "Low-Level Plugin Details (UI / DB / IO)"
+        },
+        {
+          "text": "Overdue invoice escalation and late-fee computation policy.",
+          "bucket": "High-Level Business Rules (Core)"
+        }
+      ],
+      "overall_explanation": "Business rules sit at the center with zero outward dependencies; databases, UI frameworks, and IO devices are low-level detail plugins that depend inward on those rules."
+    },
+    {
+      "id": "ch5-q25",
+      "type": "spot_flaw",
+      "bloom": "Plugin Isolation Audit in JavaScript",
+      "prose_mode": false,
+      "prompt": "This high-level JavaScript `evaluateLoan` business rule module is supposed to remain completely independent of the database and UI (Figure 5.3). Click the TWO lines that leak concrete database and UI dependencies directly into the business rules, destroying independent deployability:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "import { pgPool } from '../database/postgresPool.js';",
+          "explanation": "FLAW 1: Importing a concrete PostgreSQL driver directly inside the business rules couples core policy to the database component, breaking plugin isolation and independent deployability."
+        },
+        {
+          "text": "export function evaluateLoan(applicant, notifierPort) {",
+          "explanation": "Clean business rule signature accepting a polymorphic notifier port."
+        },
+        {
+          "text": "  const ratio = applicant.debt / Math.max(1, applicant.income);",
+          "explanation": "Pure high-level domain calculation."
+        },
+        {
+          "text": "  const approved = applicant.creditScore >= 680 && ratio <= 0.36;",
+          "explanation": "Pure high-level approval policy."
+        },
+        {
+          "text": "  pgPool.query('INSERT INTO loan_decisions VALUES ($1, $2)', [applicant.id, approved]);",
+          "explanation": "Concrete SQL call caused by Flaw 1 (the import at line 1 created the source dependency)."
+        },
+        {
+          "text": "  document.querySelector('#loan-status').textContent = approved ? 'Approved' : 'Denied';",
+          "explanation": "FLAW 2: Directly mutating browser DOM UI elements inside the business rules couples core policy to the Web UI, preventing independent deployment and testing."
+        },
+        {
+          "text": "  notifierPort.notifyDecision({ applicantId: applicant.id, approved });",
+          "explanation": "Proper polymorphic boundary call through an injected port."
+        },
+        {
+          "text": "  return { approved, ratio };",
+          "explanation": "Clean domain return value."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        0,
+        5
+      ],
+      "overall_explanation": "Business rules must never import concrete database drivers (`postgresPool.js`) or touch browser DOM UI (`document.querySelector`); both should be injected as plugins that depend inward on the business rules."
+    },
+    {
+      "id": "ch5-q26",
+      "type": "free_response",
+      "bloom": "Deployability & Developability Synthesis",
+      "prompt": "Explain the difference between Independent Deployability and Independent Developability in Chapter 5, and explain how pointing UI and Database dependencies inward toward Business Rules makes both possible.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Define independent deployability and independent developability, and show how plugin boundaries connect them...",
+      "key_concepts": [
+        "By inverting dependencies via polymorphism, Business Rules never mention the UI or Database, so all three can be packaged into separate deployment units",
+        "Independent deployability means that when source code in one component (like UI or DB) changes, only that component needs to be redeployed—without affecting Business Rules",
+        "Independent developability follows directly: because modules can be deployed independently, separate teams can develop and release them autonomously"
+      ],
+      "model_answer": "When polymorphism is used to invert dependencies so that the UI and Database depend on the Business Rules rather than the other way around, the Business Rules never mention the UI or Database and can be packaged into their own separate deployment unit. Independent deployability means that when changes are made to the UI or Database, only that single component needs to be redeployed—with zero effect on the Business Rules. Independent developability flows directly from that: once components can be deployed independently, different teams can develop, test, and evolve each component in parallel without blocking one another.",
+      "overall_explanation": "Inverting dependencies decouples deployment units (Independent Deployability), which in turn decouples engineering teams (Independent Developability)."
+    },
+    {
+      "id": "ch5-q27",
+      "type": "mcq_single",
+      "bloom": "Virtual Dispatch Under the Hood",
+      "prompt": "How does Chapter 5 connect C++ virtual functions (`vtable`) to the C `struct FILE` example?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Every virtual function has a pointer slot in a `vtable`, derivative constructors load their function versions into that table, and virtual calls dispatch through it—the exact same pointer-to-function mechanism as `STDIN->read()`, automated safely by the language.",
+          "explanation": "Correct! Martin shows that C++ `vtable` dispatch is literally the C `FILE` function-pointer trick with compiler-enforced safety and zero manual convention overhead."
+        },
+        {
+          "text": "C++ `vtable`s avoid function pointers entirely by recompiling the entire program every time a method is called at runtime.",
+          "explanation": "Incorrect. `vtable`s are tables of function pointers resolved quickly at runtime via indirect calls, not runtime recompilation."
+        },
+        {
+          "text": "C++ `vtable`s are only used for `private` data fields and never for member functions.",
+          "explanation": "Incorrect. `vtable`s store pointers to virtual member functions, not data fields."
+        },
+        {
+          "text": "Unlike `struct FILE`, C++ `vtable`s require callers to manually assign every function pointer before invoking a method.",
+          "explanation": "Incorrect. Automating `vtable` initialization inside derivative constructors is precisely what eliminates manual function-pointer bugs."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "OO virtual dispatch (`vtable`s) is the exact same function-pointer mechanism as UNIX's `FILE` struct—made safe and automatic by the language."
+    },
+    {
+      "id": "ch5-q28",
+      "type": "claim_audit",
+      "bloom": "JavaScript Architecture Audit",
+      "prompt": "Audit this claim about applying Chapter 5's Object-Oriented principles in JavaScript:",
+      "instruction": "Select the appropriate verdict and defend your reasoning based on Chapter 5.",
+      "claim": "Because JavaScript is dynamically typed, lacks a runtime `interface` keyword, and has historically had weak encapsulation, it is impossible to apply Chapter 5's Dependency Inversion and plugin architecture in JavaScript.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Chapter 5 explicitly notes (Footnote 2) that OO languages like JavaScript, Python, Smalltalk, and Ruby have little enforced encapsulation—yet encapsulation is not what gives OO its architectural power",
+        "OO's architectural power comes from safe, convenient polymorphism (indirect transfer of control), which JavaScript supports natively via polymorphic objects/methods",
+        "By injecting repository, UI, or IO plugin objects conforming to expected method signatures, JavaScript business rules can invert every source code dependency cleanly"
+      ],
+      "model_answer": "This is a dangerous fallacy. Chapter 5 proves that compiler-enforced encapsulation is not what gives OO its architectural power—Footnote 2 even cites JavaScript alongside Smalltalk, Python, Lua, and Ruby. The real power of OO is safe, convenient polymorphism to invert source code dependencies. In JavaScript, high-level business rules simply call methods on injected polymorphic port objects without importing concrete database or UI modules, achieving full Dependency Inversion and plugin architecture.",
+      "overall_explanation": "JavaScript's native object polymorphism easily inverts source dependencies and decouples core business policy from database, UI, and IO plugins."
+    },
+    {
+      "id": "ch5-q29",
+      "type": "js_code",
+      "bloom": "Dependency-Inverted Use Case Lab in JavaScript",
+      "prompt": "Apply Chapter 5's Figure 5.3 plugin architecture in JavaScript by implementing `processRenewal(accountId, repoPort, presenterPort)`. The business rules must contain ZERO database or UI details—interacting only through the injected `repoPort` and `presenterPort` plugins.",
+      "instruction": "Implement `processRenewal(accountId, repoPort, presenterPort)`:\n1. Fetch `const account = repoPort.findById(accountId);`\n2. If `!account`: call `presenterPort.showFailure({ accountId, reason: 'NOT_FOUND' })` and return `{ renewed: false, reason: 'NOT_FOUND' }`.\n3. If `!account.active`: call `presenterPort.showFailure({ accountId, reason: 'INACTIVE' })` and return `{ renewed: false, reason: 'INACTIVE' }`.\n4. Otherwise compute `base = account.tier === 'pro' ? 50 : 20`. If `account.yearsActive >= 3`, apply a 20% loyalty discount (`base * 0.8`). Round to 2 decimals (`Number(amount.toFixed(2))`).\n5. Call `repoPort.recordCharge({ accountId, amount })` and `presenterPort.showSuccess({ accountId, amount })`, then return `{ renewed: true, amount }`.",
+      "starter_code": "function processRenewal(accountId, repoPort, presenterPort) {\n  // Pure business rules using injected repoPort and presenterPort plugins\n  \n}",
+      "test_cases": [
+        {
+          "label": "Active pro member with 4 years loyalty receives 20% discount and notifies DB + UI plugins",
+          "call": "(() => { const charges = []; const ui = []; const repo = { findById: (id) => ({ id, active: true, tier: 'pro', yearsActive: 4 }), recordCharge: (c) => charges.push(c) }; const presenter = { showSuccess: (m) => ui.push({ ok: true, ...m }), showFailure: (m) => ui.push({ ok: false, ...m }) }; const res = processRenewal('acct-1', repo, presenter); return { res, charges, ui }; })()",
+          "expected": {
+            "res": {
+              "renewed": true,
+              "amount": 40
+            },
+            "charges": [
+              {
+                "accountId": "acct-1",
+                "amount": 40
+              }
+            ],
+            "ui": [
+              {
+                "ok": true,
+                "accountId": "acct-1",
+                "amount": 40
+              }
+            ]
+          }
+        },
+        {
+          "label": "Inactive account triggers presenter failure without recording a charge",
+          "call": "(() => { const charges = []; const ui = []; const repo = { findById: (id) => ({ id, active: false, tier: 'basic', yearsActive: 1 }), recordCharge: (c) => charges.push(c) }; const presenter = { showSuccess: (m) => ui.push(m), showFailure: (m) => ui.push(m) }; const res = processRenewal('acct-2', repo, presenter); return { res, charges, ui }; })()",
+          "expected": {
+            "res": {
+              "renewed": false,
+              "reason": "INACTIVE"
+            },
+            "charges": [],
+            "ui": [
+              {
+                "accountId": "acct-2",
+                "reason": "INACTIVE"
+              }
+            ]
+          }
+        },
+        {
+          "label": "Missing account triggers NOT_FOUND failure cleanly",
+          "call": "(() => { const ui = []; const repo = { findById: () => null, recordCharge: () => { throw new Error('should not charge'); } }; const presenter = { showSuccess: () => {}, showFailure: (m) => ui.push(m) }; const res = processRenewal('ghost', repo, presenter); return { res, ui }; })()",
+          "expected": {
+            "res": {
+              "renewed": false,
+              "reason": "NOT_FOUND"
+            },
+            "ui": [
+              {
+                "accountId": "ghost",
+                "reason": "NOT_FOUND"
+              }
+            ]
+          }
+        }
+      ],
+      "model_answer": "function processRenewal(accountId, repoPort, presenterPort) {\n  const account = repoPort.findById(accountId);\n  if (!account) {\n    presenterPort.showFailure({ accountId, reason: 'NOT_FOUND' });\n    return { renewed: false, reason: 'NOT_FOUND' };\n  }\n  if (!account.active) {\n    presenterPort.showFailure({ accountId, reason: 'INACTIVE' });\n    return { renewed: false, reason: 'INACTIVE' };\n  }\n  const base = account.tier === 'pro' ? 50 : 20;\n  const discounted = account.yearsActive >= 3 ? base * 0.8 : base;\n  const amount = Number(discounted.toFixed(2));\n  repoPort.recordCharge({ accountId, amount });\n  presenterPort.showSuccess({ accountId, amount });\n  return { renewed: true, amount };\n}",
+      "overall_explanation": "`processRenewal` embodies Figure 5.3: the business rules never mention SQL, REST, or HTML, so any database or UI adapter can plug in and be deployed or developed independently."
+    },
+    {
+      "id": "ch5-q30",
+      "type": "free_response",
+      "bloom": "Architect's Final Synthesis of OO",
+      "prompt": "Synthesize Chapter 5's overarching answer to 'What is Object-Oriented Programming?' from a software architect's perspective, contrasting it with traditional definitions focused on encapsulation, inheritance, or modeling the real world.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Contrast the traditional textbook myths with Martin's architectural definition of OO, plugin boundaries, and high-level policies...",
+      "key_concepts": [
+        "Encapsulation was actually weakened compared to C, inheritance only added convenience (half-point), and 'modeling the real world' is vague",
+        "To the software architect, OO is the ability—through safe, convenient polymorphism—to gain absolute control over every source code dependency in the system",
+        "This enables a plugin architecture where high-level policies remain independent of low-level details, which can be deployed and developed independently"
+      ],
+      "model_answer": "While textbooks often define OO as modeling the real world or combining encapsulation, inheritance, and polymorphism, Robert C. Martin demonstrates that C already had better encapsulation and simulated single inheritance via struct layouts. From a software architect's standpoint, OO is the ability—through safe, convenient polymorphism—to gain absolute control over every source code dependency in the system. By inverting dependencies with interfaces, the architect builds a plugin architecture in which high-level policy modules remain completely independent of low-level details like UIs and databases, allowing those plugin modules to be deployed and developed independently.",
+      "overall_explanation": "OO's enduring architectural gift is neither encapsulation nor real-world modeling—it is safe polymorphism granting total control over source code dependencies."
+    }
+  ]
+}

@@ -1,0 +1,967 @@
+{
+  "chapter": 6,
+  "part": "PART II · Starting with the Bricks: Programming Paradigms",
+  "title": "Functional Programming",
+  "subtitle": "Immutability, concurrency safety, segregation of mutability, transactional memory, event sourcing, and why the essence of software hasn't changed since 1946.",
+  "description": "30 deep-drilling interactive questions covering Church's lambda-calculus, lazy infinite sequences, why variables in functional languages do not vary, race conditions and deadlocks, segregation of mutability, Clojure's compare-and-swap atoms, CR-only event sourcing, and Part II's grand synthesis.",
+  "released_on": "2026-11-28",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch6-q01",
+      "type": "mcq_single",
+      "bloom": "Comparing Imperative vs. Functional State",
+      "prompt": "When comparing the Java `Squint` loop (`for (int i=0; i<25; i++)`) against the Clojure expression `(println (take 25 (map (fn [x] (* x x)) (range))))`, what dramatic difference does Robert C. Martin highlight?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "The Java program relies on a mutable loop control variable `i` that changes state during execution, whereas the Clojure program initializes `x` per call and never modifies any variable.",
+          "explanation": "Correct! Martin contrasts Java's mutating `i` with Clojure's immutable `x`, leading to his famous summary: 'Variables in functional languages do not vary.'"
+        },
+        {
+          "text": "The Java program computes the first 25 cubes while the Clojure program computes the first 25 squares.",
+          "explanation": "Incorrect. Both programs print the exact same output—the squares of the first 25 integers starting at 0."
+        },
+        {
+          "text": "The Clojure program runs without calling any functions, whereas the Java program calls four nested functions.",
+          "explanation": "Incorrect. The Clojure program explicitly composes four functions—`range`, `map`, `take`, and `println`—plus the anonymous squaring function `(fn [x] (* x x))`."
+        },
+        {
+          "text": "The Java program allocates an infinite list in heap memory while Clojure pre-allocates a fixed 25-byte stack array.",
+          "explanation": "Incorrect. Java iterates with a single mutating counter `i`, while Clojure constructs lazy never-ending sequences and materializes only the first 25 elements."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "The core distinction is mutability: Java mutates loop variable `i` in place, whereas functional Clojure initializes symbols without ever mutating them."
+    },
+    {
+      "id": "ch6-q02",
+      "type": "order_steps",
+      "bloom": "Tracing Functional Pipeline Composition",
+      "prompt": "Order the four inside-out evaluation stages of Chapter 6's Clojure squares pipeline `(println (take 25 (map (fn [x] (* x x)) (range))))` from innermost (1) to outermost (4):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from innermost call (1) to outermost output (4).",
+      "items": [
+        "`(range)` returns a lazy, never-ending list of integers starting with 0.",
+        "`(map (fn [x] (* x x)) ...)` applies the anonymous squaring function to each element, producing a new never-ending list of all squares.",
+        "`(take 25 ...)` pulls and returns a new list containing only the first 25 squared elements.",
+        "`(println ...)` prints the resulting list of the first 25 squares of integers."
+      ],
+      "initial_order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Reading from the innermost expression outward: `range` generates integers, `map` squares them lazily, `take` bounds the stream to 25 items, and `println` prints the result."
+    },
+    {
+      "id": "ch6-q03",
+      "type": "cloze_bank",
+      "bloom": "Immutability & Concurrency Root Cause",
+      "prompt": "Complete Robert C. Martin's architectural explanation of why variable mutability matters so deeply in concurrent systems:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "All {{1}}, {{2}} conditions, and {{3}} problems are due to {{4}} variables. You cannot have deadlocks without mutable {{5}}.",
+      "blanks": [
+        {
+          "answer": "race conditions"
+        },
+        {
+          "answer": "deadlock"
+        },
+        {
+          "answer": "concurrent update"
+        },
+        {
+          "answer": "mutable"
+        },
+        {
+          "answer": "locks"
+        }
+      ],
+      "word_bank": [
+        "race conditions",
+        "deadlock",
+        "concurrent update",
+        "mutable",
+        "locks",
+        "polymorphic",
+        "recursion",
+        "pointers"
+      ],
+      "overall_explanation": "Every classic concurrency hazard—race conditions, deadlocks, and concurrent update anomalies—requires mutable state (and mutable locks); without mutation, none of them can occur."
+    },
+    {
+      "id": "ch6-q04",
+      "type": "mcq_single",
+      "bloom": "Lazy Evaluation Mechanics",
+      "prompt": "In Chapter 6's Clojure example, `(range)` returns a 'never-ending list' of all integers starting from 0. Why doesn't this immediately exhaust memory or hang forever?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "No element of the never-ending list is evaluated until it is actually accessed, so `(take 25 ...)` causes only the first 25 elements to be created.",
+          "explanation": "Correct! Lazy evaluation defers computing each element until a consumer requests it, allowing conceptually infinite sequences to be composed cleanly in finite memory."
+        },
+        {
+          "text": "Clojure secretly caps `(range)` at 100 integers behind the scenes to avoid crashing.",
+          "explanation": "Incorrect. `(range)` is genuinely unbounded; it stays finite in memory solely because elements are computed on demand."
+        },
+        {
+          "text": "Because `println` kills the infinite background thread after 25 milliseconds.",
+          "explanation": "Incorrect. There is no background thread or timer; `(take 25 ...)` deterministically stops pulling elements after 25 items."
+        },
+        {
+          "text": "Because modern CPUs have infinite RAM for storing infinite lists.",
+          "explanation": "Incorrect. RAM is finite—which is why Chapter 6 goes on to discuss architectural compromises when pure immutability meets finite resources."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Lazy sequences defer element creation until access, so composing `(take 25 ...)` over an infinite `(range)` evaluates only 25 elements."
+    },
+    {
+      "id": "ch6-q05",
+      "type": "match_pairs",
+      "bloom": "Functional Architecture Patterns",
+      "prompt": "Match each functional architecture strategy or primitive in Chapter 6 to its exact mechanism:",
+      "instruction": "Click a concept on the left, then click its matching mechanism on the right.",
+      "pairs": [
+        {
+          "left": "Segregation of Mutability",
+          "right": "Partitioning an application into purely functional immutable components and isolated components permitted to mutate state"
+        },
+        {
+          "left": "Transactional Memory",
+          "right": "Treating mutable variables in RAM like database records on disk using a transaction- or retry-based protection scheme"
+        },
+        {
+          "left": "Compare-and-Swap (`swap!` / `atom`)",
+          "right": "Reading current state, computing a candidate value, locking and verifying the value did not change, and retrying on conflict"
+        },
+        {
+          "left": "Event Sourcing",
+          "right": "Storing only immutable transactions (CR, no updates or deletes) and computing current state by replaying them"
+        }
+      ],
+      "right_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "overall_explanation": "Because storage and CPU speed are finite, architects combine Segregation of Mutability, Transactional Memory (like compare-and-swap atoms), and Event Sourcing to capture immutability's concurrency safety."
+    },
+    {
+      "id": "ch6-q06",
+      "type": "mcq_multi",
+      "bloom": "Practicability of Immutability",
+      "prompt": "Which of the following statements accurately reflect Chapter 6's analysis of whether immutability is practicable in real-world software architectures? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Pure, unconditional immutability would always be practicable if we had infinite storage and infinite processor speed.",
+          "explanation": "Correct! Martin notes that lacking infinite storage and speed requires practical architectural compromises."
+        },
+        {
+          "text": "Segregating applications into purely functional immutable components and guarded mutable components is one of the most common practical compromises.",
+          "explanation": "Correct! Pushing logic into immutable components while shielding the minimal mutable boundary with transactional memory makes immutability practical."
+        },
+        {
+          "text": "Event sourcing becomes practical over an application's reasonable lifetime by pairing abundant modern storage/CPU with periodic state snapshots (such as every midnight).",
+          "explanation": "Correct! Midnight checkpoints avoid replaying transactions from the beginning of time while preserving an immutable append-only log."
+        },
+        {
+          "text": "Even with zero mutable variables anywhere in the system, multi-threaded applications still experience frequent race conditions and deadlocks.",
+          "explanation": "Incorrect. Chapter 6 states the exact opposite: you cannot have a race condition, concurrent update problem, or deadlock if no variable or lock is ever mutated."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Infinite resources would make pure immutability trivial; in the real world, Segregation of Mutability, Transactional Memory, and Event Sourcing with snapshots make it highly practical."
+    },
+    {
+      "id": "ch6-q07",
+      "type": "spot_flaw",
+      "bloom": "Hidden Mutation Audit in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript invoice mapper claims to be a pure immutable functional component, yet TWO lines introduce hidden shared-state mutation and in-place input mutation that break functional safety. Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "let sharedLineCounter = 0;",
+          "explanation": "Module-level mutable variable setting up a hidden concurrency hazard."
+        },
+        {
+          "text": "function buildImmutableInvoiceLines(rawItems, taxRate) {",
+          "explanation": "Pure function signature."
+        },
+        {
+          "text": "  return rawItems.map((item) => {",
+          "explanation": "Using `.map()` to derive a new array."
+        },
+        {
+          "text": "    const seq = ++sharedLineCounter;",
+          "explanation": "FLAW 1: Mutating the external `sharedLineCounter` variable inside a supposed pure transformation introduces shared mutable state and race/ordering hazards across concurrent calls."
+        },
+        {
+          "text": "    const lineTotal = Number((item.price * item.qty * (1 + taxRate)).toFixed(2));",
+          "explanation": "Pure local constant calculation."
+        },
+        {
+          "text": "    item.computedTotal = lineTotal;",
+          "explanation": "FLAW 2: Mutating the caller's `item` object in place breaks immutability and exposes any concurrent readers of `rawItems` to unexpected state changes."
+        },
+        {
+          "text": "    return Object.freeze({ seq, sku: item.sku, lineTotal });",
+          "explanation": "Returning a fresh frozen object is clean."
+        },
+        {
+          "text": "  });",
+          "explanation": "Closing map callback."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing function brace."
+        }
+      ],
+      "flawed_indices": [
+        3,
+        5
+      ],
+      "overall_explanation": "Even inside `.map()`, mutating an outer shared counter (`++sharedLineCounter`) or mutating input objects in place (`item.computedTotal = ...`) destroys functional purity; use the `.map((item, idx) => ...)` index and return fresh immutable objects instead."
+    },
+    {
+      "id": "ch6-q08",
+      "type": "mcq_single",
+      "bloom": "Segregation of Mutability Design Rule",
+      "prompt": "When designing an architecture with Segregation of Mutability (Figure 6.1), where does Robert C. Martin advise architects to place the bulk of the application's processing code?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Push as much processing as possible into the immutable components, and drive as much code as possible OUT of the components that must allow mutation.",
+          "explanation": "Correct! Minimizing the code surface inside mutable components keeps concurrency protection (like transactional memory) small, auditable, and resilient."
+        },
+        {
+          "text": "Move all business rules inside the mutable transactional-memory layer so everything executes under one global lock.",
+          "explanation": "Incorrect. Packing processing into mutable locked components maximizes contention, deadlock risk, and complexity—the exact opposite of Martin's advice."
+        },
+        {
+          "text": "Split code evenly 50/50 between mutable and immutable components so every module mutates at least one variable.",
+          "explanation": "Incorrect. The goal is to shrink mutable components to the absolute minimum, not split code evenly."
+        },
+        {
+          "text": "Avoid using any transactional protection on mutable components because immutable components automatically lock them.",
+          "explanation": "Incorrect. Immutable components cannot magically protect mutable state; mutable components must explicitly use transactional memory or equivalent concurrency discipline."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Keep mutable components as thin and strictly guarded as possible while pushing maximum computation into purely functional, immutable components."
+    },
+    {
+      "id": "ch6-q09",
+      "type": "js_code",
+      "bloom": "Lazy Infinite Sequence Pipeline Lab in JavaScript",
+      "prompt": "Translate Chapter 6's Clojure lazy pipeline `(take 25 (map (fn [x] (* x x)) (range)))` into idiomatic ES2024 JavaScript generators so never-ending streams evaluate lazily on demand without hanging.",
+      "instruction": "Implement ALL FOUR top-level functions:\n1. `function* rangeStream(start = 0)`: lazy infinite generator yielding `start`, `start + 1`, `start + 2`, ...\n2. `function* mapStream(fn, iterable)`: lazy generator yielding `fn(value)` for each accessed item of `iterable`.\n3. `function takeN(count, iterable)`: pulls at most `count` items (returning frozen `[]` if `count <= 0`) from `iterable` and returns a frozen array (`Object.freeze(result)`).\n4. `function firstNSquares(count)`: composes `takeN(count, mapStream((x) => x * x, rangeStream(0)))`.",
+      "starter_code": "function* rangeStream(start = 0) {\n  \n}\n\nfunction* mapStream(fn, iterable) {\n  \n}\n\nfunction takeN(count, iterable) {\n  \n}\n\nfunction firstNSquares(count) {\n  \n}",
+      "test_cases": [
+        {
+          "label": "Computes first 5 squares lazily and returns a frozen array",
+          "call": "(() => { const res = firstNSquares(5); return { values: [...res], frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "values": [
+              0,
+              1,
+              4,
+              9,
+              16
+            ],
+            "frozen": true
+          }
+        },
+        {
+          "label": "Matches Chapter 6's first 25 squares (0^2 through 24^2 = 576)",
+          "call": "(() => { const res = firstNSquares(25); return { length: res.length, first: res[0], last: res[24], frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "length": 25,
+            "first": 0,
+            "last": 576,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Composes custom rangeStream start + mapStream + takeN lazily without hanging",
+          "call": "(() => [...takeN(3, mapStream((x) => x + 10, rangeStream(100)))])()",
+          "expected": [
+            110,
+            111,
+            112
+          ]
+        }
+      ],
+      "model_answer": "function* rangeStream(start = 0) {\n  let n = start;\n  while (true) {\n    yield n;\n    n += 1;\n  }\n}\n\nfunction* mapStream(fn, iterable) {\n  for (const item of iterable) {\n    yield fn(item);\n  }\n}\n\nfunction takeN(count, iterable) {\n  const out = [];\n  if (count <= 0) return Object.freeze(out);\n  for (const item of iterable) {\n    out.push(item);\n    if (out.length >= count) break;\n  }\n  return Object.freeze(out);\n}\n\nfunction firstNSquares(count) {\n  return takeN(count, mapStream((x) => x * x, rangeStream(0)));\n}",
+      "overall_explanation": "JavaScript generator pipelines mirror Clojure's lazy sequences: `rangeStream` and `mapStream` represent unbounded streams, yet `takeN` pulls only the exact requested elements."
+    },
+    {
+      "id": "ch6-q10",
+      "type": "cloze_typed",
+      "bloom": "Event Sourcing Acronym Precision Recall",
+      "prompt": "Complete Robert C. Martin's memorable observation about how Event Sourcing transforms traditional database operations:",
+      "instruction": "Type the two exact acronyms into the blanks.",
+      "template": "Nothing ever gets deleted or updated from such a data store. As a consequence, our applications are not {{1}}; they are just {{2}}.",
+      "blanks": [
+        {
+          "answer": "CRUD",
+          "accepted": [
+            "CRUD",
+            "crud"
+          ],
+          "placeholder": "4-letter acronym"
+        },
+        {
+          "answer": "CR",
+          "accepted": [
+            "CR",
+            "cr"
+          ],
+          "placeholder": "2-letter acronym"
+        }
+      ],
+      "overall_explanation": "Because Event Sourcing only Creates (appends) and Reads transactions—never Updating or Deleting them—applications shift from CRUD to CR, eliminating concurrent update bugs on the data store."
+    },
+    {
+      "id": "ch6-q11",
+      "type": "classify_buckets",
+      "bloom": "Segregation of Mutability Triage",
+      "prompt": "Classify each module in a Node.js banking service into 'Immutable Functional Component' or 'Segregated Mutable Component':",
+      "instruction": "Click an item card, then click the appropriate architectural bucket.",
+      "buckets": [
+        "Immutable Functional Component",
+        "Segregated Mutable Component"
+      ],
+      "items": [
+        {
+          "text": "Pure `calculateInterest(principal, rate, days)` returning a new rounded number without side effects.",
+          "bucket": "Immutable Functional Component"
+        },
+        {
+          "text": "An in-memory `Atom` reference updating a shared active-session counter via compare-and-swap retries.",
+          "bucket": "Segregated Mutable Component"
+        },
+        {
+          "text": "Pure `replayLedger(events)` reducing an array of immutable transaction objects into a frozen balance summary.",
+          "bucket": "Immutable Functional Component"
+        },
+        {
+          "text": "A transactional state coordinator acquiring locks to update two interdependent account rows atomically.",
+          "bucket": "Segregated Mutable Component"
+        },
+        {
+          "text": "Pure `evaluateFraudRules(tx, history)` returning a frozen risk score and reason list.",
+          "bucket": "Immutable Functional Component"
+        },
+        {
+          "text": "A bounded in-memory LRU cache evicting and overwriting keys under concurrent HTTP requests.",
+          "bucket": "Segregated Mutable Component"
+        }
+      ],
+      "overall_explanation": "Keep pure calculations, rule evaluations, and event reducers in immutable functional components; isolate shared counters, caches, and transactional state commits inside minimal mutable boundaries."
+    },
+    {
+      "id": "ch6-q12",
+      "type": "free_response",
+      "bloom": "Transactional Memory & Compare-and-Swap Explanation",
+      "prompt": "Explain how Clojure's `atom` and `swap!` implement transactional memory using the compare-and-swap algorithm, and explain the specific limitation Robert C. Martin warns about when scaling beyond simple apps.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Trace read -> compute -> lock & compare -> commit/retry, then explain the multi-variable limitation...",
+      "key_concepts": [
+        "Transactional memory treats variables in memory like database records using transaction- or retry-based protection",
+        "swap! reads the atom's value, computes the new value via the given function (like inc), locks and compares against the original read value, commits if unchanged, or releases the lock and retries from the start if changed",
+        "While adequate for single independent variables in simple apps, an atom cannot fully safeguard against concurrent updates and deadlocks when multiple dependent variables must change consistently together"
+      ],
+      "model_answer": "Transactional memory protects mutable variables in RAM much like a database protects records on disk, using transaction- or retry-based schemes. Clojure's `swap!` executes compare-and-swap on an `atom`: it reads the current value, passes it to a pure function like `inc` to compute a new value, then locks the atom and compares its current value against the originally read value—storing the new value and releasing the lock if they match, or releasing the lock and retrying from the beginning if another thread modified it. Martin notes that while `atom` works well for simple single-variable cases, it cannot completely safeguard against concurrent update anomalies and deadlocks when multiple dependent variables are involved, which require more elaborate transactional facilities.",
+      "overall_explanation": "Compare-and-swap atoms safely guard a single mutable variable via optimistic retries, whereas multiple interdependent variables require richer transactional coordination."
+    },
+    {
+      "id": "ch6-q13",
+      "type": "mcq_single",
+      "bloom": "Evaluating Atom Limitations",
+      "prompt": "According to Chapter 6, when does a simple compare-and-swap `atom` facility become insufficient on its own?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "When multiple dependent variables must be coordinated together, where a single atom cannot completely safeguard against concurrent updates and deadlocks.",
+          "explanation": "Correct! Chapter 6 explicitly notes that `atom` is adequate for simple single-variable apps, but multiple dependent variables require more elaborate transactional facilities."
+        },
+        {
+          "text": "Whenever a counter needs to be incremented more than 25 times in a row.",
+          "explanation": "Incorrect. An `atom` can safely handle millions of single-variable compare-and-swap increments."
+        },
+        {
+          "text": "Whenever the application runs on a processor with more than one core.",
+          "explanation": "Incorrect. Multi-core concurrency is the very reason compare-and-swap atoms exist in the first place!"
+        },
+        {
+          "text": "Whenever the value stored inside the atom is an integer instead of a string.",
+          "explanation": "Incorrect. Chapter 6's own `atom` example stores the integer `0` and increments it via `(swap! counter inc)`."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Single-variable compare-and-swap works cleanly in isolation, yet coordinating invariants across multiple dependent variables demands stronger multi-variable transactional mechanisms."
+    },
+    {
+      "id": "ch6-q14",
+      "type": "claim_audit",
+      "bloom": "Critical Evaluation of Event Sourcing",
+      "prompt": "Audit this architectural skepticism about Event Sourcing against Robert C. Martin's argument in Chapter 6:",
+      "instruction": "Choose the appropriate verdict and defend it using concrete facts from Chapter 6.",
+      "claim": "Event sourcing is a purely academic fantasy that could never work in real everyday developer software—storing every historical transaction instead of mutating state in place would quickly overwhelm storage and CPU.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Modern hardware executes billions of instructions per second with billions of bytes of RAM and trillions of bytes of cheap offline storage—more than enough for the reasonable lifetime of many applications",
+        "Periodic shortcuts (such as saving a computed state snapshot every midnight) bound replay time so queries only process transactions since midnight",
+        "Martin's clincher example: this is literally how every source code control system (e.g., Git) works in everyday engineering"
+      ],
+      "model_answer": "This is a dangerous fallacy. While event sourcing might sound absurd at first glance, Chapter 6 points out that we don't need it to run forever—only for the reasonable lifetime of an application—and modern computers offer billions of instructions per second, billions of bytes of RAM, and trillions of bytes of cheap storage. Moreover, periodic snapshots (such as computing and saving state every midnight) keep replay fast while keeping the data store CR-only and free of concurrent update issues. Best of all, Martin reminds us that this exact append-only history model is how every source code control system works every day.",
+      "overall_explanation": "Abundant modern storage, periodic snapshots, and the everyday success of source code control systems prove Event Sourcing is thoroughly practical."
+    },
+    {
+      "id": "ch6-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Functional Architecture",
+      "prose_mode": true,
+      "prompt": "A teammate drafted these six study notes on Chapter 6. Click the TWO sentences that directly contradict Robert C. Martin's actual argument:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "Functional programming is grounded in Alonzo Church's 1930s lambda-calculus, and its core principle is that variables do not vary.",
+          "explanation": "Accurate! Church invented lambda-calculus in the 1930s, and functional variables are initialized rather than mutated."
+        },
+        {
+          "text": "All race conditions, deadlocks, and concurrent update problems stem from mutable variables and mutable locks.",
+          "explanation": "Accurate! Without mutable variables or mutable locks, none of those concurrency failures can happen."
+        },
+        {
+          "text": "Because deadlocks happen independently of locks and mutable state, making an entire application purely immutable cannot eliminate deadlocks.",
+          "explanation": "FLAW 1: Chapter 6 explicitly states 'You cannot have deadlocks without mutable locks' and that all concurrency problems vanish if there are no mutable variables."
+        },
+        {
+          "text": "In Segregation of Mutability, architects should push as much logic as possible into immutable components and keep mutable components minimal and transactionally guarded.",
+          "explanation": "Accurate! That matches Figure 6.1 and Martin's architectural guidance."
+        },
+        {
+          "text": "Event sourcing saves disk space by running SQL UPDATE and DELETE statements to erase old bank transactions every time a balance is read.",
+          "explanation": "FLAW 2: In Event Sourcing, NOTHING is ever updated or deleted—applications become CR (Create/Read) rather than CRUD, and periodic snapshots supplement rather than erase the append-only log."
+        },
+        {
+          "text": "The rules and essence of software—sequence, selection, iteration, and indirection—have remained unchanged since Alan Turing wrote the first electronic computer code in 1946.",
+          "explanation": "Accurate! This is Chapter 6's closing thesis on the enduring essence of software."
+        }
+      ],
+      "flawed_indices": [
+        2,
+        4
+      ],
+      "overall_explanation": "Pure immutability eliminates deadlocks completely (no mutable locks), and Event Sourcing never updates or deletes historical transactions (CR, not CRUD)."
+    },
+    {
+      "id": "ch6-q16",
+      "type": "match_pairs",
+      "bloom": "Historical Figures & Proof Points",
+      "prompt": "Match each person or real-world system referenced in Chapter 6 to its exact role in the chapter:",
+      "instruction": "Click an item on the left, then click its corresponding role on the right.",
+      "pairs": [
+        {
+          "left": "Alonzo Church (1930s)",
+          "right": "Invented lambda-calculus, forming the mathematical foundation of functional programming before electronic computers existed"
+        },
+        {
+          "left": "Alan Turing (1946)",
+          "right": "Wrote the very first code to execute in an electronic computer, governed by the same software rules we follow today"
+        },
+        {
+          "left": "Greg Young",
+          "right": "Credited in Chapter 6's footnotes for teaching Robert C. Martin the concept of Event Sourcing"
+        },
+        {
+          "left": "Source Code Control Systems",
+          "right": "Everyday proof that storing immutable change history rather than mutating state in place works reliably at scale"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Church (1930s) laid the mathematical bedrock, Turing (1946) wrote the first electronic code under the same four fundamentals, Greg Young taught Martin Event Sourcing, and version control proves Event Sourcing works daily."
+    },
+    {
+      "id": "ch6-q17",
+      "type": "mcq_single",
+      "bloom": "Bounding Event Replay Cost",
+      "prompt": "In Chapter 6's banking Event Sourcing example, how can an architect avoid replaying millions of historical transactions from the beginning of time on every balance lookup without breaking CR immutability?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Compute and save an immutable state snapshot periodically (such as every midnight), so queries only replay transactions recorded since midnight.",
+          "explanation": "Correct! Periodic snapshots bound replay CPU time while keeping both the transaction log and the snapshots append-only (no updates or deletes)."
+        },
+        {
+          "text": "Run an `UPDATE` statement on the customer's balance column on every deposit and delete the transaction row immediately.",
+          "explanation": "Incorrect. That abandons Event Sourcing altogether and reintroduces mutable CRUD state and concurrent update hazards."
+        },
+        {
+          "text": "Limit every customer account to a maximum of 25 lifetime transactions.",
+          "explanation": "Incorrect. Artificial lifetime caps aren't needed—midnight snapshots let accounts process unbounded transactions efficiently."
+        },
+        {
+          "text": "Recompute balances only once a year and return stale balances for the remaining 364 days.",
+          "explanation": "Incorrect. Snapshots are combined with replaying transactions since the snapshot so balances are always completely up to date."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Midnight snapshots act as read shortcuts: you start from the latest snapshot and replay only the small set of transactions appended since then."
+    },
+    {
+      "id": "ch6-q18",
+      "type": "order_steps",
+      "bloom": "Compare-and-Swap Execution Trace",
+      "prompt": "Order the four exact steps of Clojure's compare-and-swap (`swap! counter inc`) algorithm as described in Chapter 6:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from initial read (1) to commit or retry (4).",
+      "items": [
+        "Read the current value stored in `counter`.",
+        "Pass that read value to `inc` to compute the candidate new value.",
+        "Lock `counter` and compare its current value to the original value that was passed to `inc`.",
+        "If unchanged, store the new value in `counter` and release the lock; otherwise release the lock and retry from the beginning."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Compare-and-swap computes optimistically outside the lock, then locks briefly to verify nothing changed—committing on match or retrying cleanly on conflict."
+    },
+    {
+      "id": "ch6-q19",
+      "type": "cloze_bank",
+      "bloom": "Part II Three-Paradigm Grand Synthesis",
+      "prompt": "Complete Robert C. Martin's Part II summary from the Conclusion of Chapter 6:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "Structured programming is discipline imposed upon {{1}} transfer of control. Object-oriented programming is discipline imposed upon {{2}} transfer of control. Functional programming is discipline imposed upon variable {{3}}. Software is composed of sequence, selection, iteration, and {{4}}.",
+      "blanks": [
+        {
+          "answer": "direct"
+        },
+        {
+          "answer": "indirect"
+        },
+        {
+          "answer": "assignment"
+        },
+        {
+          "answer": "indirection"
+        }
+      ],
+      "word_bank": [
+        "direct",
+        "indirect",
+        "assignment",
+        "indirection",
+        "inheritance",
+        "encapsulation",
+        "concurrency",
+        "reflection"
+      ],
+      "overall_explanation": "All of software reduces to sequence, selection, iteration, and indirection—disciplined respectively by structured programming (direct control), OOP (indirect control), and functional programming (assignment)."
+    },
+    {
+      "id": "ch6-q20",
+      "type": "mcq_multi",
+      "bloom": "Event Sourcing Architectural Properties",
+      "prompt": "Which of the following statements about Event Sourcing in Chapter 6 are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Instead of storing and mutating current account balances, Event Sourcing stores only the immutable transactions and derives state by applying them.",
+          "explanation": "Correct! State is a pure derivation over the transaction history rather than mutable in-place storage."
+        },
+        {
+          "text": "Because nothing is ever updated or deleted in the data store, applications shift from CRUD to CR (Create and Read only).",
+          "explanation": "Correct! Eliminating Update and Delete turns the store into an append-only CR ledger."
+        },
+        {
+          "text": "Because neither updates nor deletions occur in the data store, there cannot be any concurrent update issues on stored records.",
+          "explanation": "Correct! Concurrent update conflicts require mutating existing records in place."
+        },
+        {
+          "text": "When a customer receives a refund, Event Sourcing requires modifying the original deposit record in place to lower its amount.",
+          "explanation": "Incorrect. Modifying an existing record violates CR immutability; a refund is recorded by appending a new immutable compensating transaction."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Event Sourcing stores append-only transactions (CR, never CRUD), derives current state via replay/snapshots, and eliminates in-place concurrent update hazards."
+    },
+    {
+      "id": "ch6-q21",
+      "type": "js_code",
+      "bloom": "Compare-and-Swap Atom Lab in JavaScript",
+      "prompt": "Translate Chapter 6's Clojure `atom` and `swap!` compare-and-swap transactional memory mechanism into ES2024 JavaScript. Implement `createAtom(initialValue)` so concurrent/interleaved updates trigger a clean compare-and-swap retry with zero lost updates.",
+      "instruction": "Implement `createAtom(initialValue)` returning `{ deref(), swap(updaterFn), stats() }`:\n- Maintain private `current = initialValue`, `commits = 0`, and `retries = 0`.\n- `deref()` returns `current`.\n- `swap(updaterFn)` loops:\n  1. Capture `const snapshot = current;`\n  2. Compute `const candidate = updaterFn(snapshot);`\n  3. Compare `Object.is(current, snapshot)`:\n     - If true: set `current = candidate`, increment `commits`, and return `current`.\n     - If false (an interleaved update changed `current` while `updaterFn` was running): increment `retries` and repeat from step 1!\n- `stats()` returns `{ commits, retries }`.",
+      "starter_code": "function createAtom(initialValue) {\n  // Implement Clojure-style atom with compare-and-swap retry loop\n  \n}",
+      "test_cases": [
+        {
+          "label": "Basic swap! increments counter cleanly with 0 retries",
+          "call": "(() => { const counter = createAtom(0); counter.swap((n) => n + 1); counter.swap((n) => n + 5); return { value: counter.deref(), stats: counter.stats() }; })()",
+          "expected": {
+            "value": 6,
+            "stats": {
+              "commits": 2,
+              "retries": 0
+            }
+          }
+        },
+        {
+          "label": "Simulated concurrent interleaved swap triggers compare-and-swap retry with zero lost updates",
+          "call": "(() => { const counter = createAtom(10); let interfered = false; const finalVal = counter.swap((n) => { if (!interfered) { interfered = true; counter.swap((x) => x + 100); } return n + 1; }); return { finalVal, deref: counter.deref(), stats: counter.stats() }; })()",
+          "expected": {
+            "finalVal": 111,
+            "deref": 111,
+            "stats": {
+              "commits": 2,
+              "retries": 1
+            }
+          }
+        },
+        {
+          "label": "Works with immutable object state transitions",
+          "call": "(() => { const state = createAtom(Object.freeze({ count: 1 })); state.swap((s) => Object.freeze({ count: s.count * 3 })); return state.deref(); })()",
+          "expected": {
+            "count": 3
+          }
+        }
+      ],
+      "model_answer": "function createAtom(initialValue) {\n  let current = initialValue;\n  let commits = 0;\n  let retries = 0;\n\n  function deref() {\n    return current;\n  }\n\n  function swap(updaterFn) {\n    while (true) {\n      const snapshot = current;\n      const candidate = updaterFn(snapshot);\n      if (Object.is(current, snapshot)) {\n        current = candidate;\n        commits += 1;\n        return current;\n      }\n      retries += 1;\n    }\n  }\n\n  function stats() {\n    return { commits, retries };\n  }\n\n  return Object.freeze({ deref, swap, stats });\n}",
+      "overall_explanation": "Notice how the second test proves genuine compare-and-swap safety: when an interleaved update changes `10` to `110` mid-computation, `swap` detects the mismatch, increments `retries`, re-runs `updaterFn(110)`, and commits `111` with zero lost updates."
+    },
+    {
+      "id": "ch6-q22",
+      "type": "mcq_single",
+      "bloom": "Evaluating Martin's Unwelcome Fact",
+      "prompt": "In Chapter 6's Conclusion, what 'unwelcome fact' does Robert C. Martin say software engineers must face after examining the last half-century of programming paradigms?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Software is not a rapidly advancing technology—its fundamental rules are the same today as in 1946 when Alan Turing wrote the first code for an electronic computer; only the tools and hardware have changed.",
+          "explanation": "Correct! None of the three paradigms added computational capability—they only taught us what not to do—and the core essence of software remains sequence, selection, iteration, and indirection."
+        },
+        {
+          "text": "Hardware speeds have stopped improving since 1946, forcing all modern software back into vacuum-tube assembly.",
+          "explanation": "Incorrect. Martin explicitly acknowledges that both hardware and tools have changed enormously—what has NOT changed are the fundamental rules of software itself."
+        },
+        {
+          "text": "Functional programming completely replaced structured and object-oriented programming in 1968.",
+          "explanation": "Incorrect. All three paradigms coexist as negative disciplines on direct control, indirect control, and variable assignment."
+        },
+        {
+          "text": "Software architecture is impossible to teach because every new framework invents completely different laws of computation.",
+          "explanation": "Incorrect. Martin's exact point is the opposite: because the fundamental rules of software haven't changed since 1946, architectural principles are timeless."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Tools and hardware evolve rapidly, yet the essence of software—sequence, selection, iteration, and indirection—has remained constant since Turing's 1946 code."
+    },
+    {
+      "id": "ch6-q23",
+      "type": "cloze_typed",
+      "bloom": "Final Line Precision Recall",
+      "prompt": "Complete the final sentence of Part II (Chapter 6) naming the four irreducible building blocks of all computer programs:",
+      "instruction": "Type the four exact missing words.",
+      "template": "Software—the stuff of computer programs—is composed of {{1}}, {{2}}, {{3}}, and {{4}}. Nothing more. Nothing less.",
+      "blanks": [
+        {
+          "answer": "sequence",
+          "accepted": [
+            "sequence"
+          ],
+          "placeholder": "step-by-step order"
+        },
+        {
+          "answer": "selection",
+          "accepted": [
+            "selection"
+          ],
+          "placeholder": "conditional branch"
+        },
+        {
+          "answer": "iteration",
+          "accepted": [
+            "iteration"
+          ],
+          "placeholder": "looping"
+        },
+        {
+          "answer": "indirection",
+          "accepted": [
+            "indirection"
+          ],
+          "placeholder": "indirect call/dispatch"
+        }
+      ],
+      "overall_explanation": "Sequence, selection, iteration, and indirection—nothing more, nothing less—form the timeless building blocks of every program since 1946."
+    },
+    {
+      "id": "ch6-q24",
+      "type": "classify_buckets",
+      "bloom": "CR Event-Sourced vs. Mutable CRUD Triage",
+      "prompt": "Classify each data-layer operation into 'CR Event-Sourced (Immutable Append-Only)' or 'Mutable CRUD (In-Place Update/Delete)':",
+      "instruction": "Click an item card, then click the appropriate data-store bucket.",
+      "buckets": [
+        "CR Event-Sourced (Immutable Append-Only)",
+        "Mutable CRUD (In-Place Update/Delete)"
+      ],
+      "items": [
+        {
+          "text": "Appending `{ type: 'DEPOSIT', amount: 250, ts: 1700001000 }` to an immutable ledger stream.",
+          "bucket": "CR Event-Sourced (Immutable Append-Only)"
+        },
+        {
+          "text": "Executing `UPDATE accounts SET balance = balance - 100 WHERE id = 42`.",
+          "bucket": "Mutable CRUD (In-Place Update/Delete)"
+        },
+        {
+          "text": "Recording a refund by appending `{ type: 'REFUND', refTx: 88, amount: 40 }` without altering transaction 88.",
+          "bucket": "CR Event-Sourced (Immutable Append-Only)"
+        },
+        {
+          "text": "Executing `DELETE FROM order_lines WHERE line_id = 9` to remove a canceled item.",
+          "bucket": "Mutable CRUD (In-Place Update/Delete)"
+        },
+        {
+          "text": "Writing a new immutable midnight checkpoint `{ asOf: '2026-11-28T00:00Z', balance: 1400 }` alongside prior checkpoints.",
+          "bucket": "CR Event-Sourced (Immutable Append-Only)"
+        },
+        {
+          "text": "Overwriting `customer.email` in place on a single mutable database row, erasing the previous address.",
+          "bucket": "Mutable CRUD (In-Place Update/Delete)"
+        }
+      ],
+      "overall_explanation": "CR Event Sourcing appends new events, compensating entries, and checkpoints without ever overwriting or deleting history; CRUD mutates or deletes rows in place."
+    },
+    {
+      "id": "ch6-q25",
+      "type": "spot_flaw",
+      "bloom": "CR Event Sourcing Audit in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript account ledger module claims to implement CR-only Event Sourcing, yet TWO lines violate CR immutability by updating an existing historical event in place and deleting a reversed transaction. Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "function createEventLedger() {",
+          "explanation": "Ledger factory header."
+        },
+        {
+          "text": "  const events = [];",
+          "explanation": "Append-only event log array."
+        },
+        {
+          "text": "  function record(event) {",
+          "explanation": "Create operation."
+        },
+        {
+          "text": "    events.push(Object.freeze({ ...event }));",
+          "explanation": "Clean append-only Create storing a frozen event."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "  function adjustFee(eventId, extraFee) {",
+          "explanation": "Fee adjustment handler."
+        },
+        {
+          "text": "    const target = events.find((e) => e.id === eventId);",
+          "explanation": "Looking up the original event."
+        },
+        {
+          "text": "    if (target) target.amount -= extraFee;",
+          "explanation": "FLAW 1: Attempting to update a past transaction in place violates CR Event Sourcing (and fails on frozen events); adjustments must append a new compensating event instead."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "  function cancelTransaction(eventId) {",
+          "explanation": "Cancellation handler."
+        },
+        {
+          "text": "    const idx = events.findIndex((e) => e.id === eventId);",
+          "explanation": "Finding index of transaction to cancel."
+        },
+        {
+          "text": "    if (idx !== -1) events.splice(idx, 1);",
+          "explanation": "FLAW 2: Deleting a historical event via `splice` breaks CR immutability and destroys auditability; cancellations must append a new reversal/void event."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "  return { record, adjustFee, cancelTransaction, readAll: () => [...events] };",
+          "explanation": "Public interface."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing factory brace."
+        }
+      ],
+      "flawed_indices": [
+        7,
+        11
+      ],
+      "overall_explanation": "In a true CR event store, adjustments and cancellations NEVER mutate (`target.amount -= ...`) or delete (`events.splice(...)`) past records—they always append new compensating events."
+    },
+    {
+      "id": "ch6-q26",
+      "type": "free_response",
+      "bloom": "Designing Segregation of Mutability",
+      "prompt": "Explain how an architect applies Segregation of Mutability when designing a high-concurrency JavaScript/Node.js service that cannot be 100% immutable due to latency or memory constraints.",
+      "instruction": "Write 3–5 sentences describing the boundary between immutable and mutable components and how mutable state is protected.",
+      "placeholder": "Describe which logic belongs in immutable pure modules, how mutable state is isolated, and how concurrency is guarded...",
+      "key_concepts": [
+        "Partition the service into purely functional immutable components (carrying all business calculations, validations, and transformations) and minimal mutable state components",
+        "Push as much code and processing as possible into the immutable components and drive code out of mutable components",
+        "Protect the minimal mutable boundary using transactional memory, compare-and-swap/optimistic concurrency, or database transactions to prevent race conditions and lost updates"
+      ],
+      "model_answer": "Under Segregation of Mutability, the architect partitions the service so that all complex domain logic—pricing, validation, formatting, and state-transition calculations—lives inside purely functional, immutable components that never mutate shared variables. Only a thin, isolated state-persistence or coordination layer is allowed to mutate state, keeping as much code as possible out of mutable components. That minimal mutable boundary is explicitly guarded with transactional mechanisms (such as database transactions, optimistic version checks, or compare-and-swap retries) so concurrent requests cannot corrupt state or deadlock.",
+      "overall_explanation": "Segregation of Mutability captures the safety of functional programming where complexity lives while confining transactional concurrency controls to the smallest possible mutable perimeter."
+    },
+    {
+      "id": "ch6-q27",
+      "type": "mcq_single",
+      "bloom": "Core Functional Principle",
+      "prompt": "What surprising five-word summary does Robert C. Martin draw immediately after comparing Java's loop variable `i` to Clojure's `x`?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "'Variables in functional languages do not vary.'",
+          "explanation": "Correct! In functional languages, symbols like `x` are initialized once per evaluation and never modified—they do not vary."
+        },
+        {
+          "text": "'Functional languages have no functions.'",
+          "explanation": "Incorrect. Functional languages compose functions (`range`, `map`, `take`, `println`) as their primary building blocks."
+        },
+        {
+          "text": "'Loops are faster than math.'",
+          "explanation": "Incorrect. Martin's comparison is about variable mutability and concurrency architecture, not loop micro-benchmarks."
+        },
+        {
+          "text": "'Memory is cheaper than functions.'",
+          "explanation": "Incorrect. While Chapter 6 later discusses abundant modern storage for Event Sourcing, the surprising statement about `i` vs. `x` is specifically that variables in functional languages do not vary."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "'Variables in functional languages do not vary' captures the exact discipline functional programming imposes upon assignment."
+    },
+    {
+      "id": "ch6-q28",
+      "type": "claim_audit",
+      "bloom": "JavaScript Concurrency Myth Audit",
+      "prompt": "Audit this claim about immutability in modern JavaScript architectures against Chapter 6:",
+      "instruction": "Select the appropriate verdict and justify your position clearly.",
+      "claim": "Because JavaScript runs on a single main event-loop thread, Chapter 6's warnings about mutable variables causing race conditions and concurrent update problems do not apply to Node.js or browser architectures.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Asynchronous `await` suspension points interleave multiple in-flight requests on the same event loop, causing classic read-modify-write race conditions on shared mutable objects",
+        "Modern JS architectures also run Worker Threads, Web Workers, horizontally scaled Node.js replicas, and shared external databases/caches where concurrent updates constantly collide",
+        "Pushing logic into immutable components, using transactional boundaries, or adopting CR event sourcing eliminates these concurrent update bugs in JavaScript systems too"
+      ],
+      "model_answer": "This is a dangerous fallacy. Even on a single Node.js event loop, concurrent async requests interleave across `await` boundaries, easily triggering read-modify-write race conditions and lost updates whenever shared mutable state is modified without transactional discipline. Furthermore, real JavaScript architectures use Worker Threads, multiple horizontally scaled server instances, and shared databases/caches where true parallel mutation occurs constantly. Applying Chapter 6's principles—immutability, Segregation of Mutability, transactional guards, and CR Event Sourcing—is just as vital in JavaScript as in multi-threaded Java or C++.",
+      "overall_explanation": "Async interleaving, Worker Threads, and horizontally scaled instances expose mutable JavaScript state to the exact same race conditions and concurrent update bugs Chapter 6 warns against."
+    },
+    {
+      "id": "ch6-q29",
+      "type": "js_code",
+      "bloom": "Event-Sourced Ledger with Midnight Snapshot Lab in JavaScript",
+      "prompt": "Implement Chapter 6's banking Event Sourcing pattern with the midnight snapshot shortcut in JavaScript. Write `deriveAccountBalance(events, snapshot, asOfTs)` without mutating `events` or `snapshot`.",
+      "instruction": "Given:\n- `events`: array of `{ id, type, amount, ts }` where `type` is `'DEPOSIT'` (adds `amount`) or `'WITHDRAWAL'` (subtracts `amount`), and `ts` is a numeric timestamp.\n- `snapshot`: either `null` or `{ balance, ts }` representing a saved state checkpoint (e.g., midnight).\n- `asOfTs`: target timestamp for the balance query.\n\nRules:\n1. Use the snapshot shortcut iff `snapshot && snapshot.ts <= asOfTs`: start from `snapshot.balance` and apply ONLY events with `e.ts > snapshot.ts && e.ts <= asOfTs`.\n2. Otherwise (when `snapshot` is `null` or `snapshot.ts > asOfTs`): start from `0` and apply all events with `e.ts <= asOfTs`.\n3. Never mutate `events` or `snapshot`.\n4. Return `Object.freeze({ balance: Number(balance.toFixed(2)), eventsApplied })`.",
+      "starter_code": "function deriveAccountBalance(events, snapshot, asOfTs) {\n  // Pure CR-only Event Sourcing derivation with optional snapshot shortcut\n  \n}",
+      "test_cases": [
+        {
+          "label": "Replays all events from beginning of time when snapshot is null",
+          "call": "(() => { const evs = [{ id: 1, type: 'DEPOSIT', amount: 500, ts: 10 }, { id: 2, type: 'WITHDRAWAL', amount: 125.5, ts: 20 }, { id: 3, type: 'DEPOSIT', amount: 50, ts: 30 }]; const res = deriveAccountBalance(evs, null, 30); return { ...res, frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "balance": 424.5,
+            "eventsApplied": 3,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Uses midnight snapshot shortcut and replays only post-snapshot events",
+          "call": "(() => { const evs = [{ id: 1, type: 'DEPOSIT', amount: 500, ts: 10 }, { id: 2, type: 'WITHDRAWAL', amount: 100, ts: 20 }, { id: 3, type: 'DEPOSIT', amount: 75, ts: 105 }, { id: 4, type: 'WITHDRAWAL', amount: 25, ts: 110 }, { id: 5, type: 'DEPOSIT', amount: 999, ts: 200 }]; const midnightSnap = { balance: 400, ts: 100 }; const res = deriveAccountBalance(evs, midnightSnap, 150); return { ...res, frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "balance": 450,
+            "eventsApplied": 2,
+            "frozen": true
+          }
+        },
+        {
+          "label": "Historical point-in-time query before snapshot falls back to full replay up to asOfTs",
+          "call": "(() => { const evs = [{ id: 1, type: 'DEPOSIT', amount: 300, ts: 10 }, { id: 2, type: 'WITHDRAWAL', amount: 50, ts: 40 }, { id: 3, type: 'DEPOSIT', amount: 150, ts: 120 }]; const snap = { balance: 250, ts: 100 }; return deriveAccountBalance(evs, snap, 25); })()",
+          "expected": {
+            "balance": 300,
+            "eventsApplied": 1
+          }
+        }
+      ],
+      "model_answer": "function deriveAccountBalance(events, snapshot, asOfTs) {\n  const useSnapshot = Boolean(snapshot && snapshot.ts <= asOfTs);\n  let balance = useSnapshot ? snapshot.balance : 0;\n  const minExclusiveTs = useSnapshot ? snapshot.ts : -Infinity;\n  let eventsApplied = 0;\n\n  for (const ev of events) {\n    if (ev.ts > minExclusiveTs && ev.ts <= asOfTs) {\n      if (ev.type === 'DEPOSIT') {\n        balance += ev.amount;\n      } else if (ev.type === 'WITHDRAWAL') {\n        balance -= ev.amount;\n      }\n      eventsApplied += 1;\n    }\n  }\n\n  return Object.freeze({\n    balance: Number(balance.toFixed(2)),\n    eventsApplied\n  });\n}",
+      "overall_explanation": "Notice the power of CR Event Sourcing: the exact same immutable event log answers live balances quickly via the midnight snapshot AND accurately reconstructs historical point-in-time balances without ever mutating stored data."
+    },
+    {
+      "id": "ch6-q30",
+      "type": "free_response",
+      "bloom": "Part II Grand Architectural Synthesis",
+      "prompt": "Synthesize the overarching thesis of Part II (Chapters 3–6): what did each of the three programming paradigms take away from programmers, why does Robert C. Martin say we have spent half a century learning what NOT to do, and how do all three paradigms combine to support Clean Architecture?",
+      "instruction": "Write 4–6 sentences tying together Structured, Object-Oriented, and Functional programming with the three pillars of software architecture.",
+      "placeholder": "Summarize what each paradigm restricts, why software's essence hasn't changed since 1946, and how all three unite in architecture...",
+      "key_concepts": [
+        "Structured programming disciplines direct transfer of control (removes goto) to enable falsifiable, functionally decomposed units",
+        "Object-oriented programming disciplines indirect transfer of control (removes raw function pointers via safe polymorphism) to invert source dependencies and build plugin architectures",
+        "Functional programming disciplines variable assignment (immutability) to eliminate concurrency bugs via Segregation of Mutability, transactional memory, and CR Event Sourcing",
+        "None of the three added new computational power—software remains sequence, selection, iteration, and indirection—and together they underpin function, component separation, and data management in Clean Architecture"
+      ],
+      "model_answer": "Across Part II, Robert C. Martin shows that all three programming paradigms are negative disciplines that add no new capabilities and instead restrict dangerous practices: structured programming disciplines direct transfer of control (removing unrestrained goto), object-oriented programming disciplines indirect transfer of control (replacing raw function pointers with safe polymorphism), and functional programming disciplines variable assignment (imposing immutability). Because software remains nothing more and nothing less than sequence, selection, iteration, and indirection—unchanged since Alan Turing's 1946 code—the past half-century of software engineering has really been about learning what not to do. In Clean Architecture, all three work together: structured programming yields small falsifiable functions, OO polymorphism inverts dependencies across component boundaries to create plugin architectures, and functional discipline keeps data management resilient under concurrency.",
+      "overall_explanation": "Structured control flow, polymorphic boundaries, and functional data discipline are the three timeless bricks upon which Clean Architecture is built."
+    }
+  ]
+}

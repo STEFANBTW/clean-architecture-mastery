@@ -2,8 +2,8 @@
   "book_title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design",
   "author": "Robert C. Martin",
   "total_book_chapters": 34,
-  "last_generated_chapter": 4,
-  "updated_at": "2026-12-02T00:48:00+01:00",
+  "last_generated_chapter": 6,
+  "updated_at": "2026-12-02T04:09:30+01:00",
   "available_tests": [
     {
       "chapter": 1,
@@ -40,6 +40,24 @@
       "file": "data/tests/chapter-04.json",
       "question_count": 30,
       "released_on": "2026-11-27"
+    },
+    {
+      "chapter": 5,
+      "part": "PART II · Starting with the Bricks: Programming Paradigms",
+      "title": "Object-Oriented Programming",
+      "subtitle": "Encapsulation, inheritance, safe polymorphism, dependency inversion, and how plugin architectures unlock independent deployability and developability.",
+      "file": "data/tests/chapter-05.json",
+      "question_count": 30,
+      "released_on": "2026-11-28"
+    },
+    {
+      "chapter": 6,
+      "part": "PART II · Starting with the Bricks: Programming Paradigms",
+      "title": "Functional Programming",
+      "subtitle": "Immutability, concurrency safety, segregation of mutability, transactional memory, event sourcing, and why the essence of software hasn't changed since 1946.",
+      "file": "data/tests/chapter-06.json",
+      "question_count": 30,
+      "released_on": "2026-11-28"
     }
   ]
 }
