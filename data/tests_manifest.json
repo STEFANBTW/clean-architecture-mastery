@@ -2,8 +2,8 @@
   "book_title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design",
   "author": "Robert C. Martin",
   "total_book_chapters": 34,
-  "last_generated_chapter": 6,
-  "updated_at": "2026-12-02T04:09:30+01:00",
+  "last_generated_chapter": 8,
+  "updated_at": "2026-12-02T04:27:00+01:00",
   "available_tests": [
     {
       "chapter": 1,
@@ -58,6 +58,24 @@
       "file": "data/tests/chapter-06.json",
       "question_count": 30,
       "released_on": "2026-11-28"
+    },
+    {
+      "chapter": 7,
+      "part": "PART III · Design Principles",
+      "title": "SRP: The Single Responsibility Principle",
+      "subtitle": "Why modules answer to actors rather than doing one thing, accidental duplication vs. merges, the Employee facade solutions, and cohesion across scales.",
+      "file": "data/tests/chapter-07.json",
+      "question_count": 30,
+      "released_on": "2026-11-29"
+    },
+    {
+      "chapter": 8,
+      "part": "PART III · Design Principles",
+      "title": "OCP: The Open-Closed Principle",
+      "subtitle": "Bertrand Meyer's 1988 principle scaled to architecture: unidirectional component hierarchies, directional control, information hiding, and protecting business rules.",
+      "file": "data/tests/chapter-08.json",
+      "question_count": 30,
+      "released_on": "2026-11-29"
     }
   ]
 }

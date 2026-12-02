@@ -1,0 +1,970 @@
+{
+  "chapter": 8,
+  "part": "PART III · Design Principles",
+  "title": "OCP: The Open-Closed Principle",
+  "subtitle": "Bertrand Meyer's 1988 principle scaled to architecture: unidirectional component hierarchies, directional control, information hiding, and protecting business rules.",
+  "description": "30 deep-drilling interactive questions covering OCP's 1988 definition, the web-vs-print financial summary thought experiment, combining SRP and DIP, reading Figure 8.2/8.3 component hierarchies, protecting Interactors from peripheral changes, directional control, and preventing transitive dependencies via information hiding.",
+  "released_on": "2026-11-29",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch8-q01",
+      "type": "mcq_single",
+      "bloom": "Origin & Core Meaning of OCP",
+      "prompt": "Who coined the Open-Closed Principle (OCP) in 1988, and what does it require of a well-architected software artifact?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Bertrand Meyer coined it in 1988: 'A software artifact should be open for extension but closed for modification'—meaning its behavior can be extended without having to modify that artifact.",
+          "explanation": "Correct! Martin cites Bertrand Meyer's Object Oriented Software Construction (1988) and notes that this principle is the most fundamental reason we study software architecture."
+        },
+        {
+          "text": "Edsger Dijkstra coined it in 1968 to require that all source files be open-source while compiled binaries remain closed-source.",
+          "explanation": "Incorrect. OCP has nothing to do with open-source licensing, and it was coined by Bertrand Meyer in 1988, not Dijkstra."
+        },
+        {
+          "text": "Alan Turing coined it in 1946 to mean that every class should open a file handle and close it before returning.",
+          "explanation": "Incorrect. 'Open' and 'closed' refer to extension vs. modification of software artifacts, not file I/O handles."
+        },
+        {
+          "text": "Böhm and Jacopini coined it in 1966 to forbid adding new features to any system after its initial launch.",
+          "explanation": "Incorrect. OCP actively welcomes new features and extensions—its goal is enabling extension without forcing massive modifications to existing code."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Bertrand Meyer's 1988 Open-Closed Principle ('open for extension, closed for modification') is the driving force behind partitioning systems into protected architectural components."
+    },
+    {
+      "id": "ch8-q02",
+      "type": "order_steps",
+      "bloom": "Hierarchy of Protection by Level (Figures 8.2 & 8.3)",
+      "prompt": "Order these four component tiers from Chapter 8's financial report architecture from MOST protected / highest level (1) to LEAST protected / lowest level (4):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from highest-level most protected (1) to lowest-level least protected (4).",
+      "items": [
+        "Interactor — holds the highest-level business rules and central concern; protected from changes in everything.",
+        "Controller — peripheral to the Interactor, yet central to and protected from changes in Presenters and Views.",
+        "Presenters (WebPresenter / PrintPresenter) — higher level than Views, yet peripheral to Controller and Interactor.",
+        "Views (WebView / PDFView) — among the lowest-level peripheral display concepts, least protected in the hierarchy."
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Chapter 8 establishes a protection hierarchy based on architectural level: Interactor (highest) → Controller → Presenters → Views (lowest)."
+    },
+    {
+      "id": "ch8-q03",
+      "type": "cloze_bank",
+      "bloom": "Architectural Mechanics of OCP",
+      "prompt": "Complete Chapter 8's explanation of how a sound software architecture achieves the Open-Closed Principle:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "When extending requirements, a good architecture reduces modified old code toward {{1}}. It achieves this by separating things that change for different reasons (the {{2}} Principle) and organizing dependencies properly (the {{3}} Principle) so component relationships stay {{4}} and point toward components we want to {{5}} from change.",
+      "blanks": [
+        {
+          "answer": "zero"
+        },
+        {
+          "answer": "Single Responsibility"
+        },
+        {
+          "answer": "Dependency Inversion"
+        },
+        {
+          "answer": "unidirectional"
+        },
+        {
+          "answer": "protect"
+        }
+      ],
+      "word_bank": [
+        "zero",
+        "Single Responsibility",
+        "Dependency Inversion",
+        "unidirectional",
+        "protect",
+        "bidirectional",
+        "polymorphic",
+        "fifty percent"
+      ],
+      "overall_explanation": "OCP at the architectural scale is powered by SRP (separating reasons to change) plus DIP (arranging unidirectional dependencies pointed toward higher-level components to protect them)."
+    },
+    {
+      "id": "ch8-q04",
+      "type": "mcq_single",
+      "bloom": "The Financial Summary Thought Experiment",
+      "prompt": "In Chapter 8's thought experiment, stakeholders ask to extend a scrollable web financial summary (negative numbers in red) with a paginated black-and-white printed report (headers, footers, negative numbers in parentheses). What essential SRP separation unlocks OCP here?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Separating the calculation of the reported financial data from the presentation of that data into web- or printer-friendly form, then organizing dependencies so neither forces changes on the other.",
+          "explanation": "Correct! Separating calculation from presentation (Figure 8.1) and inverting dependencies lets you add a new PrintPresenter and PDFView while ideally changing zero lines of calculation or web code."
+        },
+        {
+          "text": "Rewriting the financial calculation engine inside CSS media queries so HTML renders directly on black-and-white printers.",
+          "explanation": "Incorrect. That mixes domain calculation and presentation formats instead of separating responsibilities across components."
+        },
+        {
+          "text": "Duplicating the entire database and financial calculation codebase into a brand-new repository for printing.",
+          "explanation": "Incorrect. Duplicating core business rules would cause divergence; the whole point of OCP is reusing the unmodified calculation Interactor with a new presentation plugin."
+        },
+        {
+          "text": "Adding a boolean `isBlackAndWhitePrint` flag to every financial entity class in the core domain.",
+          "explanation": "Incorrect. Polluting high-level domain entities with print-formatting flags directly violates both SRP and OCP."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Separating calculation (Interactor) from presentation (Presenters and Views) allows adding print output by adding new presentation components with near-zero modification to existing code."
+    },
+    {
+      "id": "ch8-q05",
+      "type": "match_pairs",
+      "bloom": "Interface Roles in Figure 8.2",
+      "prompt": "Match each interface in Chapter 8's Figure 8.2 class/component diagram to its exact architectural purpose:",
+      "instruction": "Click an interface on the left, then click its purpose on the right.",
+      "pairs": [
+        {
+          "left": "`FinancialDataGateway`",
+          "right": "Inverts the dependency between Interactor and Database so `FinancialDataMapper` depends inward on Interactor"
+        },
+        {
+          "left": "`FinancialReportPresenter`",
+          "right": "Inverts the dependency between Interactor and Presenters so Interactor stays shielded from presentation changes"
+        },
+        {
+          "left": "`WebView` / `PrintView` (`<I>`)",
+          "right": "Inverts Presenter-to-View dependencies so Presenters are protected from changes in concrete Views"
+        },
+        {
+          "left": "`FinancialReportRequester`",
+          "right": "Information hiding: protects Controller from Interactor internals and blocks transitive dependencies on `FinancialEntities`"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Gateway, Presenter, and View interfaces exist for directional control (dependency inversion), whereas `FinancialReportRequester` exists for information hiding (preventing transitive dependencies)."
+    },
+    {
+      "id": "ch8-q06",
+      "type": "mcq_multi",
+      "bloom": "Reading Figure 8.2 Notation & Dependency Semantics",
+      "prompt": "Which of the following statements accurately describe the diagram notation and dependency semantics in Chapter 8's Figure 8.2? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Classes marked `<I>` are interfaces, classes marked `<DS>` are data structures, open arrowheads denote `using` relationships, and closed arrowheads denote `implements` or inheritance.",
+          "explanation": "Correct! Chapter 8 explicitly defines all four UML conventions right below Figure 8.2."
+        },
+        {
+          "text": "Every arrow represents a source code dependency: an arrow from A to B means A's source code mentions B, while B mentions nothing about A.",
+          "explanation": "Correct! For example, `FinancialDataMapper` mentions `FinancialDataGateway`, while `FinancialDataGateway` knows nothing at all about `FinancialDataMapper`."
+        },
+        {
+          "text": "Every double-line component boundary is crossed in one direction only, making all component relationships unidirectional (Figure 8.3).",
+          "explanation": "Correct! Strict one-way boundary crossings prevent dependency cycles and aim arrows toward protected higher-level components."
+        },
+        {
+          "text": "Because `Interactor` reads financial data from `Database`, Figure 8.2 requires a bidirectional dependency arrow crossing between `Interactor` and `Database`.",
+          "explanation": "Incorrect. Every double-line boundary is strictly unidirectional: `Database` depends inward on `Interactor` via `FinancialDataGateway`, never the reverse."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "All arrows in Figure 8.2 are source code dependencies (`<I>` interfaces, `<DS>` data structures, open using / closed implements arrowheads), and every component boundary is crossed strictly in one direction."
+    },
+    {
+      "id": "ch8-q07",
+      "type": "spot_flaw",
+      "bloom": "Diagnosing OCP Violations in a JS Interactor",
+      "prose_mode": false,
+      "prompt": "This JavaScript `FinancialInteractor` violates OCP by embedding concrete web HTML formatting and black-and-white print formatting directly inside the highest-level business rules. Click the TWO lines that force modifying the Interactor whenever a new report output format is added:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "function runFinancialInteractor(dataGateway, outputFormat) {",
+          "explanation": "Interactor signature taking a leaky `outputFormat` string."
+        },
+        {
+          "text": "  const entries = dataGateway.loadFinancialEntries();",
+          "explanation": "Proper gateway call to load domain data."
+        },
+        {
+          "text": "  const netTotal = entries.reduce((sum, e) => sum + e.amount, 0);",
+          "explanation": "Pure high-level domain calculation."
+        },
+        {
+          "text": "  const rows = entries.map((e) => ({ label: e.name, amount: e.amount }));",
+          "explanation": "Neutral reportable data structure (<DS>)."
+        },
+        {
+          "text": "  if (outputFormat === 'web') return rows.map((r) => `<div style=\"color:${r.amount < 0 ? 'red' : 'black'}\">${r.label}: ${r.amount}</div>`).join('');",
+          "explanation": "FLAW 1: Embedding web HTML and red negative-number styling directly inside the Interactor couples highest-level policy to WebView presentation details."
+        },
+        {
+          "text": "  if (outputFormat === 'print') return rows.map((r) => `${r.label}: ${r.amount < 0 ? '(' + Math.abs(r.amount) + ')' : r.amount}`).join('\\n');",
+          "explanation": "FLAW 2: Adding a `print` branch directly inside the Interactor violates OCP—every future format (PDF, CSV, Slack) will force editing and redeploying the Interactor."
+        },
+        {
+          "text": "  return { rows, netTotal };",
+          "explanation": "Fallback return."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        4,
+        5
+      ],
+      "overall_explanation": "The Interactor should produce neutral reportable data (`<DS>`) and hand it to an injected `FinancialReportPresenter` interface—never branch on `'web'` or `'print'` presentation syntax."
+    },
+    {
+      "id": "ch8-q08",
+      "type": "mcq_single",
+      "bloom": "The Golden Directional Protection Law",
+      "prompt": "According to Chapter 8's rule for Figure 8.3, if Component A must be protected from changes in Component B, which way must the source code dependency point?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Component B must depend on Component A—dependency arrows always point toward the component you want to protect from change.",
+          "explanation": "Correct! Martin repeats this rule verbatim for emphasis: 'If component A should be protected from changes in component B, then component B should depend on component A.'"
+        },
+        {
+          "text": "Component A must depend on Component B so A can inspect B's source code before compiling.",
+          "explanation": "Incorrect. If A depends on B, changes in B ripple directly into A—the exact opposite of protecting A."
+        },
+        {
+          "text": "Component A and Component B must depend on each other equally so both share protection.",
+          "explanation": "Incorrect. Bidirectional dependencies create cycles where neither component is protected from the other."
+        },
+        {
+          "text": "Neither component should depend on any interface or contract at all.",
+          "explanation": "Incorrect. Components cooperate through unidirectional dependencies across interfaces pointed toward the protected component."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Dependency arrows point toward stability and protection: if A must be shielded from B, then B must depend on A."
+    },
+    {
+      "id": "ch8-q09",
+      "type": "js_code",
+      "bloom": "OCP Financial Report Web & Print Extension Lab in JavaScript",
+      "prompt": "Implement Chapter 8's financial report thought experiment in JavaScript so the core Interactor (`generateFinancialReport`) is completely closed for modification yet open for extension via polymorphic Web and Black-and-White Print presenters.",
+      "instruction": "Implement ALL THREE top-level functions:\n1. `generateFinancialReport(gateway, presenter)`: calls `const items = gateway.fetchEntries()` (each `{ account, amount }`), calculates `netTotal` (sum of `amount`), creates frozen `<DS>` `reportData = Object.freeze({ items: Object.freeze(items.map((x) => Object.freeze({ ...x }))), netTotal })`, and returns `presenter.present(reportData)`.\n2. `createWebPresenter()`: returns `{ present(reportData) }` returning `{ medium: 'web', scrollable: true, rows: reportData.items.map((x) => ({ label: x.account, text: String(x.amount), color: x.amount < 0 ? 'red' : 'default' })), totalColor: reportData.netTotal < 0 ? 'red' : 'default' }`.\n3. `createPrintPresenter(pageSize = 2)`: returns `{ present(reportData) }` formatting any negative number `n` as `'(' + Math.abs(n) + ')'` and non-negative `n` as `String(n)`, building lines `x.account + ': ' + fmt`, chunking lines into sub-arrays of max length `pageSize`, and returning `{ medium: 'print', pages, formattedTotal }`.",
+      "starter_code": "function generateFinancialReport(gateway, presenter) {\n  \n}\n\nfunction createWebPresenter() {\n  \n}\n\nfunction createPrintPresenter(pageSize = 2) {\n  \n}",
+      "test_cases": [
+        {
+          "label": "Same unmodified Interactor drives scrollable WebPresenter with red negative numbers",
+          "call": "(() => { const gw = { fetchEntries: () => [{ account: 'Sales', amount: 500 }, { account: 'Refunds', amount: -120 }, { account: 'Hosting', amount: -80 }] }; return generateFinancialReport(gw, createWebPresenter()); })()",
+          "expected": {
+            "medium": "web",
+            "scrollable": true,
+            "rows": [
+              {
+                "label": "Sales",
+                "text": "500",
+                "color": "default"
+              },
+              {
+                "label": "Refunds",
+                "text": "-120",
+                "color": "red"
+              },
+              {
+                "label": "Hosting",
+                "text": "-80",
+                "color": "red"
+              }
+            ],
+            "totalColor": "default"
+          }
+        },
+        {
+          "label": "Same unmodified Interactor extends cleanly to paginated PrintPresenter with parenthesized negatives",
+          "call": "(() => { const gw = { fetchEntries: () => [{ account: 'Sales', amount: 500 }, { account: 'Refunds', amount: -120 }, { account: 'Hosting', amount: -80 }] }; return generateFinancialReport(gw, createPrintPresenter(2)); })()",
+          "expected": {
+            "medium": "print",
+            "pages": [
+              [
+                "Sales: 500",
+                "Refunds: (120)"
+              ],
+              [
+                "Hosting: (80)"
+              ]
+            ],
+            "formattedTotal": "300"
+          }
+        },
+        {
+          "label": "Negative netTotal renders red on web and parenthesized on black-and-white print",
+          "call": "(() => { const gw = { fetchEntries: () => [{ account: 'Loss', amount: -45 }] }; return { webTotalColor: generateFinancialReport(gw, createWebPresenter()).totalColor, printTotal: generateFinancialReport(gw, createPrintPresenter(2)).formattedTotal }; })()",
+          "expected": {
+            "webTotalColor": "red",
+            "printTotal": "(45)"
+          }
+        }
+      ],
+      "model_answer": "function generateFinancialReport(gateway, presenter) {\n  const items = gateway.fetchEntries();\n  const netTotal = items.reduce((sum, item) => sum + item.amount, 0);\n  const reportData = Object.freeze({\n    items: Object.freeze(items.map((item) => Object.freeze({ ...item }))),\n    netTotal\n  });\n  return presenter.present(reportData);\n}\n\nfunction createWebPresenter() {\n  return {\n    present(reportData) {\n      return {\n        medium: 'web',\n        scrollable: true,\n        rows: reportData.items.map((x) => ({\n          label: x.account,\n          text: String(x.amount),\n          color: x.amount < 0 ? 'red' : 'default'\n        })),\n        totalColor: reportData.netTotal < 0 ? 'red' : 'default'\n      };\n    }\n  };\n}\n\nfunction createPrintPresenter(pageSize = 2) {\n  const fmt = (n) => (n < 0 ? `(${Math.abs(n)})` : String(n));\n  return {\n    present(reportData) {\n      const lines = reportData.items.map((x) => `${x.account}: ${fmt(x.amount)}`);\n      const pages = [];\n      for (let i = 0; i < lines.length; i += pageSize) {\n        pages.push(lines.slice(i, i + pageSize));\n      }\n      return {\n        medium: 'print',\n        pages,\n        formattedTotal: fmt(reportData.netTotal)\n      };\n    }\n  };\n}",
+      "overall_explanation": "`generateFinancialReport` knows zero web or print formatting rules—adding black-and-white pagination or any future medium requires writing only a new Presenter plugin with zero Interactor edits."
+    },
+    {
+      "id": "ch8-q10",
+      "type": "cloze_typed",
+      "bloom": "Bertrand Meyer's Canonical Maxim Recall",
+      "prompt": "Complete Bertrand Meyer's 1988 definition of the Open-Closed Principle quoted at the start of Chapter 8:",
+      "instruction": "Type the two exact missing words.",
+      "template": "A software artifact should be open for {{1}} but closed for {{2}}.",
+      "blanks": [
+        {
+          "answer": "extension",
+          "accepted": [
+            "extension"
+          ],
+          "placeholder": "adding new behavior"
+        },
+        {
+          "answer": "modification",
+          "accepted": [
+            "modification"
+          ],
+          "placeholder": "changing existing code"
+        }
+      ],
+      "overall_explanation": "'Open for extension, closed for modification' means extending a system's behavior by adding new artifacts rather than rewriting stable core artifacts."
+    },
+    {
+      "id": "ch8-q11",
+      "type": "classify_buckets",
+      "bloom": "Component Tier Classification (Figure 8.2)",
+      "prompt": "Classify each class or artifact from Chapter 8's Figure 8.2 into its architectural tier ('Interactor Component (Core Business Rules)', 'Controller & Presenter Components (Adapters)', or 'Database & View Components (Outer Details)'):",
+      "instruction": "Click an artifact card, then click the architectural tier it belongs to.",
+      "buckets": [
+        "Interactor Component (Core Business Rules)",
+        "Controller & Presenter Components (Adapters)",
+        "Database & View Components (Outer Details)"
+      ],
+      "items": [
+        {
+          "text": "`FinancialReportGenerator` — executes core report generation policy.",
+          "bucket": "Interactor Component (Core Business Rules)"
+        },
+        {
+          "text": "`FinancialEntities` — domain entities used directly by the report generator.",
+          "bucket": "Interactor Component (Core Business Rules)"
+        },
+        {
+          "text": "`FinancialReportController` — accepts incoming report requests and invokes the requester boundary.",
+          "bucket": "Controller & Presenter Components (Adapters)"
+        },
+        {
+          "text": "`WebPresenter` / `PrintPresenter` — formats neutral report data into view models.",
+          "bucket": "Controller & Presenter Components (Adapters)"
+        },
+        {
+          "text": "`FinancialDataMapper` — implements `FinancialDataGateway` against the underlying database.",
+          "bucket": "Database & View Components (Outer Details)"
+        },
+        {
+          "text": "`WebView` / `PDFView` concrete renderers — display formatted pixels or print pages.",
+          "bucket": "Database & View Components (Outer Details)"
+        }
+      ],
+      "overall_explanation": "Figure 8.2 places business rules (`FinancialReportGenerator`, `FinancialEntities`) in the protected Interactor core, Controllers/Presenters in adapter components, and DataMappers/Views in outer detail components."
+    },
+    {
+      "id": "ch8-q12",
+      "type": "free_response",
+      "bloom": "Explaining Information Hiding & Transitive Dependencies",
+      "prompt": "In Figure 8.2, `FinancialReportController` already depends inward on the `Interactor` component, so `FinancialReportRequester` is NOT there to invert a dependency. Explain why Robert C. Martin still puts `FinancialReportRequester` there.",
+      "instruction": "Write 3–5 sentences explaining information hiding and transitive dependencies.",
+      "placeholder": "Explain what Controller would become exposed to without FinancialReportRequester and what general principle transitive dependencies violate...",
+      "key_concepts": [
+        "FinancialReportRequester serves Information Hiding rather than dependency inversion",
+        "It protects FinancialReportController from knowing too much about the internals of the Interactor",
+        "Without it, Controller would acquire transitive dependencies on FinancialEntities, violating the principle that software entities should not depend on things they don't directly use (ISP / CRP)"
+      ],
+      "model_answer": "Unlike `FinancialDataGateway` or `FinancialReportPresenter`, the `FinancialReportRequester` interface is not there to invert a dependency—it exists for Information Hiding. Even though our first priority is protecting the Interactor from changes in the Controller, we also want to shield the Controller from internal changes inside the Interactor. Without `FinancialReportRequester`, the Controller would depend directly on `FinancialReportGenerator` and acquire transitive dependencies on `FinancialEntities`, violating the general principle (shared with ISP and CRP) that software entities should not depend on things they do not directly use.",
+      "overall_explanation": "Interfaces serve two distinct architectural jobs in Chapter 8: directional control (inverting dependencies) and information hiding (blocking transitive dependencies)."
+    },
+    {
+      "id": "ch8-q13",
+      "type": "mcq_single",
+      "bloom": "Why Interactor Sits at the Top of the Protection Hierarchy",
+      "prompt": "Why does the `Interactor` component hold the most privileged, most protected position in Chapter 8's Figure 8.3 (with zero outgoing dependencies)?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because the Interactor contains the business rules—the highest-level policies and central concern of the application—whereas Database, Controller, Presenters, and Views handle peripheral concerns.",
+          "explanation": "Correct! Because business rules are the central concern and highest-level policy, changes to the Database, Controller, Presenters, or Views must have zero impact on the Interactor."
+        },
+        {
+          "text": "Because the Interactor is written in assembly while Views and Databases are written in JavaScript.",
+          "explanation": "Incorrect. Architectural level has nothing to do with programming language—it is defined by centrality of business policy vs. peripheral I/O details."
+        },
+        {
+          "text": "Because the Interactor changes more frequently than CSS styles or printer page footers.",
+          "explanation": "Incorrect. Presentation details and views typically churn far more often than core business rules, which is why the Interactor must be shielded from them."
+        },
+        {
+          "text": "Because `Interactor` is just another name for the SQL database server.",
+          "explanation": "Incorrect. The Database is a low-level peripheral detail component that depends inward on the Interactor."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "The Interactor best conforms to OCP because it houses the highest-level business policies—so every peripheral component points inward toward it."
+    },
+    {
+      "id": "ch8-q14",
+      "type": "claim_audit",
+      "bloom": "Auditing an Information-Hiding Shortcut",
+      "prompt": "Audit this refactoring proposal against Chapter 8's 'Information Hiding' section:",
+      "instruction": "Choose the appropriate verdict and defend your reasoning clearly.",
+      "claim": "In Figure 8.2, `FinancialReportController` already depends inward on the `Interactor` component. Therefore, the `FinancialReportRequester` interface is redundant boilerplate and should be deleted so `Controller` can call `FinancialReportGenerator` directly.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "FinancialReportRequester exists for Information Hiding, not dependency inversion",
+        "Deleting it exposes the Interactor's internals to Controller and creates transitive dependencies from Controller onto FinancialEntities",
+        "Transitive dependencies violate the principle that software entities should not depend on things they don't directly use (previewing ISP and CRP)"
+      ],
+      "model_answer": "This is a dangerous fallacy. Chapter 8's Information Hiding section explicitly explains that `FinancialReportRequester` serves a different purpose than dependency inversion: it hides the Interactor's internals from `FinancialReportController`. Deleting it would force `Controller` to inherit transitive dependencies on `FinancialEntities`, violating the core principle that software entities should not depend on things they don't directly use (which reappears in the Interface Segregation Principle and Common Reuse Principle).",
+      "overall_explanation": "Even when a dependency already points inward, an interface like `FinancialReportRequester` prevents callers from acquiring transitive dependencies on hidden core internals."
+    },
+    {
+      "id": "ch8-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on Chapter 8 Principles",
+      "prose_mode": true,
+      "prompt": "A developer wrote these six study notes summarizing Chapter 8. Click the TWO sentences that contradict Robert C. Martin's actual argument:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "The Open-Closed Principle states that a software artifact should be open for extension but closed for modification.",
+          "explanation": "Accurate! Coined by Bertrand Meyer in 1988."
+        },
+        {
+          "text": "If Component A should be protected from changes in Component B, then Component A must depend on Component B.",
+          "explanation": "FLAW 1: Backwards! Chapter 8 states: 'If component A should be protected from changes in component B, then component B should depend on component A.'"
+        },
+        {
+          "text": "The Interactor holds the highest-level business policies, so changes to the Database, Controller, Presenters, or Views should have zero impact on the Interactor.",
+          "explanation": "Accurate! The Interactor sits in the position that best conforms to OCP."
+        },
+        {
+          "text": "Because users interact directly with web pages and printed pages first, Views sit at the highest, most protected level of the component hierarchy.",
+          "explanation": "FLAW 2: Views are among the LOWEST-level, LEAST protected peripheral concepts in Chapter 8's hierarchy."
+        },
+        {
+          "text": "Interfaces such as `FinancialDataGateway` and `FinancialReportPresenter` exist for directional control so cross-component arrows point toward higher-level components.",
+          "explanation": "Accurate! Directional control via Dependency Inversion aims every arrow toward stability."
+        },
+        {
+          "text": "`FinancialReportRequester` hides the Interactor's internals so the Controller does not acquire transitive dependencies on `FinancialEntities`.",
+          "explanation": "Accurate! This is Chapter 8's Information Hiding lesson."
+        }
+      ],
+      "flawed_indices": [
+        1,
+        3
+      ],
+      "overall_explanation": "Protected components are pointed TO (B depends on A to protect A), and Views sit at the lowest, least protected edge of the hierarchy."
+    },
+    {
+      "id": "ch8-q16",
+      "type": "match_pairs",
+      "bloom": "Relative Centrality & Protection in Figure 8.3",
+      "prompt": "Match each component in Chapter 8's Figure 8.3 to its exact relative position in the protection hierarchy:",
+      "instruction": "Click a component on the left, then click its relative position on the right.",
+      "pairs": [
+        {
+          "left": "`Interactor`",
+          "right": "Central concern; highest level; protected from changes in Controller, Presenters, Views, and Database"
+        },
+        {
+          "left": "`Controller`",
+          "right": "Peripheral to the Interactor, yet central to and protected from Presenters and Views"
+        },
+        {
+          "left": "`Presenters`",
+          "right": "Peripheral to the Controller and Interactor, yet central to and protected from Views"
+        },
+        {
+          "left": "`Views` & `Database`",
+          "right": "Lowest-level peripheral details at the outer edges with zero higher-level components depending on them"
+        }
+      ],
+      "right_order": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "overall_explanation": "Protection is relative across levels: Interactor > Controller > Presenters > Views (and Database also points strictly inward toward Interactor)."
+    },
+    {
+      "id": "ch8-q17",
+      "type": "mcq_single",
+      "bloom": "Recognizing Architectural Failure",
+      "prompt": "In the opening paragraphs of Chapter 8, what symptom does Robert C. Martin call 'a spectacular failure' by the architects of a software system?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "When simple extensions to the requirements force massive changes across the existing software.",
+          "explanation": "Correct! Making a system easy to extend without incurring a high impact of change is the most fundamental reason we study software architecture."
+        },
+        {
+          "text": "When an architecture uses interfaces to invert dependencies between components.",
+          "explanation": "Incorrect. Inverting dependencies with interfaces is the exact technique Martin uses in Figure 8.2 to prevent high-impact changes."
+        },
+        {
+          "text": "When new features require writing any brand-new code at all.",
+          "explanation": "Incorrect. Martin explicitly states 'Clearly, some new code must be written'—the failure is forcing massive changes to existing old code."
+        },
+        {
+          "text": "When Views are placed at a lower protection level than Interactors.",
+          "explanation": "Incorrect. Placing Views at a lower level than Interactors is the hallmark of a healthy OCP hierarchy."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "New requirements naturally require writing new code, yet forcing massive edits across existing artifacts signals an architectural OCP failure."
+    },
+    {
+      "id": "ch8-q18",
+      "type": "order_steps",
+      "bloom": "Architectural Design Progression in Chapter 8",
+      "prompt": "Order the four architectural steps Robert C. Martin walks through in Chapter 8 to make the financial report system conform to OCP:",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort the workflow from initial separation (1) to final information hiding (4).",
+      "items": [
+        "Apply SRP to separate the calculation of financial report data from web and print presentation (Figure 8.1).",
+        "Partition those processes into classes grouped inside unidirectional component boundaries: Interactor, Controller, Presenters, Views, and Database (Figure 8.2).",
+        "Insert `FinancialDataGateway`, `FinancialReportPresenter`, and View interfaces for directional control so all arrows point toward higher-level components.",
+        "Insert `FinancialReportRequester` for information hiding so `FinancialReportController` avoids transitive dependencies on `FinancialEntities`."
+      ],
+      "initial_order": [
+        3,
+        1,
+        0,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "First separate responsibilities (SRP), then group classes into unidirectional components, then aim dependencies inward (Directional Control), and finally shield callers from internals (Information Hiding)."
+    },
+    {
+      "id": "ch8-q19",
+      "type": "cloze_bank",
+      "bloom": "Information Hiding & Future Principles",
+      "prompt": "Complete Chapter 8's explanation of why `FinancialReportRequester` blocks transitive dependencies:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "`FinancialReportRequester` protects `FinancialReportController` from knowing the {{1}} of the Interactor. Without it, Controller would acquire {{2}} dependencies on `FinancialEntities`, violating the principle echoed in the {{3}} Principle and the {{4}} Principle.",
+      "blanks": [
+        {
+          "answer": "internals"
+        },
+        {
+          "answer": "transitive"
+        },
+        {
+          "answer": "Interface Segregation"
+        },
+        {
+          "answer": "Common Reuse"
+        }
+      ],
+      "word_bank": [
+        "internals",
+        "transitive",
+        "Interface Segregation",
+        "Common Reuse",
+        "Liskov Substitution",
+        "cyclic",
+        "global",
+        "Common Closure"
+      ],
+      "overall_explanation": "Avoiding transitive dependencies—not depending on things you don't directly use—connects Chapter 8's Information Hiding directly to ISP (Chapter 10) and CRP (Chapter 13)."
+    },
+    {
+      "id": "ch8-q20",
+      "type": "mcq_multi",
+      "bloom": "Understanding Relative Architectural Levels",
+      "prompt": "Which of the following statements about architectural 'level' and protection in Chapter 8 are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Interactors are the highest-level concept and therefore the most protected components in the hierarchy.",
+          "explanation": "Correct! Business rules are the central concern and sit at the top of the protection hierarchy."
+        },
+        {
+          "text": "Although the Controller is peripheral to the Interactor, it is central to—and protected from—the Presenters and Views.",
+          "explanation": "Correct! Protection works step-by-step across the hierarchy, not just as a binary core-vs-edge split."
+        },
+        {
+          "text": "Presenters are higher level than Views (protected from View changes), yet lower level than the Controller and the Interactor.",
+          "explanation": "Correct! Chapter 8 notes this exact middle tier for Presenters."
+        },
+        {
+          "text": "The Database sits at a higher architectural level than the Interactor because persistent tables live longer than in-memory objects.",
+          "explanation": "Incorrect. The Database is a peripheral detail component pointing inward toward the Interactor; changes to the Database must never impact the Interactor."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Higher-level components are protected from lower-level ones along a stepped hierarchy: Interactor > Controller > Presenters > Views (with Database also lower than Interactor)."
+    },
+    {
+      "id": "ch8-q21",
+      "type": "js_code",
+      "bloom": "Information Hiding Requester Boundary Lab in JavaScript",
+      "prompt": "Model Chapter 8's `FinancialReportRequester` information-hiding boundary in JavaScript so `createReportController` never sees internal `FinancialEntities` fields or methods (zero transitive dependencies).",
+      "instruction": "Implement TWO top-level factories:\n1. `createInteractorRequester(loadRawEntities)`: takes a function `loadRawEntities(year)` returning internal entity objects `{ revenue, cost, internalTaxRate, secretFormula() }`.\n   - Returns `Object.freeze({ requestReport(year) })`.\n   - `requestReport(year)` computes `gross = sum(e.revenue - e.cost)` and `net = sum((e.revenue - e.cost) * (1 - e.internalTaxRate))`, returning ONLY a frozen `<DS>` DTO `Object.freeze({ year, gross: Number(gross.toFixed(2)), net: Number(net.toFixed(2)) })`—never leaking raw entity instances, `internalTaxRate`, or `secretFormula`.\n2. `createReportController(requester)`: returns `{ get(params) }`:\n   - If `!Number.isInteger(params?.year) || params.year < 2000`, return `{ status: 400, error: 'BAD_YEAR' }`.\n   - Otherwise call `requester.requestReport(params.year)` and return `{ status: 200, data }`.",
+      "starter_code": "function createInteractorRequester(loadRawEntities) {\n  \n}\n\nfunction createReportController(requester) {\n  \n}",
+      "test_cases": [
+        {
+          "label": "Controller receives clean frozen DTO with zero leaked FinancialEntity internals",
+          "call": "(() => { const loader = () => [{ revenue: 1000, cost: 400, internalTaxRate: 0.2, secretFormula: () => 99 }, { revenue: 500, cost: 100, internalTaxRate: 0.25, secretFormula: () => 88 }]; const req = createInteractorRequester(loader); const ctrl = createReportController(req); const res = ctrl.get({ year: 2026 }); return { status: res.status, data: res.data, frozen: Object.isFrozen(res.data), leakedTax: 'internalTaxRate' in res.data, leakedFn: 'secretFormula' in res.data }; })()",
+          "expected": {
+            "status": 200,
+            "data": {
+              "year": 2026,
+              "gross": 1000,
+              "net": 780
+            },
+            "frozen": true,
+            "leakedTax": false,
+            "leakedFn": false
+          }
+        },
+        {
+          "label": "Controller rejects invalid year with 400 without invoking requester",
+          "call": "(() => { let called = false; const ctrl = createReportController({ requestReport: () => { called = true; return {}; } }); return { res: ctrl.get({ year: 1995 }), called }; })()",
+          "expected": {
+            "res": {
+              "status": 400,
+              "error": "BAD_YEAR"
+            },
+            "called": false
+          }
+        },
+        {
+          "label": "Controller works seamlessly with any stubbed requester contract (zero coupling to entities)",
+          "call": "(() => { const ctrl = createReportController({ requestReport: (y) => Object.freeze({ year: y, gross: 50, net: 40 }) }); return ctrl.get({ year: 2027 }); })()",
+          "expected": {
+            "status": 200,
+            "data": {
+              "year": 2027,
+              "gross": 50,
+              "net": 40
+            }
+          }
+        }
+      ],
+      "model_answer": "function createInteractorRequester(loadRawEntities) {\n  return Object.freeze({\n    requestReport(year) {\n      const entities = loadRawEntities(year);\n      let gross = 0;\n      let net = 0;\n      for (const e of entities) {\n        const profit = e.revenue - e.cost;\n        gross += profit;\n        net += profit * (1 - e.internalTaxRate);\n      }\n      return Object.freeze({\n        year,\n        gross: Number(gross.toFixed(2)),\n        net: Number(net.toFixed(2))\n      });\n    }\n  });\n}\n\nfunction createReportController(requester) {\n  return {\n    get(params) {\n      const year = params?.year;\n      if (!Number.isInteger(year) || year < 2000) {\n        return { status: 400, error: 'BAD_YEAR' };\n      }\n      return { status: 200, data: requester.requestReport(year) };\n    }\n  };\n}",
+      "overall_explanation": "By interacting exclusively with `requester.requestReport(year)` and receiving a frozen `<DS>` DTO, `createReportController` knows nothing about internal `FinancialEntities`—achieving Chapter 8's Information Hiding."
+    },
+    {
+      "id": "ch8-q22",
+      "type": "mcq_single",
+      "bloom": "Understanding 'Directional Control' in Figure 8.2",
+      "prompt": "Why does Robert C. Martin say that if you 'recoiled in horror' at the number of interfaces and classes in Figure 8.2, you should look closer at 'Directional Control'?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Most of the apparent class complexity exists specifically to ensure every cross-component source code dependency arrow points in the exact direction needed to protect higher-level components.",
+          "explanation": "Correct! Interfaces like `FinancialDataGateway`, `FinancialReportPresenter`, and the View interfaces aren't arbitrary ceremony—they invert dependencies that would otherwise point outward from high-level policy to low-level details."
+        },
+        {
+          "text": "Because UML diagramming tools require at least 15 boxes before they allow exporting an image.",
+          "explanation": "Incorrect. Every interface in Figure 8.2 serves a concrete dependency-direction or information-hiding purpose."
+        },
+        {
+          "text": "Because JavaScript and Java cannot execute functions unless every file contains at least three interfaces.",
+          "explanation": "Incorrect. Languages don't force those interfaces—architects introduce them deliberately to control dependency direction across component boundaries."
+        },
+        {
+          "text": "Because Figure 8.2 was intended as an anti-pattern showing how NOT to structure components.",
+          "explanation": "Incorrect. Figure 8.2 is Chapter 8's positive reference design demonstrating architectural OCP."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Directional control explains the extra interfaces in Clean Architecture: each one flips an outward dependency inward so higher-level components remain closed for modification."
+    },
+    {
+      "id": "ch8-q23",
+      "type": "cloze_typed",
+      "bloom": "Exact Component Protection Rule Recall",
+      "prompt": "Complete Chapter 8's exact statement of the component protection law:",
+      "instruction": "Type the four missing words/letters.",
+      "template": "If component A should be {{1}} from changes in component B, then component {{2}} should {{3}} on component {{4}}.",
+      "blanks": [
+        {
+          "answer": "protected",
+          "accepted": [
+            "protected",
+            "shielded"
+          ],
+          "placeholder": "insulated"
+        },
+        {
+          "answer": "B",
+          "accepted": [
+            "B",
+            "b"
+          ],
+          "placeholder": "A or B"
+        },
+        {
+          "answer": "depend",
+          "accepted": [
+            "depend"
+          ],
+          "placeholder": "point to"
+        },
+        {
+          "answer": "A",
+          "accepted": [
+            "A",
+            "a"
+          ],
+          "placeholder": "A or B"
+        }
+      ],
+      "overall_explanation": "To protect Component A from changes in Component B, aim the source code dependency from B toward A."
+    },
+    {
+      "id": "ch8-q24",
+      "type": "classify_buckets",
+      "bloom": "Evaluating Feature Extensions Under OCP",
+      "prompt": "Classify each JavaScript system change into 'Conforms to OCP (Protected Core)' or 'Violates OCP (Core Forced to Change)':",
+      "instruction": "Click a scenario card, then click the appropriate bucket.",
+      "buckets": [
+        "Conforms to OCP (Protected Core)",
+        "Violates OCP (Core Forced to Change)"
+      ],
+      "items": [
+        {
+          "text": "Adding a brand-new `BraillePrintPresenter` implementing `FinancialReportPresenter` without touching `FinancialReportGenerator`.",
+          "bucket": "Conforms to OCP (Protected Core)"
+        },
+        {
+          "text": "Editing a giant `switch (outputType)` inside `FinancialReportGenerator` every time stakeholders request a new export format.",
+          "bucket": "Violates OCP (Core Forced to Change)"
+        },
+        {
+          "text": "Swapping a MySQL `FinancialDataMapper` for a Postgres `FinancialDataMapper` implementing `FinancialDataGateway` with zero Interactor edits.",
+          "bucket": "Conforms to OCP (Protected Core)"
+        },
+        {
+          "text": "Modifying core `FinancialEntities` to include React CSS class names so negative numbers turn red on the web dashboard.",
+          "bucket": "Violates OCP (Core Forced to Change)"
+        },
+        {
+          "text": "Updating HTML pagination markup inside `WebView` without recompiling or modifying `WebPresenter`, `Controller`, or `Interactor`.",
+          "bucket": "Conforms to OCP (Protected Core)"
+        },
+        {
+          "text": "Rewriting `FinancialReportController` whenever an internal helper field inside `FinancialEntities` is renamed because no requester interface hid it.",
+          "bucket": "Violates OCP (Core Forced to Change)"
+        }
+      ],
+      "overall_explanation": "Conforming to OCP lets you add new presenters, views, and database mappers by extending outer plugins while keeping core Interactor policies untouched."
+    },
+    {
+      "id": "ch8-q25",
+      "type": "spot_flaw",
+      "bloom": "Directional Control & Transitive Leak Audit in JS",
+      "prose_mode": false,
+      "prompt": "This JavaScript snippet mixes Controller and Interactor code and violates BOTH of Chapter 8's architectural safeguards (Directional Control and Information Hiding). Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "import { PdfPrintView } from '../views/PdfPrintView.js';",
+          "explanation": "FLAW 1: Importing a low-level outer View (`PdfPrintView`) inside the Interactor module breaks Directional Control—now the highest-level component depends outward on the lowest-level component."
+        },
+        {
+          "text": "export function createInteractor(dataGateway) {",
+          "explanation": "Clean factory taking a gateway port."
+        },
+        {
+          "text": "  const entities = dataGateway.loadEntities();",
+          "explanation": "Loading internal domain entities."
+        },
+        {
+          "text": "  return { entities, run: () => entities.reduce((s, e) => s + e.net(), 0) };",
+          "explanation": "Exposing raw `entities` weakens information hiding."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "export function handleReportRequest(interactor, presenter) {",
+          "explanation": "Controller handler signature."
+        },
+        {
+          "text": "  const auditAdjustment = interactor.entities[0].internalTaxFormula();",
+          "explanation": "FLAW 2: Controller reaching into `interactor.entities[0].internalTaxFormula()` creates a transitive dependency on internal `FinancialEntities`, violating Information Hiding."
+        },
+        {
+          "text": "  return presenter.present({ total: interactor.run() + auditAdjustment });",
+          "explanation": "Passing computed value to presenter."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing brace."
+        }
+      ],
+      "flawed_indices": [
+        0,
+        6
+      ],
+      "overall_explanation": "Interactor must never import outer views (`PdfPrintView`), and Controller must never reach past a requester interface into internal `FinancialEntities`."
+    },
+    {
+      "id": "ch8-q26",
+      "type": "free_response",
+      "bloom": "How SRP and DIP Combine to Achieve OCP",
+      "prompt": "Explain in your own words how the Single Responsibility Principle (SRP) and the Dependency Inversion Principle (DIP) work together as the two halves of achieving the Open-Closed Principle (OCP) at the architectural level.",
+      "instruction": "Write 3–5 sentences showing why both SRP and DIP are needed.",
+      "placeholder": "Explain what SRP separates, what DIP directs, and why neither alone protects core policies during extensions...",
+      "key_concepts": [
+        "SRP separates functionality into distinct responsibilities/components based on how, why, and when they change (e.g., financial calculation vs. web/print presentation)",
+        "DIP organizes source code dependencies between those separated components using interfaces so all boundary arrows are unidirectional and point toward higher-level protected components",
+        "Together they make the system open for extension (add new outer plugins like PrintPresenter/PDFView) while keeping higher-level core components closed for modification (ideally zero edits)"
+      ],
+      "model_answer": "Achieving architectural OCP requires both SRP and DIP working in tandem. First, SRP partitions the system according to how, why, and when things change—such as separating financial calculation from web or print presentation. Second, DIP inserts interfaces across those component boundaries so every source code dependency becomes unidirectional and points inward toward the higher-level policy components we want to protect. Without SRP, unrelated reasons to change stay entangled; without DIP, high-level policies still depend outward on low-level details—together they allow extending behavior with new outer plugins while modifying zero lines of core policy.",
+      "overall_explanation": "SRP creates clean seams along axes of change; DIP points dependencies across those seams toward protected high-level policy—yielding architectural OCP."
+    },
+    {
+      "id": "ch8-q27",
+      "type": "mcq_single",
+      "bloom": "Meaning of Unidirectional Component Boundaries",
+      "prompt": "In Chapter 8's Figure 8.2, Robert C. Martin points out that 'each double line is crossed in one direction only.' What architectural guarantee does this establish in Figure 8.3?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "All component relationships are strictly unidirectional (acyclic), ensuring changes in outer low-level components never propagate backward across a boundary into higher-level protected components.",
+          "explanation": "Correct! Unidirectional boundary crossings turn the component graph into a clean hierarchy of protection where arrows always point toward the component being shielded."
+        },
+        {
+          "text": "Data can only travel from the database to the screen and users can never submit input back into the system.",
+          "explanation": "Incorrect. The arrows are SOURCE CODE dependencies, not runtime data-flow limits—runtime calls and data freely cross boundaries in both directions via polymorphic interfaces."
+        },
+        {
+          "text": "Every component in the application can only contain a single class.",
+          "explanation": "Incorrect. As Figure 8.2 shows, a single component (like `Interactor` or `WebPresenter`) can contain multiple cohesive classes, interfaces, and data structures."
+        },
+        {
+          "text": "Every component must be written in a different programming language.",
+          "explanation": "Incorrect. Unidirectional source dependencies apply directly within a single-language codebase like JavaScript or Java."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Unidirectional double-line boundaries guarantee an acyclic component dependency graph pointed cleanly toward protected higher-level policies."
+    },
+    {
+      "id": "ch8-q28",
+      "type": "claim_audit",
+      "bloom": "Auditing a Pragmatic OCP Shortcut",
+      "prompt": "Audit this sprint-deadline shortcut against Chapter 8's protection hierarchy:",
+      "instruction": "Select the appropriate verdict and explain the architectural consequence.",
+      "claim": "To ship our new CSV export feature quickly while honoring OCP, it's totally fine for our `FinancialReportGenerator` Interactor to import `CsvView` and add one `if (format === 'csv')` branch—as long as we don't edit `WebView`.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "The Interactor sits at the highest level of the protection hierarchy and must be protected from changes in Views and presentation formats",
+        "Importing `CsvView` inside `FinancialReportGenerator` reverses the dependency arrow from highest-level policy to a lowest-level peripheral view",
+        "Modifying the Interactor for a presentation extension directly violates OCP—instead, add a new `CsvPresenter` and `CsvView` implementing the existing `FinancialReportPresenter` boundary"
+      ],
+      "model_answer": "This is a dangerous fallacy. In Chapter 8's hierarchy, `FinancialReportGenerator` (the Interactor) is the highest-level, most protected component—it must NEVER depend on a lowest-level View like `CsvView`. Importing `CsvView` and adding format conditionals inside the Interactor directly breaks both OCP and the unidirectional protection hierarchy, forcing high-level business rules to change for a peripheral output detail. The clean OCP solution is to leave the Interactor completely untouched and add a new `CsvPresenter`/`CsvView` plugin implementing `FinancialReportPresenter`.",
+      "overall_explanation": "Leaving `WebView` untouched doesn't satisfy OCP if you violate the protection of the highest-level component (`Interactor`) by coupling it to `CsvView`."
+    },
+    {
+      "id": "ch8-q29",
+      "type": "js_code",
+      "bloom": "Figure 8.3 Component Protection Hierarchy Verifier Lab in JavaScript",
+      "prompt": "Implement an architectural dependency checker `verifyProtectionHierarchy(levels, dependencies)` in JavaScript that enforces Chapter 8's component protection rule: every source code dependency `{ from, to }` must point strictly upward toward a higher-level protected component (`levels[from] < levels[to]`).",
+      "instruction": "Given:\n- `levels`: an object mapping component name to numeric protection level (higher number = higher architectural level, e.g. `{ Interactor: 4, Controller: 3, Presenter: 2, View: 1, Database: 1 }`).\n- `dependencies`: an array of `{ from, to }` source code dependency edges.\n\nRules:\n- An edge `{ from, to }` is valid iff `levels[from] < levels[to]`.\n- Any edge where `levels[from] >= levels[to]` (a higher-level component depending on a lower-level component, or equal-level sibling coupling) is a violation recorded as `edge.from + '->' + edge.to` in input order.\n- Return `Object.freeze({ valid: violations.length === 0, violations: Object.freeze(violations) })`.",
+      "starter_code": "function verifyProtectionHierarchy(levels, dependencies) {\n  // Verify every dependency points strictly toward a higher-level component\n  \n}",
+      "test_cases": [
+        {
+          "label": "Chapter 8 Figure 8.3 exact component graph passes with zero violations",
+          "call": "(() => { const levels = { Interactor: 4, Controller: 3, Presenter: 2, View: 1, Database: 1 }; const edges = [{ from: 'View', to: 'Presenter' }, { from: 'Presenter', to: 'Controller' }, { from: 'Controller', to: 'Interactor' }, { from: 'Presenter', to: 'Interactor' }, { from: 'Database', to: 'Interactor' }]; const res = verifyProtectionHierarchy(levels, edges); return { valid: res.valid, violations: [...res.violations], frozen: Object.isFrozen(res) }; })()",
+          "expected": {
+            "valid": true,
+            "violations": [],
+            "frozen": true
+          }
+        },
+        {
+          "label": "Flags reversed dependencies (Interactor->Database, Presenter->View) and equal-level coupling (View->Database)",
+          "call": "(() => { const levels = { Interactor: 4, Controller: 3, Presenter: 2, View: 1, Database: 1 }; const edges = [{ from: 'Controller', to: 'Interactor' }, { from: 'Interactor', to: 'Database' }, { from: 'Presenter', to: 'View' }, { from: 'View', to: 'Database' }]; const res = verifyProtectionHierarchy(levels, edges); return { valid: res.valid, violations: [...res.violations] }; })()",
+          "expected": {
+            "valid": false,
+            "violations": [
+              "Interactor->Database",
+              "Presenter->View",
+              "View->Database"
+            ]
+          }
+        },
+        {
+          "label": "Empty dependency list is trivially valid",
+          "call": "(() => { const res = verifyProtectionHierarchy({ Interactor: 4 }, []); return { valid: res.valid, violations: [...res.violations] }; })()",
+          "expected": {
+            "valid": true,
+            "violations": []
+          }
+        }
+      ],
+      "model_answer": "function verifyProtectionHierarchy(levels, dependencies) {\n  const violations = [];\n  for (const edge of dependencies) {\n    const fromLevel = levels[edge.from];\n    const toLevel = levels[edge.to];\n    if (!(fromLevel < toLevel)) {\n      violations.push(`${edge.from}->${edge.to}`);\n    }\n  }\n  return Object.freeze({\n    valid: violations.length === 0,\n    violations: Object.freeze(violations)\n  });\n}",
+      "overall_explanation": "Notice how Chapter 8's Figure 8.3 satisfies a strict partial order (`levels[from] < levels[to]`)—guaranteeing both acyclicity and upward protection toward high-level business policy."
+    },
+    {
+      "id": "ch8-q30",
+      "type": "free_response",
+      "bloom": "Architecting a Multi-Channel Feature Extension Under OCP",
+      "prompt": "Suppose your JavaScript billing platform currently calculates monthly invoice summaries and displays them in a web dashboard. Stakeholders now want two extensions: a Slack executive digest and a downloadable CSV tax-audit file. Using Chapter 8's component hierarchy (`Interactor`, `Controller`, `Presenters`, `Views`, `Database`), explain how to organize the components and interfaces so `Interactor` requires zero modification.",
+      "instruction": "Write 4–6 sentences naming the components, interfaces, and dependency directions.",
+      "placeholder": "Describe how the Interactor, DataGateway, Requester, Presenters, and Views are structured and which direction each dependency points...",
+      "key_concepts": [
+        "Keep monthly invoice summary calculation inside the highest-level Interactor component, which outputs neutral reportable data structures (<DS>) through a Presenter interface",
+        "Keep Database access inverted behind a DataGateway interface so the Database component depends inward on Interactor",
+        "Protect Controller from Interactor internals with a Requester interface (Information Hiding, avoiding transitive entity dependencies)",
+        "Extend the system solely by adding new outer plugins—SlackPresenter/SlackView and CsvPresenter/CsvView—whose source code dependencies point strictly inward toward Interactor/Controller with zero edits to Interactor"
+      ],
+      "model_answer": "To keep the billing `Interactor` completely closed for modification, all monthly invoice calculation rules stay inside the `Interactor` component, which reads records through a `DataGateway` interface (so the `Database` component depends inward on `Interactor`) and emits neutral `<DS>` summary data through a `ReportPresenter` interface. A `ReportRequester` interface shields the `Controller` from `Interactor` internals and prevents transitive dependencies on core `InvoiceEntities`. To add the Slack executive digest and CSV tax export, we leave the `Interactor`, `Database`, and existing `WebPresenter`/`WebView` untouched and simply add two new outer plugin pairs—`SlackPresenter`/`SlackView` and `CsvPresenter`/`CsvView`—each depending strictly inward on the higher-level presenter contracts.",
+      "overall_explanation": "By keeping dependencies strictly unidirectional toward higher-level policy, adding Slack and CSV channels becomes pure extension at the outer presentation ring with zero impact on business rules."
+    }
+  ]
+}

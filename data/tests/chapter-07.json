@@ -1,0 +1,960 @@
+{
+  "chapter": 7,
+  "part": "PART III · Design Principles",
+  "title": "SRP: The Single Responsibility Principle",
+  "subtitle": "Why modules answer to actors rather than doing one thing, accidental duplication vs. merges, the Employee facade solutions, and cohesion across scales.",
+  "description": "30 deep-drilling interactive questions covering SRP's actor-based definition vs. low-level function refactoring, CFO/COO/CTO coupling in Employee, the regularHours() accidental duplication disaster, merge collisions, EmployeeData and Facade patterns, private method scopes, and how SRP scales to CCP and Axes of Change.",
+  "released_on": "2026-11-29",
+  "question_count": 30,
+  "questions": [
+    {
+      "id": "ch7-q01",
+      "type": "mcq_single",
+      "bloom": "Clearing the Core SRP Misconception",
+      "prompt": "Why does Robert C. Martin say the Single Responsibility Principle (SRP) is probably the least well understood of all the SOLID principles?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Its name misleads programmers into thinking 'every module should do just one thing'—which is actually a separate, lowest-level function-refactoring rule, NOT SOLID's SRP.",
+          "explanation": "Correct! Martin explicitly distinguishes the low-level rule ('A function should do one, and only one, thing') from the SOLID SRP ('A module should be responsible to one, and only one, actor')."
+        },
+        {
+          "text": "Because SRP only applies to SQL databases and has no relevance to object-oriented or JavaScript modules.",
+          "explanation": "Incorrect. SRP applies directly to modules—source files or cohesive sets of functions and data structures—across all languages."
+        },
+        {
+          "text": "Because SRP forbids any class from containing more than one private helper method.",
+          "explanation": "Incorrect. Chapter 7 specifically refutes that misconception, explaining that a single-actor class often contains a large family of private methods."
+        },
+        {
+          "text": "Because SRP was never given a formal definition in Robert C. Martin's writings.",
+          "explanation": "Incorrect. Martin traces its exact evolution from 'one reason to change' to 'one, and only one, actor.'"
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Hearing 'Single Responsibility' makes developers think 'do one thing,' confusing a low-level function refactoring guideline with SOLID's actor-oriented SRP."
+    },
+    {
+      "id": "ch7-q02",
+      "type": "order_steps",
+      "bloom": "Evolution of SRP's Definition",
+      "prompt": "Order these four statements from Chapter 7's opening progression, starting from the lowest-level function rule (1) through SRP's historical wordings to its final canonical definition (4):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to sort from the low-level function rule (1) to the final canonical SRP definition (4).",
+      "items": [
+        "Lowest-level function rule (NOT SOLID SRP): 'A function should do one, and only one, thing.'",
+        "Historical SRP description: 'A module should have one, and only one, reason to change.'",
+        "Intermediate stakeholder rephrasing: 'A module should be responsible to one, and only one, user or stakeholder.'",
+        "Final canonical SRP definition: 'A module should be responsible to one, and only one, actor.'"
+      ],
+      "initial_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "overall_explanation": "Martin sets aside the low-level function rule, then refines SRP from 'reason to change' → 'user or stakeholder' → 'actor' (a cohesive group of people requiring the same kind of change)."
+    },
+    {
+      "id": "ch7-q03",
+      "type": "cloze_bank",
+      "bloom": "Defining Actor, Module, and Cohesion",
+      "prompt": "Complete Robert C. Martin's exact definitions of actor, module, and cohesion in Chapter 7:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "A group of one or more users or stakeholders who require the system to change in the same way is called an {{1}}. Most simply, a module is a {{2}}, or more generally a {{3}} set of functions and data structures. {{4}} is the force that binds together the code responsible to a single actor.",
+      "blanks": [
+        {
+          "answer": "actor"
+        },
+        {
+          "answer": "source file"
+        },
+        {
+          "answer": "cohesive"
+        },
+        {
+          "answer": "Cohesion"
+        }
+      ],
+      "word_bank": [
+        "actor",
+        "source file",
+        "cohesive",
+        "Cohesion",
+        "polymorphism",
+        "singleton",
+        "compiler",
+        "inheritance"
+      ],
+      "overall_explanation": "SRP binds code together by actor: a module (typically a source file) holds a cohesive set of functions and data structures serving one actor."
+    },
+    {
+      "id": "ch7-q04",
+      "type": "mcq_single",
+      "bloom": "Precision of the Term 'Actor'",
+      "prompt": "Why did Robert C. Martin refine 'A module should be responsible to one, and only one, user or stakeholder' into 'one, and only one, actor'?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because multiple individual users or stakeholders will likely want the system changed in the exact same way, forming a single cohesive group (an actor).",
+          "explanation": "Correct! Several accountants or several HR clerks share the exact same operational concern—grouping them as one 'actor' avoids misreading SRP as one module per individual person."
+        },
+        {
+          "text": "Because software modules should only ever serve automated bots rather than human users.",
+          "explanation": "Incorrect. An actor in Chapter 7 explicitly refers to a group of one or more people (like the CFO's accounting team or COO's HR team) who require changes."
+        },
+        {
+          "text": "Because 'actor' refers to Erlang's message-passing concurrency model rather than organizational stakeholders.",
+          "explanation": "Incorrect. Here 'actor' is the UML/use-case term for a cohesive group of users or stakeholders who share a reason to change the system."
+        },
+        {
+          "text": "Because stakeholders are never allowed to request changes after a system is deployed.",
+          "explanation": "Incorrect. Software systems exist specifically to change in response to stakeholder needs; SRP organizes code around those groups of stakeholders."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Using 'actor' clarifies that SRP refers to a cohesive group of one or more people sharing a common reason to change, not literally a single individual."
+    },
+    {
+      "id": "ch7-q05",
+      "type": "match_pairs",
+      "bloom": "Employee Class Actors (Figures 7.1 & 7.3)",
+      "prompt": "Match each method or structure from Chapter 7's payroll `Employee` example to the organizational actor or architectural role it represents:",
+      "instruction": "Click an item on the left, then click its matching actor or role on the right.",
+      "pairs": [
+        {
+          "left": "`calculatePay()`",
+          "right": "Specified by the accounting department, reporting to the CFO"
+        },
+        {
+          "left": "`reportHours()`",
+          "right": "Specified and used by the human resources department, reporting to the COO"
+        },
+        {
+          "left": "`save()`",
+          "right": "Specified by the database administrators (DBAs), reporting to the CTO"
+        },
+        {
+          "left": "`EmployeeData` (Figure 7.3)",
+          "right": "A simple shared data structure with no methods, accessed by three isolated classes"
+        }
+      ],
+      "right_order": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "overall_explanation": "Putting `calculatePay()` (CFO), `reportHours()` (COO), and `save()` (CTO) into one `Employee` class couples three independent executive actors together."
+    },
+    {
+      "id": "ch7-q06",
+      "type": "mcq_multi",
+      "bloom": "Symptom 1: Accidental Duplication Analysis",
+      "prompt": "Which of the following statements accurately describe Symptom 1 (Accidental Duplication) in Chapter 7's `regularHours()` story (Figure 7.2)? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "Developers extracted a shared `regularHours()` helper called by both `calculatePay()` and `reportHours()` to avoid duplicating code.",
+          "explanation": "Correct! Trying to stay DRY across two different actors coupled `calculatePay()` and `reportHours()` to one shared helper."
+        },
+        {
+          "text": "When the CFO's team requested a tweak to non-overtime hours, a developer modified `regularHours()` without noticing that COO's `reportHours()` also called it.",
+          "explanation": "Correct! The CFO's team validated `calculatePay()` and deployed the change, unaware they had just broken HR's reporting."
+        },
+        {
+          "text": "HR continued using the silently corrupted `reportHours()` output until the COO discovered the bad data had cost his budget millions of dollars.",
+          "explanation": "Correct! Putting code that different actors depend on into close proximity caused one actor's change to silently damage another actor."
+        },
+        {
+          "text": "The disaster occurred solely because `regularHours()` was written with a `while` loop instead of recursion.",
+          "explanation": "Incorrect. The control-flow style was irrelevant; the root cause was coupling two different actors (CFO and COO) to one shared function."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Symptom 1 happens whenever code serving different actors is placed in close proximity and coupled through shared helpers like `regularHours()`."
+    },
+    {
+      "id": "ch7-q07",
+      "type": "spot_flaw",
+      "bloom": "Diagnosing Multi-Actor Coupling in JavaScript",
+      "prose_mode": false,
+      "prompt": "This JavaScript `Employee` class reproduces Chapter 7's exact SRP violations across CFO, COO, and CTO actors. Click the TWO lines that create cross-actor coupling (calling the CFO-tweaked `#regularHours()` inside COO's `reportHours()`, and embedding CTO SQL persistence directly inside `Employee`):",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "class Employee {",
+          "explanation": "Class header."
+        },
+        {
+          "text": "  constructor(id, shifts, rate) { this.id = id; this.shifts = shifts; this.rate = rate; }",
+          "explanation": "Basic constructor storing data."
+        },
+        {
+          "text": "  #regularHours() {",
+          "explanation": "Private helper method."
+        },
+        {
+          "text": "    return this.shifts.reduce((sum, h) => sum + Math.min(8, Math.max(0, h - 0.5)), 0);",
+          "explanation": "CFO-requested 0.5h break deduction."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing brace."
+        },
+        {
+          "text": "  calculatePay() { return this.#regularHours() * this.rate; }",
+          "explanation": "CFO accounting calculation."
+        },
+        {
+          "text": "  reportHours() { return { employeeId: this.id, regular: this.#regularHours() }; }",
+          "explanation": "FLAW 1: COO's `reportHours()` calls the shared `#regularHours()` helper that was tweaked for the CFO—silently corrupting HR reports via accidental duplication."
+        },
+        {
+          "text": "  save(sqlClient) { return sqlClient.exec('UPDATE employees SET rate = ? WHERE id = ?', [this.rate, this.id]); }",
+          "explanation": "FLAW 2: Embedding CTO/DBA SQL schema persistence directly inside `Employee` couples database changes to CFO/COO code and invites merge collisions."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing class brace."
+        }
+      ],
+      "flawed_indices": [
+        6,
+        7
+      ],
+      "overall_explanation": "Sharing `#regularHours()` couples COO's HR reporting to CFO's payroll tweaks, and placing SQL `save()` in the same class couples CTO's schema changes to both business actors."
+    },
+    {
+      "id": "ch7-q08",
+      "type": "mcq_single",
+      "bloom": "True vs. Accidental Duplication",
+      "prompt": "Why was extracting a shared `regularHours()` function for `calculatePay()` and `reportHours()` an architectural mistake even though both methods initially used the exact same formula?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Because the two methods serve different actors (CFO vs. COO), their identical initial formula was only accidental duplication—their rules are free to diverge independently over time.",
+          "explanation": "Correct! Eliminating accidental duplication across different actors couples those actors together so a valid change for one silently breaks the other."
+        },
+        {
+          "text": "Because JavaScript and Java forbid two methods in the same class from calling a private helper.",
+          "explanation": "Incorrect. Languages gladly permit shared private helpers; the problem is architectural coupling across actors, not language syntax."
+        },
+        {
+          "text": "Because sharing a private helper doubles the runtime CPU cost of calling `calculatePay()`.",
+          "explanation": "Incorrect. A single helper call has negligible CPU overhead; the real damage is silent behavioral corruption across departments."
+        },
+        {
+          "text": "Because `regularHours()` should have been exposed as a global mutable variable instead.",
+          "explanation": "Incorrect. Global mutable state would make cross-actor coupling even worse."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Two identical-looking calculations serving two distinct actors represent accidental duplication; separating them protects each actor from the other's policy changes."
+    },
+    {
+      "id": "ch7-q09",
+      "type": "js_code",
+      "bloom": "SRP Separation + Facade Lab in JavaScript (Figures 7.3 & 7.4)",
+      "prompt": "Refactor Chapter 7's `Employee` class into `createEmployeeData` (pure data structure with no methods), three isolated actor classes (`PayCalculator` for CFO, `HourReporter` for COO, `EmployeeSaver` for CTO) that never know about each other, and a thin `EmployeeFacade`.",
+      "instruction": "Implement ALL FIVE top-level definitions:\n1. `createEmployeeData(id, shifts, rate)`: returns `Object.freeze({ id, shifts: Object.freeze([...shifts]), rate })` (zero methods).\n2. `class PayCalculator` with `calculatePay(data)`: CFO rule subtracts `0.5` unpaid break from any shift `> 6` hours; for each shift's net hours, up to `8` hours pay `data.rate` and hours above `8` pay `data.rate * 1.5`. Return `Number(total.toFixed(2))`.\n3. `class HourReporter` with `reportHours(data)`: COO/HR rule does NOT subtract any break; for each raw shift, up to `8` hours count as `regular` and hours above `8` count as `overtime`. Return `{ regular, overtime }`.\n4. `class EmployeeSaver` (`constructor(dbPort)`) with `save(data)`: calls `dbPort.persist({ id: data.id, shiftCount: data.shifts.length, rate: data.rate })` and returns `true`.\n5. `class EmployeeFacade` (`constructor(dbPort)`): instantiates the three actor classes internally and delegates `calculatePay(data)`, `reportHours(data)`, and `save(data)`.",
+      "starter_code": "function createEmployeeData(id, shifts, rate) {\n  \n}\n\nclass PayCalculator {\n  calculatePay(data) {\n    \n  }\n}\n\nclass HourReporter {\n  reportHours(data) {\n    \n  }\n}\n\nclass EmployeeSaver {\n  constructor(dbPort) {\n    \n  }\n  save(data) {\n    \n  }\n}\n\nclass EmployeeFacade {\n  constructor(dbPort) {\n    \n  }\n  calculatePay(data) {\n    \n  }\n  reportHours(data) {\n    \n  }\n  save(data) {\n    \n  }\n}",
+      "test_cases": [
+        {
+          "label": "CFO break deduction affects PayCalculator without corrupting COO HourReporter",
+          "call": "(() => { const saved = []; const db = { persist: (r) => saved.push(r) }; const data = createEmployeeData('E1', [10, 5], 20); const facade = new EmployeeFacade(db); return { pay: facade.calculatePay(data), hours: facade.reportHours(data), ok: facade.save(data), saved }; })()",
+          "expected": {
+            "pay": 305,
+            "hours": {
+              "regular": 13,
+              "overtime": 2
+            },
+            "ok": true,
+            "saved": [
+              {
+                "id": "E1",
+                "shiftCount": 2,
+                "rate": 20
+              }
+            ]
+          }
+        },
+        {
+          "label": "EmployeeData is a pure frozen data structure with zero methods",
+          "call": "(() => { const data = createEmployeeData('E2', [6, 8], 30); const methodCount = Object.values(data).filter((v) => typeof v === 'function').length; return { frozen: Object.isFrozen(data), shiftsFrozen: Object.isFrozen(data.shifts), methodCount }; })()",
+          "expected": {
+            "frozen": true,
+            "shiftsFrozen": true,
+            "methodCount": 0
+          }
+        },
+        {
+          "label": "Three actor classes operate completely independently without knowing about each other",
+          "call": "(() => { const data = createEmployeeData('E3', [8, 8], 25); return { pay: new PayCalculator().calculatePay(data), hours: new HourReporter().reportHours(data) }; })()",
+          "expected": {
+            "pay": 375,
+            "hours": {
+              "regular": 16,
+              "overtime": 0
+            }
+          }
+        }
+      ],
+      "model_answer": "function createEmployeeData(id, shifts, rate) {\n  return Object.freeze({\n    id,\n    shifts: Object.freeze([...shifts]),\n    rate\n  });\n}\n\nclass PayCalculator {\n  #cfoShiftHours(raw) {\n    const net = raw > 6 ? raw - 0.5 : raw;\n    const regular = Math.min(8, net);\n    const overtime = Math.max(0, net - 8);\n    return { regular, overtime };\n  }\n\n  calculatePay(data) {\n    let total = 0;\n    for (const shift of data.shifts) {\n      const { regular, overtime } = this.#cfoShiftHours(shift);\n      total += regular * data.rate + overtime * data.rate * 1.5;\n    }\n    return Number(total.toFixed(2));\n  }\n}\n\nclass HourReporter {\n  reportHours(data) {\n    let regular = 0;\n    let overtime = 0;\n    for (const shift of data.shifts) {\n      regular += Math.min(8, shift);\n      overtime += Math.max(0, shift - 8);\n    }\n    return { regular, overtime };\n  }\n}\n\nclass EmployeeSaver {\n  constructor(dbPort) {\n    this.dbPort = dbPort;\n  }\n\n  save(data) {\n    this.dbPort.persist({ id: data.id, shiftCount: data.shifts.length, rate: data.rate });\n    return true;\n  }\n}\n\nclass EmployeeFacade {\n  constructor(dbPort) {\n    this.payCalculator = new PayCalculator();\n    this.hourReporter = new HourReporter();\n    this.employeeSaver = new EmployeeSaver(dbPort);\n  }\n\n  calculatePay(data) {\n    return this.payCalculator.calculatePay(data);\n  }\n\n  reportHours(data) {\n    return this.hourReporter.reportHours(data);\n  }\n\n  save(data) {\n    return this.employeeSaver.save(data);\n  }\n}",
+      "overall_explanation": "Separating `EmployeeData` from `PayCalculator`, `HourReporter`, and `EmployeeSaver` eliminates accidental duplication so CFO's break tweak never touches COO's HR report, while `EmployeeFacade` keeps caller ergonomics simple."
+    },
+    {
+      "id": "ch7-q10",
+      "type": "cloze_typed",
+      "bloom": "Canonical SRP Recall",
+      "prompt": "Complete Robert C. Martin's final canonical statement of the Single Responsibility Principle from Chapter 7:",
+      "instruction": "Type the two exact missing words.",
+      "template": "A {{1}} should be responsible to one, and only one, {{2}}.",
+      "blanks": [
+        {
+          "answer": "module",
+          "accepted": [
+            "module"
+          ],
+          "placeholder": "cohesive unit"
+        },
+        {
+          "answer": "actor",
+          "accepted": [
+            "actor"
+          ],
+          "placeholder": "group requiring change"
+        }
+      ],
+      "overall_explanation": "'A module should be responsible to one, and only one, actor' is Chapter 7's final, unambiguous definition of the SRP."
+    },
+    {
+      "id": "ch7-q11",
+      "type": "classify_buckets",
+      "bloom": "Actor Change Routing Triage",
+      "prompt": "Route each incoming payroll change request to the single-actor JavaScript module responsible for it (`PayCalculator (CFO)`, `HourReporter (COO)`, or `EmployeeSaver (CTO)`):",
+      "instruction": "Click a change request card, then click the actor module it belongs to.",
+      "buckets": [
+        "PayCalculator (CFO)",
+        "HourReporter (COO)",
+        "EmployeeSaver (CTO)"
+      ],
+      "items": [
+        {
+          "text": "Change overtime multiplier from 1.5x to 2.0x for Sunday shifts to comply with accounting policy.",
+          "bucket": "PayCalculator (CFO)"
+        },
+        {
+          "text": "Add a CSV column showing PTO hours beside regular hours for HR compliance audits.",
+          "bucket": "HourReporter (COO)"
+        },
+        {
+          "text": "Migrate the employee persistence table from `emp_records` to a partitioned `employees_v2` schema.",
+          "bucket": "EmployeeSaver (CTO)"
+        },
+        {
+          "text": "Deduct mandatory pension contributions before calculating net paycheck disbursements.",
+          "bucket": "PayCalculator (CFO)"
+        },
+        {
+          "text": "Switch HR's weekly attendance summary from daily rows to department-level subtotals.",
+          "bucket": "HourReporter (COO)"
+        },
+        {
+          "text": "Add an optimistic concurrency `version` column to employee write queries for DBA replication safety.",
+          "bucket": "EmployeeSaver (CTO)"
+        }
+      ],
+      "overall_explanation": "Financial pay rules belong to CFO's `PayCalculator`, attendance/HR formats belong to COO's `HourReporter`, and persistence schema/queries belong to CTO's `EmployeeSaver`."
+    },
+    {
+      "id": "ch7-q12",
+      "type": "free_response",
+      "bloom": "Symptom 2: Merge Risk Analysis",
+      "prompt": "Explain Chapter 7's Symptom 2 (Merges) using the CTO DBA and COO HR clerk example: why do risky merges arise in SRP-violating files, why aren't modern merge tools enough, and which actors end up exposed to risk?",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Describe the DBA schema change + HR report format collision in Employee, merge tool limits, and who is put at risk...",
+      "key_concepts": [
+        "When CTO's DBAs change the Employee database schema and COO's HR clerks change the hours report format at the same time, two developers from different teams edit the same Employee file and collide",
+        "Although modern merge tools are good, no tool can safely handle every merge case—every merge carries risk",
+        "The risky merge puts the CTO, the COO, and potentially even the uninvolved CFO at risk; separating code by actor prevents these collisions"
+      ],
+      "model_answer": "When a single `Employee` file holds code for multiple actors, independent changes from different teams collide in version control. For example, if the CTO's DBAs modify the Employee database schema while the COO's HR clerks update the format of the hours report, two developers check out and edit the same file simultaneously, forcing a merge. Although modern merge tools are helpful, no tool can handle every merge case cleanly, so every merge carries real risk—endangering the CTO, the COO, and potentially even the uninvolved CFO. Separating code that supports different actors into distinct modules eliminates these cross-team merge collisions.",
+      "overall_explanation": "Multi-actor source files turn independent departmental changes into merge hotspots that put even uninvolved actors at risk."
+    },
+    {
+      "id": "ch7-q13",
+      "type": "mcq_single",
+      "bloom": "Limits of Version-Control Merge Tools",
+      "prompt": "How does Robert C. Martin respond to the argument that modern Git merge tools make Symptom 2 (merges on multi-actor files) a non-issue?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Even though modern tools are pretty good, no tool can deal with every merge case—merges always carry risk, putting CTO, COO, and even CFO at risk.",
+          "explanation": "Correct! Semantic conflicts, subtle regressions, and bad conflict resolutions can still break any actor sharing that file—including an actor whose code wasn't even supposed to change."
+        },
+        {
+          "text": "He agrees that Git completely eliminates merge risk, so Symptom 2 only mattered in the 1980s.",
+          "explanation": "Incorrect. Martin explicitly writes that despite good modern tools, 'in the end, there is always risk.'"
+        },
+        {
+          "text": "He recommends disabling version control entirely so only one developer can edit the codebase per week.",
+          "explanation": "Incorrect. The architectural solution is separating code that supports different actors into separate modules, not disabling version control."
+        },
+        {
+          "text": "He notes that merges only affect the single developer who resolves the conflict and never harm other departments.",
+          "explanation": "Incorrect. Chapter 7 specifically points out that a CTO/COO merge puts CTO, COO, and potentially CFO at risk too."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "No merge tool can prevent every semantic or structural conflict; separating code by actor removes the collision surface altogether."
+    },
+    {
+      "id": "ch7-q14",
+      "type": "claim_audit",
+      "bloom": "Auditing the Blind DRY Fallacy",
+      "prompt": "Audit this code-review comment against Chapter 7's Single Responsibility Principle:",
+      "instruction": "Choose the appropriate verdict and defend your evaluation clearly.",
+      "claim": "Whenever two methods in an `Order` module calculate net item counts using the exact same 6 lines of JavaScript, you must always extract them into one shared helper—even if one method belongs to the Tax Compliance team and the other belongs to the Marketing Analytics team.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "Identical code serving two different actors (Tax Compliance vs. Marketing Analytics) is accidental duplication, just like regularHours() for CFO and COO",
+        "Extracting one shared helper couples those two independent actors together",
+        "When Tax Compliance later tweaks how exemptions are counted, Marketing Analytics reports will be silently corrupted; SRP says to separate code that different actors depend on"
+      ],
+      "model_answer": "This is a dangerous fallacy. Just like `regularHours()` shared between the CFO's `calculatePay()` and the COO's `reportHours()`, two identical 6-line formulas serving two distinct actors (Tax Compliance and Marketing Analytics) are accidental duplication. Merging them into one shared helper couples both departments so that a future regulatory tweak for Tax Compliance will silently corrupt Marketing Analytics numbers. SRP tells us to separate code that different actors depend on rather than blindly merging accidental duplication.",
+      "overall_explanation": "True duplication within one actor should be factored cleanly; accidental duplication across different actors must stay separated."
+    },
+    {
+      "id": "ch7-q15",
+      "type": "spot_flaw",
+      "bloom": "Prose Audit on SRP Principles",
+      "prose_mode": true,
+      "prompt": "A developer wrote six study notes summarizing Chapter 7. Click the TWO sentences that contradict Robert C. Martin's actual teaching:",
+      "instruction": "Click the 2 flawed sentences below, then click Check.",
+      "lines": [
+        {
+          "text": "The final version of the Single Responsibility Principle states that a module should be responsible to one, and only one, actor.",
+          "explanation": "Accurate! This is Martin's exact final formulation."
+        },
+        {
+          "text": "The SOLID Single Responsibility Principle is identical to the low-level refactoring rule that every function should do one, and only one, thing.",
+          "explanation": "FLAW 1: Chapter 7 explicitly warns that 'A function should do one, and only one, thing' is a low-level refactoring rule—NOT the SOLID SRP."
+        },
+        {
+          "text": "Putting CFO's `calculatePay()`, COO's `reportHours()`, and CTO's `save()` in one `Employee` class invites both accidental duplication and risky merges.",
+          "explanation": "Accurate! Those are the two core symptoms Martin analyzes."
+        },
+        {
+          "text": "One clean SRP solution separates raw `EmployeeData` (no methods) from three isolated classes that are not allowed to know about each other, optionally fronted by an `EmployeeFacade`.",
+          "explanation": "Accurate! This matches Figures 7.3 and 7.4."
+        },
+        {
+          "text": "Applying SRP forces every separated class like `PayCalculator` or `HourReporter` to contain only one single function and zero private helper methods.",
+          "explanation": "FLAW 2: Martin explicitly refutes this objection—each actor class typically contains a large family of private methods hidden inside its own scope."
+        },
+        {
+          "text": "At the component level SRP becomes the Common Closure Principle, and at the architectural level it becomes the Axis of Change creating Architectural Boundaries.",
+          "explanation": "Accurate! This matches Chapter 7's conclusion."
+        }
+      ],
+      "flawed_indices": [
+        1,
+        4
+      ],
+      "overall_explanation": "SRP is NOT the low-level 'function does one thing' rule, and separated actor classes routinely contain entire families of private helper methods within their private scope."
+    },
+    {
+      "id": "ch7-q16",
+      "type": "match_pairs",
+      "bloom": "SRP Across Architectural Scales",
+      "prompt": "Match each level of software structure from Chapter 7 to the exact principle or form that SRP takes at that level:",
+      "instruction": "Click a level on the left, then click its corresponding principle on the right.",
+      "pairs": [
+        {
+          "left": "Lowest Function Refactoring Level",
+          "right": "A function should do one, and only one, thing (distinct from SOLID SRP)"
+        },
+        {
+          "left": "Module / Class Level",
+          "right": "Single Responsibility Principle: responsible to one, and only one, actor"
+        },
+        {
+          "left": "Component Level",
+          "right": "Common Closure Principle (CCP)"
+        },
+        {
+          "left": "Architectural Level",
+          "right": "Axis of Change responsible for creating Architectural Boundaries"
+        }
+      ],
+      "right_order": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "While lowest-level functions do one thing, SRP operates at the module/class level (one actor), reappears at the component level as the Common Closure Principle, and forms Axes of Change at the architectural level."
+    },
+    {
+      "id": "ch7-q17",
+      "type": "mcq_single",
+      "bloom": "Comparing Facade Variants (Figures 7.4 & 7.5)",
+      "prompt": "How does the Figure 7.5 SRP solution differ from the Figure 7.4 `EmployeeFacade` solution?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Figure 7.5 keeps the most important business rule (`calculatePay()`) directly inside the original `Employee` class close to the data, and uses `Employee` as a Facade delegating the lesser functions to separate actor classes.",
+          "explanation": "Correct! Developers who prefer keeping the primary business rules close to the data retain the main method on `Employee` while delegating `reportHours()` and `save()` to `HourReporter` and `EmployeeSaver`."
+        },
+        {
+          "text": "Figure 7.5 merges all three actors back into one giant class with a shared `regularHours()` helper.",
+          "explanation": "Incorrect. Figure 7.5 still isolates the other actors (`HourReporter`, `EmployeeSaver`) into separate classes so they remain decoupled."
+        },
+        {
+          "text": "Figure 7.5 deletes `calculatePay()` and forces callers to compute pay manually in SQL.",
+          "explanation": "Incorrect. `calculatePay()` stays right inside `Employee` in Figure 7.5."
+        },
+        {
+          "text": "Figure 7.5 replaces `EmployeeData` with global variables shared across the entire program.",
+          "explanation": "Incorrect. `Employee` encapsulates its own data and passes or shares it cleanly with the delegated lesser-function classes."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "Figure 7.4 uses a separate thin `EmployeeFacade` over three equal actor classes; Figure 7.5 keeps the primary business method inside `Employee` and uses `Employee` itself as a Facade for the lesser actor functions."
+    },
+    {
+      "id": "ch7-q18",
+      "type": "order_steps",
+      "bloom": "Causal Chain of Symptom 1 (regularHours Disaster)",
+      "prompt": "Order the five events in Chapter 7's `regularHours()` accidental duplication disaster from initial coding decision (1) to business fallout (5):",
+      "instruction": "Drag rows or use the ↑ / ↓ buttons to arrange the story chronologically from (1) to (5).",
+      "items": [
+        "Developers place `calculatePay()` (CFO) and `reportHours()` (COO) in one `Employee` class and extract a shared `regularHours()` helper to avoid duplicating code.",
+        "The CFO's accounting team requests a tweak to how non-overtime hours are calculated, while the COO's HR team still needs the original logic.",
+        "A developer modifies `regularHours()` for `calculatePay()` without noticing that `reportHours()` also calls it.",
+        "The CFO's team validates the updated payroll output and deploys the change to production.",
+        "HR continues using corrupted `reportHours()` outputs until the COO discovers millions of dollars in budget damage."
+      ],
+      "initial_order": [
+        4,
+        1,
+        3,
+        0,
+        2
+      ],
+      "correct_order": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "overall_explanation": "Placing multiple actors' code together led to sharing `regularHours()`, which turned a single validated CFO tweak into silent, multi-million-dollar corruption for the COO."
+    },
+    {
+      "id": "ch7-q19",
+      "type": "cloze_bank",
+      "bloom": "SRP Solutions & Private Scopes",
+      "prompt": "Complete Chapter 7's overview of how SRP solutions isolate actor implementations without forcing single-function classes:",
+      "instruction": "Click each blank slot and select the matching term from the word bank.",
+      "template": "The most obvious solution separates the {{1}} from the functions into `EmployeeData`. To spare callers from tracking three classes, developers often add a thin {{2}} that instantiates and delegates. Each actor class still contains a large family of {{3}} methods enclosed inside its own {{4}}.",
+      "blanks": [
+        {
+          "answer": "data"
+        },
+        {
+          "answer": "Facade"
+        },
+        {
+          "answer": "private"
+        },
+        {
+          "answer": "scope"
+        }
+      ],
+      "word_bank": [
+        "data",
+        "Facade",
+        "private",
+        "scope",
+        "singleton",
+        "vtable",
+        "public",
+        "merge"
+      ],
+      "overall_explanation": "Separating data from actor classes, adding a thin Facade when convenient, and enclosing each actor's private helper family inside its own scope keeps code clean and decoupled."
+    },
+    {
+      "id": "ch7-q20",
+      "type": "mcq_multi",
+      "bloom": "Evaluating Figures 7.3–7.5 Design Constraints",
+      "prompt": "Which of the following statements about Chapter 7's SRP solutions (Figures 7.3, 7.4, and 7.5) are TRUE? (Select ALL that apply)",
+      "instruction": "Select all correct options, then click Check.",
+      "options": [
+        {
+          "text": "In Figure 7.3, `PayCalculator`, `HourReporter`, and `EmployeeSaver` share access to `EmployeeData` (a simple data structure with no methods) and are NOT allowed to know about each other.",
+          "explanation": "Correct! Forbidding the three actor classes from knowing about each other guarantees accidental duplication cannot creep back in."
+        },
+        {
+          "text": "In Figure 7.4, `EmployeeFacade` contains very little code—its job is simply to instantiate and delegate to the three separated actor classes.",
+          "explanation": "Correct! The Facade restores caller convenience without re-entangling the three actors' implementations."
+        },
+        {
+          "text": "Each separated actor class acts as a scope hiding its private family of helper methods from the outside world.",
+          "explanation": "Correct! Outside of `PayCalculator`'s scope, no one knows its private helper methods exist."
+        },
+        {
+          "text": "In Figure 7.3, `HourReporter` should import and call `PayCalculator`'s private `regularHours()` method to save lines of code.",
+          "explanation": "Incorrect. The three classes are explicitly forbidden from knowing about each other—doing so would immediately reintroduce Symptom 1."
+        }
+      ],
+      "correct_indices": [
+        0,
+        1,
+        2
+      ],
+      "overall_explanation": "Figures 7.3–7.5 keep actor implementations strictly ignorant of one another while sharing plain data (`EmployeeData`) and optionally delegating through a thin Facade."
+    },
+    {
+      "id": "ch7-q21",
+      "type": "js_code",
+      "bloom": "Figure 7.5 Hybrid Facade Lab in JavaScript",
+      "prompt": "Implement Chapter 7's Figure 7.5 solution in JavaScript: keep the primary CFO business rule (`calculatePay`) close to the data inside `Employee`, while using `Employee` as a thin Facade that delegates `reportHours` to `HourReporter` and `save` to `EmployeeSaver`.",
+      "instruction": "Implement ALL THREE top-level classes:\n1. `class HourReporter` with `reportHours(empData)`: sums `empData.hours` and returns `empData.name + ': ' + total + 'h'`.\n2. `class EmployeeSaver` with `save(empData, storeRows)`: pushes `{ id: empData.id, name: empData.name }` onto `storeRows` and returns `storeRows.length`.\n3. `class Employee` (`constructor(empData)` where `empData` is `{ id, name, hours, rate }`):\n   - `calculatePay()`: implements the primary CFO rule directly (sums `hours`; first 40 hours pay `rate`, hours above 40 pay `rate * 1.5`; returns `Number(pay.toFixed(2))`).\n   - `reportHours()`: delegates to an `HourReporter` instance.\n   - `save(storeRows)`: delegates to an `EmployeeSaver` instance.",
+      "starter_code": "class HourReporter {\n  reportHours(empData) {\n    \n  }\n}\n\nclass EmployeeSaver {\n  save(empData, storeRows) {\n    \n  }\n}\n\nclass Employee {\n  constructor(empData) {\n    \n  }\n  calculatePay() {\n    \n  }\n  reportHours() {\n    \n  }\n  save(storeRows) {\n    \n  }\n}",
+      "test_cases": [
+        {
+          "label": "Overtime employee calculates pay directly in Employee and delegates HR report + DB save",
+          "call": "(() => { const rows = []; const emp = new Employee({ id: 'E1', name: 'Ada', hours: [10, 10, 10, 10, 6], rate: 40 }); return { pay: emp.calculatePay(), report: emp.reportHours(), count: emp.save(rows), rows }; })()",
+          "expected": {
+            "pay": 1960,
+            "report": "Ada: 46h",
+            "count": 1,
+            "rows": [
+              {
+                "id": "E1",
+                "name": "Ada"
+              }
+            ]
+          }
+        },
+        {
+          "label": "Regular 35-hour employee has zero overtime premium",
+          "call": "(() => { const emp = new Employee({ id: 'E2', name: 'Grace', hours: [7, 7, 7, 7, 7], rate: 50 }); return { pay: emp.calculatePay(), report: emp.reportHours() }; })()",
+          "expected": {
+            "pay": 1750,
+            "report": "Grace: 35h"
+          }
+        },
+        {
+          "label": "HourReporter and EmployeeSaver remain independently callable outside Employee",
+          "call": "(() => { const rows = []; const data = { id: 'E3', name: 'Alan', hours: [8, 8], rate: 60 }; return { rep: new HourReporter().reportHours(data), saved: new EmployeeSaver().save(data, rows) }; })()",
+          "expected": {
+            "rep": "Alan: 16h",
+            "saved": 1
+          }
+        }
+      ],
+      "model_answer": "class HourReporter {\n  reportHours(empData) {\n    const total = empData.hours.reduce((sum, h) => sum + h, 0);\n    return `${empData.name}: ${total}h`;\n  }\n}\n\nclass EmployeeSaver {\n  save(empData, storeRows) {\n    storeRows.push({ id: empData.id, name: empData.name });\n    return storeRows.length;\n  }\n}\n\nclass Employee {\n  constructor(empData) {\n    this.empData = empData;\n    this.hourReporter = new HourReporter();\n    this.employeeSaver = new EmployeeSaver();\n  }\n\n  calculatePay() {\n    const totalHours = this.empData.hours.reduce((sum, h) => sum + h, 0);\n    const regular = Math.min(40, totalHours);\n    const overtime = Math.max(0, totalHours - 40);\n    return Number((regular * this.empData.rate + overtime * this.empData.rate * 1.5).toFixed(2));\n  }\n\n  reportHours() {\n    return this.hourReporter.reportHours(this.empData);\n  }\n\n  save(storeRows) {\n    return this.employeeSaver.save(this.empData, storeRows);\n  }\n}",
+      "overall_explanation": "Figure 7.5 keeps the highest-priority business rule (`calculatePay`) close to the employee data while isolating COO (`HourReporter`) and CTO (`EmployeeSaver`) behind thin Facade delegation."
+    },
+    {
+      "id": "ch7-q22",
+      "type": "mcq_single",
+      "bloom": "Addressing the Single-Function-Class Objection",
+      "prompt": "When developers object that separating `PayCalculator`, `HourReporter`, and `EmployeeSaver` turns every class into a pointless single-function wrapper, how does Chapter 7 answer?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Calculating pay, generating HR reports, or saving records each requires a substantial family of private helper methods—each class forms a scope hiding those private members from outside callers.",
+          "explanation": "Correct! Even if a class exposes only one public entry point, its real implementation spans many private methods cohesively scoped to that single actor."
+        },
+        {
+          "text": "Martin agrees and advises putting all methods back into one class once a class has fewer than 5 public methods.",
+          "explanation": "Incorrect. The number of public methods never justifies coupling unrelated actors into one class."
+        },
+        {
+          "text": "Martin says classes should have zero private methods so every helper is globally visible.",
+          "explanation": "Incorrect. He highlights the opposite—that each class serves as a private scope hiding its family of private methods."
+        },
+        {
+          "text": "Martin says `EmployeeFacade` should absorb all the private helper methods of all three classes.",
+          "explanation": "Incorrect. `EmployeeFacade` must contain very little code—only instantiation and delegation."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "One public actor entry point typically coordinates an entire private family of helper functions cleanly encapsulated inside that class's scope."
+    },
+    {
+      "id": "ch7-q23",
+      "type": "cloze_typed",
+      "bloom": "Higher-Level Architectural Forms of SRP",
+      "prompt": "Complete Chapter 7's concluding preview of how the Single Responsibility Principle reappears at the component and architectural levels:",
+      "instruction": "Type the two exact concept names into the blanks.",
+      "template": "At the level of components, the SRP becomes the {{1}} Principle. At the architectural level, it becomes the {{2}} responsible for the creation of Architectural Boundaries.",
+      "blanks": [
+        {
+          "answer": "Common Closure",
+          "accepted": [
+            "Common Closure",
+            "common closure",
+            "CCP"
+          ],
+          "placeholder": "component cohesion principle"
+        },
+        {
+          "answer": "Axis of Change",
+          "accepted": [
+            "Axis of Change",
+            "axis of change"
+          ],
+          "placeholder": "architectural driver"
+        }
+      ],
+      "overall_explanation": "SRP scales cleanly across every level of Clean Architecture: module/class (SRP) → component (Common Closure Principle) → architecture (Axis of Change creating Architectural Boundaries)."
+    },
+    {
+      "id": "ch7-q24",
+      "type": "classify_buckets",
+      "bloom": "JavaScript Module SRP Audit",
+      "prompt": "Classify each JavaScript module design into 'Single-Actor Cohesive Module' (respects SRP) or 'Multi-Actor SRP Violation':",
+      "instruction": "Click an item card, then click the appropriate bucket.",
+      "buckets": [
+        "Single-Actor Cohesive Module",
+        "Multi-Actor SRP Violation"
+      ],
+      "items": [
+        {
+          "text": "`TaxWithholdingEngine.js` containing 9 private helper functions all specified exclusively by the Finance/Accounting team.",
+          "bucket": "Single-Actor Cohesive Module"
+        },
+        {
+          "text": "`OrderManager.js` combining Finance invoice tax rules, Warehouse shipping label formatting, and DBA SQL migration queries.",
+          "bucket": "Multi-Actor SRP Violation"
+        },
+        {
+          "text": "`EmployeeData.js` exporting a plain immutable data transfer object with no actor-specific methods.",
+          "bucket": "Single-Actor Cohesive Module"
+        },
+        {
+          "text": "`UserService.js` sharing one `formatDisplayName()` helper between Legal compliance audit logs and Marketing email personalization.",
+          "bucket": "Multi-Actor SRP Violation"
+        },
+        {
+          "text": "`AttendanceReportBuilder.js` grouping all shift-aggregation and CSV layout helpers used solely by HR Operations.",
+          "bucket": "Single-Actor Cohesive Module"
+        },
+        {
+          "text": "`InventoryItem.js` edited every sprint by both the Pricing team and the Database Performance team, causing weekly merge conflicts.",
+          "bucket": "Multi-Actor SRP Violation"
+        }
+      ],
+      "overall_explanation": "Cohesion under SRP means binding functions serving ONE actor—even if there are 9 private helpers—and separating code that serves multiple competing actors."
+    },
+    {
+      "id": "ch7-q25",
+      "type": "spot_flaw",
+      "bloom": "Detecting Re-Coupled Actor Modules in JavaScript",
+      "prose_mode": false,
+      "prompt": "A team split `PayCalculator` (CFO) and `HourReporter` (COO) into separate files per Figure 7.3, yet TWO lines inside `HourReporter.js` silently break actor isolation (violating Martin's rule that the separated classes must not know about each other and mutating shared `employeeData` in place). Click the TWO flawed lines:",
+      "instruction": "Click the 2 flawed lines in the JavaScript snippet below, then click Check.",
+      "lines": [
+        {
+          "text": "import { PayCalculator } from './PayCalculator.js';",
+          "explanation": "FLAW 1: Importing `PayCalculator` inside `HourReporter` directly violates Figure 7.3's rule ('The three classes are not allowed to know about each other'), re-coupling COO to CFO changes."
+        },
+        {
+          "text": "export class HourReporter {",
+          "explanation": "Class header."
+        },
+        {
+          "text": "  constructor() { this.payHelper = new PayCalculator(); }",
+          "explanation": "Instantiating the forbidden cross-actor dependency imported on line 1."
+        },
+        {
+          "text": "  reportHours(employeeData) {",
+          "explanation": "Method signature."
+        },
+        {
+          "text": "    const regular = this.payHelper.computeRegularHours(employeeData.shifts);",
+          "explanation": "Calling CFO's method from COO's reporter."
+        },
+        {
+          "text": "    employeeData.shifts.sort((a, b) => a - b);",
+          "explanation": "FLAW 2: Mutating the shared `employeeData.shifts` array in place corrupts shared data relied on by other actors (like `PayCalculator` or `EmployeeSaver`)."
+        },
+        {
+          "text": "    return { id: employeeData.id, regular };",
+          "explanation": "Return statement."
+        },
+        {
+          "text": "  }",
+          "explanation": "Closing method brace."
+        },
+        {
+          "text": "}",
+          "explanation": "Closing class brace."
+        }
+      ],
+      "flawed_indices": [
+        0,
+        5
+      ],
+      "overall_explanation": "Separated actor modules must remain strictly ignorant of each other (zero cross-imports) and treat shared `EmployeeData` as read-only so one actor cannot corrupt another's inputs."
+    },
+    {
+      "id": "ch7-q26",
+      "type": "free_response",
+      "bloom": "Redefining Cohesion Around Actors",
+      "prompt": "Explain what Robert C. Martin means when he writes in Chapter 7 that 'Cohesion is the force that binds together the code responsible to a single actor,' and explain why grouping functions by superficial technical similarity can actually break cohesion.",
+      "instruction": "Write 3–5 sentences in your own words.",
+      "placeholder": "Explain actor-based cohesion vs. grouping functions merely because they touch the same data or compute similar-looking values...",
+      "key_concepts": [
+        "Cohesion binds together the functions and data structures that change together because they serve one, and only one, actor",
+        "Grouping code merely because two methods operate on the same Employee record or share similar-looking math (like regularHours()) groups unrelated actors together",
+        "True actor cohesion prevents accidental duplication and merge collisions by ensuring a module only changes when its single actor requests a change"
+      ],
+      "model_answer": "In Chapter 7, cohesion is defined socially and organizationally rather than syntactically: it is the force that binds together all code responsible to a single actor. Grouping `calculatePay()`, `reportHours()`, and `save()` together simply because they all touch an employee record—or merging two similar hour calculations into one `regularHours()` helper—creates false cohesion across competing actors (CFO, COO, and CTO). True actor-based cohesion places all functions that change for one group of stakeholders inside one cohesive module scope, ensuring independent actors never collide or silently break each other.",
+      "overall_explanation": "Cohesion is not 'functions that touch the same table'—it is 'code that changes together for one actor.'"
+    },
+    {
+      "id": "ch7-q27",
+      "type": "mcq_single",
+      "bloom": "Defining 'Module' Universally",
+      "prompt": "How does Chapter 7 define the word 'module' so that SRP applies even in languages or development environments that do not organize code into traditional source files?",
+      "instruction": "Select the single best answer.",
+      "options": [
+        {
+          "text": "Most simply a source file, or more generally 'a cohesive set of functions and data structures.'",
+          "explanation": "Correct! That universal definition applies equally to ES modules, Java classes, Smalltalk image categories, or functional namespaces."
+        },
+        {
+          "text": "Strictly a compiled binary `.exe` or Docker container image.",
+          "explanation": "Incorrect. Binary deployment artifacts are components; SRP's module starts at the source-file or cohesive function/data-structure level."
+        },
+        {
+          "text": "Strictly a single pure function with no more than 10 lines of code.",
+          "explanation": "Incorrect. That confuses SRP modules with the lowest-level function-size guideline."
+        },
+        {
+          "text": "Any third-party package installed inside `node_modules`.",
+          "explanation": "Incorrect. SRP applies primarily to the modules you author inside your own application."
+        }
+      ],
+      "correct_index": 0,
+      "overall_explanation": "A module is typically a source file—or, in non-file environments, simply a cohesive set of functions and data structures."
+    },
+    {
+      "id": "ch7-q28",
+      "type": "claim_audit",
+      "bloom": "Auditing Over-Fragmentation Misuse of SRP",
+      "prompt": "Audit this architectural review objection against Chapter 7:",
+      "instruction": "Choose the appropriate verdict and defend your answer using Chapter 7's exact reasoning.",
+      "claim": "Our `PayCalculator` module contains 8 private helper functions (base pay, overtime, shift differentials, holiday premiums, tax brackets, etc.) all specified solely by the CFO's Accounting department. Because SRP says every module should do only one thing, we must break those 8 helpers into 8 separate modules.",
+      "verdict_options": [
+        "Architecturally Sound",
+        "Dangerous Fallacy",
+        "Context-Dependent Trap"
+      ],
+      "correct_verdict": "Dangerous Fallacy",
+      "key_concepts": [
+        "This confuses SOLID's SRP (one actor per module) with the lowest-level function rule (one thing per function)",
+        "All 8 private helper functions serve the exact same single actor—the CFO's Accounting department",
+        "Chapter 7 explicitly notes that an actor class like PayCalculator will naturally contain a large family of private methods hidden within its cohesive scope"
+      ],
+      "model_answer": "This is a dangerous fallacy. It falls directly into the misconception Chapter 7 warns against on page one: confusing SOLID's SRP ('responsible to one, and only one, actor') with the lowest-level function refactoring rule ('a function should do one, and only one, thing'). Because all 8 private helpers serve the exact same CFO Accounting actor, they belong cohesively inside `PayCalculator`'s private scope—fragmenting them into 8 modules adds needless complexity without solving any multi-actor risk.",
+      "overall_explanation": "Multiple private helper functions serving the same single actor belong together inside one cohesive module scope."
+    },
+    {
+      "id": "ch7-q29",
+      "type": "js_code",
+      "bloom": "Multi-Actor Merge-Hotspot Auditor Lab in JavaScript",
+      "prompt": "Build a JavaScript SRP architectural linter `auditModuleActors(modules)` that flags source files responsible to more than one actor and calculates how many distinct actor pairs can collide in a merge on each violating file.",
+      "instruction": "Given `modules`, an array of `{ file, functions: [{ name, actor }] }`:\n- Collect the unique `actor` values for each module's `functions`.\n- If a module has `0` or `1` unique actors, add its `file` string to `compliantFiles` (preserving input order).\n- If a module has `2` or more unique actors, add `{ file, actors, mergeRiskPairs }` to `violatingFiles`, where:\n  - `actors` is the sorted array of unique actors (`[...uniqueSet].toSorted()`).\n  - `mergeRiskPairs` is `(n * (n - 1)) / 2` where `n = actors.length`.\n- Return `{ compliantFiles, violatingFiles }`.",
+      "starter_code": "function auditModuleActors(modules) {\n  // Classify modules into compliantFiles (<=1 actor) and violatingFiles (>=2 actors)\n  \n}",
+      "test_cases": [
+        {
+          "label": "Flags Employee.js with 3 actors (CFO, COO, CTO -> 3 merge risk pairs) and passes single-actor files",
+          "call": "auditModuleActors([{ file: 'Employee.js', functions: [{ name: 'calculatePay', actor: 'CFO' }, { name: 'reportHours', actor: 'COO' }, { name: 'save', actor: 'CTO' }] }, { file: 'PayCalculator.js', functions: [{ name: 'calculatePay', actor: 'CFO' }, { name: 'regularHours', actor: 'CFO' }] }, { file: 'EmployeeData.js', functions: [] }])",
+          "expected": {
+            "compliantFiles": [
+              "PayCalculator.js",
+              "EmployeeData.js"
+            ],
+            "violatingFiles": [
+              {
+                "file": "Employee.js",
+                "actors": [
+                  "CFO",
+                  "COO",
+                  "CTO"
+                ],
+                "mergeRiskPairs": 3
+              }
+            ]
+          }
+        },
+        {
+          "label": "Deduplicates repeated functions from the same actor before computing mergeRiskPairs",
+          "call": "auditModuleActors([{ file: 'OrderHub.js', functions: [{ name: 'tax', actor: 'Finance' }, { name: 'subtotal', actor: 'Finance' }, { name: 'label', actor: 'Warehouse' }] }])",
+          "expected": {
+            "compliantFiles": [],
+            "violatingFiles": [
+              {
+                "file": "OrderHub.js",
+                "actors": [
+                  "Finance",
+                  "Warehouse"
+                ],
+                "mergeRiskPairs": 1
+              }
+            ]
+          }
+        },
+        {
+          "label": "Fully SRP-compliant codebase reports zero violations",
+          "call": "auditModuleActors([{ file: 'HourReporter.js', functions: [{ name: 'reportHours', actor: 'COO' }] }, { file: 'EmployeeSaver.js', functions: [{ name: 'save', actor: 'CTO' }] }])",
+          "expected": {
+            "compliantFiles": [
+              "HourReporter.js",
+              "EmployeeSaver.js"
+            ],
+            "violatingFiles": []
+          }
+        }
+      ],
+      "model_answer": "function auditModuleActors(modules) {\n  const compliantFiles = [];\n  const violatingFiles = [];\n\n  for (const mod of modules) {\n    const uniqueActors = new Set();\n    for (const fn of mod.functions || []) {\n      if (fn && fn.actor) uniqueActors.add(fn.actor);\n    }\n    const actors = [...uniqueActors].toSorted();\n    if (actors.length <= 1) {\n      compliantFiles.push(mod.file);\n    } else {\n      violatingFiles.push({\n        file: mod.file,\n        actors,\n        mergeRiskPairs: (actors.length * (actors.length - 1)) / 2\n      });\n    }\n  }\n\n  return { compliantFiles, violatingFiles };\n}",
+      "overall_explanation": "Notice how merge collision risk grows quadratically (`n * (n - 1) / 2`) as actors pile into one file—separating code by actor drives `mergeRiskPairs` down to zero."
+    },
+    {
+      "id": "ch7-q30",
+      "type": "free_response",
+      "bloom": "Scaling SRP to System Architecture",
+      "prompt": "Explain how the Single Responsibility Principle scales up from classes/modules to the component level (Common Closure Principle) and the architectural level (Axes of Change / Architectural Boundaries) in a real JavaScript web system.",
+      "instruction": "Write 3–5 sentences connecting all three scales clearly.",
+      "placeholder": "Trace how separating code by actor evolves from files/classes to deployable components and architectural boundaries...",
+      "key_concepts": [
+        "At the module/class level, SRP separates source files so each serves one actor (preventing accidental duplication and merges)",
+        "At the component level, the same idea becomes the Common Closure Principle (CCP): grouping classes that change for the same reasons/actors into the same deployable component",
+        "At the architectural level, SRP becomes the Axis of Change that defines where Architectural Boundaries are drawn between independent domains and peripheral details"
+      ],
+      "model_answer": "At the module and class level, SRP isolates source files so each serves a single actor, preventing accidental duplication and cross-team merge conflicts. When scaled up to deployable packages or components, this exact principle reappears as the Common Closure Principle: classes that change for the same actor and reasons are packaged together so a change affects only one component. At the highest architectural level, those distinct actor-driven reasons to change become the Axes of Change that determine where Architectural Boundaries are placed across a large JavaScript application—separating core policies from reporting, UI, and persistence concerns.",
+      "overall_explanation": "SRP is not just a class hygiene rule—it is the fundamental force driving component cohesion (CCP) and architectural boundaries (Axes of Change)."
+    }
+  ]
+}
